@@ -12,7 +12,6 @@ export default function robots(): MetadataRoute.Robots {
           "/api/",
           "/admin/",
           "/daas/admin/",
-          "/_next/",
           "/portail-client/",
           "/checkout/",
           "/panier/",
