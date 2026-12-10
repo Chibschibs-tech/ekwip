@@ -29,7 +29,7 @@ export function generateMetadata(config: SEOConfig): Metadata {
   const fullUrl = url ? `${siteUrl}${url}` : siteUrl
 
   return {
-    title: fullTitle,
+    title: { absolute: fullTitle },
     description,
     keywords: keywords.length > 0 ? keywords.join(", ") : undefined,
     robots: noindex ? "noindex, nofollow" : "index, follow",
@@ -47,7 +47,7 @@ export function generateMetadata(config: SEOConfig): Metadata {
         },
       ],
       locale: "fr_FR",
-      type,
+      type: type === "product" ? "website" : type,
     },
     twitter: {
       card: "summary_large_image",
@@ -74,7 +74,7 @@ export function generateStructuredData(
       name: "Ekwip",
       url: baseUrl,
       logo: `${baseUrl}/images/logo-black.png`,
-      description: "Ekwip — votre partenaire IT au Maroc : vente de matériel informatique, location via Rento, et développement digital sur-mesure.",
+      description: "Équipements informatiques, location avec Rento, intégration audiovisuelle et solutions digitales pour les entreprises au Maroc.",
       address: {
         "@type": "PostalAddress",
         streetAddress: "30 Bd Rahal El Meskini",
