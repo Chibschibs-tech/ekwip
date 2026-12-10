@@ -106,7 +106,7 @@ export default function ProductCard({ product, href }: ProductCardProps) {
             className="w-full bg-[#1f3b57] hover:bg-[#1f3b57]/90"
           >
             <ShoppingCart className="mr-2 h-4 w-4" />
-            Ajouter au panier
+            Ajouter à ma demande
           </Button>
         </div>
       </CardContent>
