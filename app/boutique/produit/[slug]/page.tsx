@@ -58,7 +58,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
     addItem(product, quantity)
 
     toast({
-      title: "Ajouté au panier",
+      title: "Ajouté à votre demande",
       description: `${quantity} × ${product.name} ajouté${quantity > 1 ? "s" : ""} au panier`,
     })
 
@@ -211,7 +211,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
 
               <Button size="lg" className="w-full" onClick={handleAddToCart} disabled={product.stockQuantity === 0}>
                 <ShoppingCart className="h-5 w-5 mr-2" />
-                {product.stockQuantity === 0 ? "Rupture de stock" : "Ajouter au panier"}
+                {product.stockQuantity === 0 ? "Rupture de stock" : "Ajouter à ma demande"}
               </Button>
             </div>
 
@@ -233,7 +233,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
                   </li>
                   <li className="flex items-start gap-3">
                     <Check className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
-                    <span className="text-sm">Paiement sécurisé</span>
+                    <span className="text-sm">Devis personnalisé</span>
                   </li>
                 </ul>
               </CardContent>
