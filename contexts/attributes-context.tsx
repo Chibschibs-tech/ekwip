@@ -19,7 +19,7 @@ const AttributesContext = createContext<AttributesContextType | undefined>(undef
 const STORAGE_KEY = "ekwip_admin_attributes"
 
 export function AttributesProvider({ children }: { children: ReactNode }) {
-  const [attributes, setAttributes] = useState<Attribute[]>([])
+  const [attributes, setAttributes] = useState<Attribute[]>(mockAttributes)
   const [isInitialized, setIsInitialized] = useState(false)
 
   useEffect(() => {
@@ -74,13 +74,6 @@ export function AttributesProvider({ children }: { children: ReactNode }) {
     return attributes.filter((a) => a.categories.includes(categoryId) || a.categories.length === 0)
   }
 
-  if (!isInitialized) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-      </div>
-    )
-  }
 
   return (
     <AttributesContext.Provider
