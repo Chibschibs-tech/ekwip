@@ -18,11 +18,11 @@ const inter = Inter({ subsets: ["latin"] })
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://ekwip.ma"),
   title: {
-    default: "Ekwip — Votre partenaire IT au Maroc | Vente, Location & Développement",
+    default: "Ekwip — Équipements, audiovisuel et solutions digitales au Maroc",
     template: "%s | Ekwip",
   },
   description:
-    "Ekwip équipe les entreprises marocaines : vente de matériel informatique, location IT via Rento, et développement digital sur-mesure. Basé à Casablanca.",
+    "Équipements informatiques, location avec Rento, intégration audiovisuelle et applications métier. Ekwip accompagne les entreprises au Maroc, depuis Casablanca.",
   keywords: [
     "vente matériel informatique Maroc",
     "équipement IT entreprise",
@@ -49,15 +49,15 @@ export const metadata: Metadata = {
     locale: "fr_FR",
     url: process.env.NEXT_PUBLIC_SITE_URL || "https://ekwip.ma",
     siteName: "Ekwip",
-    title: "Ekwip — Votre partenaire IT au Maroc | Vente, Location & Développement",
+    title: "Ekwip — Équipements, audiovisuel et solutions digitales au Maroc",
     description:
-      "Ekwip équipe les entreprises marocaines : vente de matériel informatique, location IT via Rento, et développement digital sur-mesure. Basé à Casablanca.",
+      "Équipements informatiques, location avec Rento, intégration audiovisuelle et applications métier. Ekwip accompagne les entreprises au Maroc, depuis Casablanca.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Ekwip — Votre partenaire IT au Maroc | Vente, Location & Développement",
+    title: "Ekwip — Équipements, audiovisuel et solutions digitales au Maroc",
     description:
-      "Ekwip équipe les entreprises marocaines : vente de matériel informatique, location IT via Rento, et développement digital sur-mesure. Basé à Casablanca.",
+      "Équipements informatiques, location avec Rento, intégration audiovisuelle et applications métier. Ekwip accompagne les entreprises au Maroc, depuis Casablanca.",
   },
 }
 
