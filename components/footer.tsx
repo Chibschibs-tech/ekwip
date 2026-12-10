@@ -17,7 +17,7 @@ const Footer = () => {
               className="h-8 w-auto mb-4"
             />
             <p className="text-gray-300 text-sm leading-relaxed">
-              Votre partenaire IT au Maroc — vente de matériel, location via Rento, et développement digital sur-mesure.
+              Équipements informatiques, location avec Rento, intégration audiovisuelle et solutions digitales pour les entreprises.
             </p>
           </div>
 
@@ -36,10 +36,11 @@ const Footer = () => {
                 </Link>
               </li>
               <li>
-                <Link href="/#services" className="text-gray-300 hover:text-white transition-colors">
-                  Services
+                <Link href="/connect" className="text-gray-300 hover:text-white transition-colors">
+                  Ekwip Connect
                 </Link>
               </li>
+              <li><Link href="/tech" className="text-gray-300 hover:text-white transition-colors">Ekwip Tech</Link></li>
               <li>
                 <Link href="/contact" className="text-gray-300 hover:text-white transition-colors">
                   Contact
