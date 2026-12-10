@@ -87,7 +87,7 @@ export default function BoutiquePage() {
   const handleAddToCart = (product: any) => {
     addItem(product, 1)
     toast({
-      title: "Ajouté au panier",
+      title: "Ajouté à votre demande",
       description: `${product.name} a été ajouté à votre liste de besoins`,
     })
   }
@@ -310,7 +310,7 @@ export default function BoutiquePage() {
                           disabled={product.stockQuantity === 0}
                         >
                           <ShoppingCart className="h-4 w-4 mr-2" />
-                          Ajouter au panier
+                          Ajouter à ma demande
                         </Button>
                       </div>
                     </CardContent>

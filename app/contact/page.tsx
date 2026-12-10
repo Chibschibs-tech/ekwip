@@ -1,249 +1,45 @@
 "use client"
-
-import type React from "react"
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Mail, Phone, MapPin, Clock, Send, MessageCircle } from "lucide-react"
-
+import { useEffect, useState, type FormEvent } from "react"
+import { contactSubjects } from "@/lib/contact"
+import styles from "@/components/corporate/site.module.css"
+const emptyForm = {name:"",email:"",company:"",phone:"",subject:"",message:"",website:""}
+const fieldClass="mt-2 block min-h-12 w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-base text-slate-900 focus:border-ekwip focus:outline-none focus:ring-1 focus:ring-ekwip"
 export default function ContactPage() {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    company: "",
-    phone: "",
-    subject: "",
-    message: "",
-  })
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [isSubmitted, setIsSubmitted] = useState(false)
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target
-    setFormData((prev) => ({ ...prev, [name]: value }))
-  }
-
-  const handleSelectChange = (value: string) => {
-    setFormData((prev) => ({ ...prev, subject: value }))
-  }
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const [form,setForm]=useState(emptyForm)
+  const [status,setStatus]=useState<"idle"|"sending"|"sent"|"error">("idle")
+  const [error,setError]=useState("")
+  useEffect(()=>{
+    const subject=new URLSearchParams(window.location.search).get("besoin")
+    if(subject&&subject in contactSubjects)setForm(prev=>({...prev,subject}))
+  },[])
+  async function submit(e:FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    setIsSubmitting(true)
-
-    setTimeout(() => {
-      setIsSubmitted(true)
-      setIsSubmitting(false)
-      setFormData({ name: "", email: "", company: "", phone: "", subject: "", message: "" })
-    }, 1000)
+    if(status==="sending")return
+    setStatus("sending");setError("")
+    try {
+      const response=await fetch("/api/contact",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(form)})
+      const result=await response.json()
+      if(!response.ok||result.success!==true)throw new Error(result.error||"L’envoi a échoué. Réessayez ou contactez-nous directement.")
+      setStatus("sent");setForm(emptyForm)
+    } catch(err) {setError(err instanceof Error?err.message:"L’envoi a échoué.");setStatus("error")}
   }
-
-  return (
-    <div className="min-h-screen bg-gray-50">
-      <section className="py-16 px-4 md:px-6 lg:px-8 bg-gradient-to-br from-[#1f3b57] to-[#2a4a66] text-white">
-        <div className="max-w-7xl mx-auto text-center">
-          <h1 className="text-4xl md:text-5xl font-bold mb-6">Contactez-nous</h1>
-          <p className="text-xl text-white/90 max-w-2xl mx-auto">
-            Notre équipe est là pour vous accompagner dans tous vos projets IT.
-          </p>
-        </div>
-      </section>
-
-      <section className="py-16 px-4 md:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
-            {/* Contact info */}
-            <div className="lg:col-span-1">
-              <div className="sticky top-24">
-                <h2 className="text-2xl font-bold text-gray-900 mb-8">Nos coordonnées</h2>
-
-                <div className="space-y-6">
-                  <div className="flex items-start space-x-4">
-                    <div className="w-12 h-12 bg-[#1f3b57] rounded-lg flex items-center justify-center flex-shrink-0">
-                      <Mail className="h-6 w-6 text-white" />
-                    </div>
-                    <div>
-                      <h3 className="text-lg font-semibold text-gray-900">Email</h3>
-                      <a href="mailto:contact@ekwip.ma" className="text-gray-600 hover:text-[#1f3b57] block">contact@ekwip.ma</a>
-                      <a href="mailto:sales@ekwip.ma" className="text-gray-600 hover:text-[#1f3b57] block">sales@ekwip.ma</a>
-                      <p className="text-sm text-gray-500">Réponse sous 24h</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start space-x-4">
-                    <div className="w-12 h-12 bg-[#1f3b57] rounded-lg flex items-center justify-center flex-shrink-0">
-                      <Phone className="h-6 w-6 text-white" />
-                    </div>
-                    <div>
-                      <h3 className="text-lg font-semibold text-gray-900">Téléphone</h3>
-                      <a href="tel:+212660703622" className="text-gray-600 hover:text-[#1f3b57]">06 60 70 36 22</a>
-                      <p className="text-sm text-gray-500">Lun-Ven 9h-18h</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start space-x-4">
-                    <div className="w-12 h-12 bg-[#25D366] rounded-lg flex items-center justify-center flex-shrink-0">
-                      <MessageCircle className="h-6 w-6 text-white" />
-                    </div>
-                    <div>
-                      <h3 className="text-lg font-semibold text-gray-900">WhatsApp</h3>
-                      <a
-                        href="https://wa.me/212660703622"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-[#25D366] font-medium hover:underline"
-                      >
-                        Discuter sur WhatsApp
-                      </a>
-                      <p className="text-sm text-gray-500">Réponse rapide</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start space-x-4">
-                    <div className="w-12 h-12 bg-[#1f3b57] rounded-lg flex items-center justify-center flex-shrink-0">
-                      <MapPin className="h-6 w-6 text-white" />
-                    </div>
-                    <div>
-                      <h3 className="text-lg font-semibold text-gray-900">Adresse</h3>
-                      <p className="text-gray-600">
-                        30 Bd Rahal El Meskini<br />
-                        Casablanca, Maroc
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start space-x-4">
-                    <div className="w-12 h-12 bg-[#1f3b57] rounded-lg flex items-center justify-center flex-shrink-0">
-                      <Clock className="h-6 w-6 text-white" />
-                    </div>
-                    <div>
-                      <h3 className="text-lg font-semibold text-gray-900">Horaires</h3>
-                      <p className="text-gray-600">
-                        Lundi – Vendredi : 9h – 18h<br />
-                        Samedi : 9h – 13h
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Form */}
-            <div className="lg:col-span-2">
-              <Card className="shadow-xl">
-                <CardHeader>
-                  <CardTitle className="text-2xl text-gray-900">Envoyez-nous un message</CardTitle>
-                  <CardDescription>
-                    Remplissez le formulaire ci-dessous et nous vous répondrons dans les plus brefs délais.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  {isSubmitted ? (
-                    <div className="text-center py-12">
-                      <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <svg className="w-8 h-8 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                        </svg>
-                      </div>
-                      <h3 className="text-xl font-semibold text-gray-900 mb-2">Message envoyé avec succès !</h3>
-                      <p className="text-gray-600 mb-6">
-                        Merci pour votre message. Notre équipe vous contactera très bientôt.
-                      </p>
-                      <Button onClick={() => setIsSubmitted(false)} variant="outline">
-                        Envoyer un autre message
-                      </Button>
-                    </div>
-                  ) : (
-                    <form onSubmit={handleSubmit} className="space-y-6">
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                          <Label htmlFor="name">Nom complet *</Label>
-                          <Input id="name" name="name" type="text" required value={formData.name} onChange={handleInputChange} className="mt-1" />
-                        </div>
-                        <div>
-                          <Label htmlFor="email">Email *</Label>
-                          <Input id="email" name="email" type="email" required value={formData.email} onChange={handleInputChange} className="mt-1" />
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                          <Label htmlFor="company">Entreprise</Label>
-                          <Input id="company" name="company" type="text" value={formData.company} onChange={handleInputChange} className="mt-1" />
-                        </div>
-                        <div>
-                          <Label htmlFor="phone">Téléphone</Label>
-                          <Input id="phone" name="phone" type="tel" value={formData.phone} onChange={handleInputChange} className="mt-1" />
-                        </div>
-                      </div>
-
-                      <div>
-                        <Label htmlFor="subject">Sujet *</Label>
-                        <Select value={formData.subject} onValueChange={handleSelectChange}>
-                          <SelectTrigger className="mt-1">
-                            <SelectValue placeholder="Sélectionnez un sujet" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="devis">Demande de devis</SelectItem>
-                            <SelectItem value="dev">Projet de développement</SelectItem>
-                            <SelectItem value="general">Question générale</SelectItem>
-                            <SelectItem value="partenariat">Partenariat</SelectItem>
-                            <SelectItem value="autre">Autre</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      <div>
-                        <Label htmlFor="message">Message *</Label>
-                        <Textarea
-                          id="message"
-                          name="message"
-                          rows={6}
-                          required
-                          value={formData.message}
-                          onChange={handleInputChange}
-                          placeholder="Décrivez votre projet ou votre demande..."
-                          className="mt-1"
-                        />
-                      </div>
-
-                      <Button type="submit" disabled={isSubmitting} className="w-full bg-[#1f3b57] hover:bg-[#1f3b57]/90" size="lg">
-                        {isSubmitting ? "Envoi en cours..." : (
-                          <>
-                            Envoyer le message
-                            <Send className="ml-2 h-4 w-4" />
-                          </>
-                        )}
-                      </Button>
-                    </form>
-                  )}
-                </CardContent>
-              </Card>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="py-16 px-4 md:px-6 lg:px-8 bg-white">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">Notre localisation</h2>
-            <p className="text-lg text-gray-600">Venez nous rendre visite dans nos bureaux à Casablanca</p>
-          </div>
-
-          <div className="bg-gray-200 rounded-lg h-96 flex items-center justify-center">
-            <div className="text-center">
-              <MapPin className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <p className="text-gray-600">30 Bd Rahal El Meskini</p>
-              <p className="text-sm text-gray-500">Casablanca, Maroc</p>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
-  )
+  function update(name:string,value:string){setForm(prev=>({...prev,[name]:value}))}
+  return <div className={styles.site}>
+    <section className={styles.hero}><div className={styles.container}><p className={styles.eyebrow}>Contact · Casablanca</p><h1>Parlons de votre besoin.</h1><p className={styles.lead}>Décrivez votre contexte et ce que vous souhaitez faire avancer. Nous reviendrons vers vous pour préciser le besoin et les prochaines étapes.</p></div></section>
+    <section className={styles.section}><div className={`${styles.container} ${styles.split}`}>
+      <div><p className={styles.eyebrow}>Échanger avec Ekwip</p><h2>Commençons par<br />une conversation.</h2><div className="space-y-7 mt-8 text-slate-600"><div><p className="text-xs uppercase tracking-widest mb-2">Email</p><a href="mailto:contact@ekwip.ma" className="block text-lg font-medium text-slate-900 underline underline-offset-4">contact@ekwip.ma</a><a href="mailto:sales@ekwip.ma" className="block mt-1">sales@ekwip.ma</a></div><div><p className="text-xs uppercase tracking-widest mb-2">Téléphone & WhatsApp</p><a href="tel:+212660703622" className="block text-lg font-medium text-slate-900">06 60 70 36 22</a><a href="https://wa.me/212660703622" target="_blank" rel="noopener noreferrer" className="inline-block mt-2 underline underline-offset-4">Discuter sur WhatsApp</a></div><div><p className="text-xs uppercase tracking-widest mb-2">Nous trouver</p><p>30 Bd Rahal El Meskini<br />Casablanca, Maroc</p></div><div><p className="text-xs uppercase tracking-widest mb-2">Horaires</p><p>Lundi – Vendredi : 9h – 18h<br />Samedi : 9h – 13h</p></div></div></div>
+      <div className="min-w-0"><h2 className="!text-2xl">Présentez-nous votre projet</h2><p className="text-slate-600 mb-7">Quelques lignes suffisent pour commencer. Les champs marqués d’un astérisque sont obligatoires.</p>
+        {status==="sent"?<div role="status" className="rounded-xl border border-slate-300 bg-slate-50 p-7"><h3>Votre message a été transmis.</h3><p className="text-slate-600">Merci. Notre équipe reviendra vers vous pour préciser votre demande.</p><button type="button" onClick={()=>setStatus("idle")} className="mt-5 underline underline-offset-4">Envoyer un autre message</button></div>:<form onSubmit={submit} className="space-y-6">
+          <div className="grid sm:grid-cols-2 gap-5"><label className="text-sm font-medium">Nom complet *<input name="name" autoComplete="name" required minLength={2} maxLength={120} value={form.name} onChange={e=>update("name",e.target.value)} className={fieldClass}/></label><label className="text-sm font-medium">Email *<input name="email" type="email" autoComplete="email" required maxLength={254} value={form.email} onChange={e=>update("email",e.target.value)} className={fieldClass}/></label></div>
+          <div className="grid sm:grid-cols-2 gap-5"><label className="text-sm font-medium">Entreprise<input name="company" autoComplete="organization" maxLength={180} value={form.company} onChange={e=>update("company",e.target.value)} className={fieldClass}/></label><label className="text-sm font-medium">Téléphone<input name="phone" type="tel" autoComplete="tel" maxLength={40} value={form.phone} onChange={e=>update("phone",e.target.value)} className={fieldClass}/></label></div>
+          <label className="block text-sm font-medium">Votre besoin *<select name="subject" required value={form.subject} onChange={e=>update("subject",e.target.value)} className={fieldClass}><option value="" disabled>Sélectionnez un sujet</option>{Object.entries(contactSubjects).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
+          <label className="block text-sm font-medium">Votre message *<textarea name="message" required minLength={10} maxLength={5000} rows={5} value={form.message} onChange={e=>update("message",e.target.value)} placeholder="Votre contexte, les usages à couvrir et votre calendrier…" className={fieldClass}/></label>
+          <div className="hidden" aria-hidden="true"><label>Site internet<input name="website" tabIndex={-1} autoComplete="off" value={form.website} onChange={e=>update("website",e.target.value)}/></label></div>
+          <p className="text-xs text-slate-500 leading-relaxed">Vos coordonnées sont utilisées pour traiter votre demande et vous répondre. <a href="/politique-confidentialite" className="underline">Informations sur vos données</a>.</p>
+          {status==="error"&&<p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</p>}
+          <button type="submit" disabled={status==="sending"} className={`${styles.primary} disabled:opacity-60 w-full sm:w-auto`}>{status==="sending"?"Envoi en cours…":"Envoyer ma demande"}</button>
+        </form>}
+      </div>
+    </div></section>
+  </div>
 }

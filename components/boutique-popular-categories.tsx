@@ -28,7 +28,7 @@ export function BoutiquePopularCategories() {
           (p) => p.categoryId === category.id && p.productType === "sale" && p.status === "active"
         )
         if (categoryProducts.length > 0) {
-          console.log(`[PopularCategories] Category "${category.name}" has ${categoryProducts.length} products`)
+          console.log(`[PopularCategories] Category "${category.name}" has ${categoryProducts.length} produits`)
         }
         return {
           ...category,
@@ -62,7 +62,7 @@ export function BoutiquePopularCategories() {
       <section className="py-12 px-4 md:px-6 lg:px-8 bg-white">
         <div className="max-w-7xl mx-auto">
           <div className="mb-8">
-            <h2 className="text-2xl md:text-3xl font-bold text-slate-900">Popular Categories</h2>
+            <h2 className="text-2xl md:text-3xl font-bold text-slate-900">Les principales catégories</h2>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-4 md:gap-6">
             {[1, 2, 3, 4, 5, 6, 7].map((i) => (
@@ -80,10 +80,10 @@ export function BoutiquePopularCategories() {
       <section className="py-12 px-4 md:px-6 lg:px-8 bg-white">
         <div className="max-w-7xl mx-auto">
           <div className="mb-8">
-            <h2 className="text-2xl md:text-3xl font-bold text-slate-900">Popular Categories</h2>
+            <h2 className="text-2xl md:text-3xl font-bold text-slate-900">Les principales catégories</h2>
           </div>
           <div className="text-center py-8 text-slate-600">
-            <p>Unable to load categories. Please refresh the page.</p>
+            <p>Impossible de charger les catégories. Veuillez réessayer.</p>
             {categoriesError && <p className="text-sm text-red-500 mt-2">{categoriesError}</p>}
             {productsError && <p className="text-sm text-red-500 mt-2">{productsError}</p>}
           </div>
@@ -98,16 +98,11 @@ export function BoutiquePopularCategories() {
       <section className="py-12 px-4 md:px-6 lg:px-8 bg-white">
         <div className="max-w-7xl mx-auto">
           <div className="mb-8">
-            <h2 className="text-2xl md:text-3xl font-bold text-slate-900">Popular Categories</h2>
+            <h2 className="text-2xl md:text-3xl font-bold text-slate-900">Les principales catégories</h2>
           </div>
           <div className="text-center py-8 text-slate-600 border border-gray-200 rounded-lg bg-gray-50">
-            <p className="text-lg font-medium mb-2">No categories with products found</p>
-            <p className="text-sm text-slate-500">
-              Debug: {categories.length} categories loaded, {products.filter(p => p.productType === "sale" && p.status === "active").length} sale products
-            </p>
-            <p className="text-xs text-slate-400 mt-2">
-              Check browser console for detailed logging
-            </p>
+            <p className="text-lg font-medium mb-2">Aucune catégorie disponible pour le moment</p>
+
           </div>
         </div>
       </section>
@@ -119,7 +114,7 @@ export function BoutiquePopularCategories() {
       <div className="max-w-7xl mx-auto">
         {/* Header - matching screenshot style */}
         <div className="mb-8">
-          <h2 className="text-2xl md:text-3xl font-bold text-slate-900">Popular Categories</h2>
+          <h2 className="text-2xl md:text-3xl font-bold text-slate-900">Les principales catégories</h2>
         </div>
 
         {/* Category Cards Grid - matching screenshot layout */}
@@ -159,7 +154,7 @@ export function BoutiquePopularCategories() {
                       {category.name}
                     </h3>
                     <p className="text-xs md:text-sm text-slate-600 mt-1">
-                      {category.productCount} product{category.productCount !== 1 ? "s" : ""}
+                      {category.productCount} produit{category.productCount !== 1 ? "s" : ""}
                     </p>
                   </div>
                 </CardContent>
