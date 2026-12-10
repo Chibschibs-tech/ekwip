@@ -15,7 +15,7 @@
 .textLink { font-size: 14px; font-weight: 550; text-decoration: underline; text-underline-offset: 6px; }
 .site a:focus-visible, .site summary:focus-visible { outline: 2px solid var(--ekwip-primary); outline-offset: 5px; }
 .heroPanel { border: 1px solid #d3d6d7; border-radius: 12px; padding: 28px; background: white; }
-.heroPanel img { display: block; width: 100%; height: auto; object-fit: contain; max-height: 245px; margin: 10px 0 26px; }
+.heroPanel img { display: block; width: 100%; height: auto; aspect-ratio: 1.6; object-fit: cover; object-position: 50% 57%; border-radius: 6px; margin: 16px 0 24px; }
 .panelLabel { display: flex; justify-content: space-between; gap: 15px; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .panelList { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .panelList li { padding: 14px 0; border-bottom: 1px solid var(--line); display: flex; gap: 16px; align-items: baseline; font-size: 14px; }
@@ -73,5 +73,5 @@
 .legal h2 { font-size: 24px; margin-top: 36px; }
 .legal p, .legal li { color: var(--muted); line-height: 1.8; }
 @media(max-width: 1023px) { .heroGrid { gap: 38px; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); } .hero { padding: 60px 0; } .split { gap: 40px; } .offer { gap: 22px; } .steps { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 32px; } }
-@media(max-width: 767px) { .container { width: calc(100% - 40px); } .hero { padding: 40px 0; } .heroGrid, .split, .contactGrid { grid-template-columns: minmax(0,1fr); gap: 35px; } .site h1 { font-size: clamp(38px, 10.5vw, 54px); } .lead { font-size: 16px; } .eyebrow { margin-bottom: 20px; } .heroPanel { padding: 22px; } .heroPanel img { max-height: 180px; } .section { padding: 55px 0; } .sectionHeader { margin-bottom: 30px; } .offer { grid-template-columns: 26px minmax(0,1fr); gap: 10px 15px; padding: 28px 0; } .offer > div:last-child { grid-column: 2; } .capabilities { grid-template-columns: minmax(0,1fr); } .contactSection { padding: 45px 0 75px; } .contactActions { gap: 18px; } .actions { gap: 20px; } .trust { padding-block: 30px; } }
+@media(max-width: 767px) { .container { width: calc(100% - 40px); } .hero { padding: 40px 0; } .heroGrid, .split, .contactGrid { grid-template-columns: minmax(0,1fr); gap: 35px; } .site h1 { font-size: clamp(38px, 10.5vw, 54px); } .lead { font-size: 16px; } .eyebrow { margin-bottom: 20px; } .heroPanel { padding: 22px; } .section { padding: 55px 0; } .sectionHeader { margin-bottom: 30px; } .offer { grid-template-columns: 26px minmax(0,1fr); gap: 10px 15px; padding: 28px 0; } .offer > div:last-child { grid-column: 2; } .capabilities { grid-template-columns: minmax(0,1fr); } .contactSection { padding: 45px 0 75px; } .contactActions { gap: 18px; } .actions { gap: 20px; } .trust { padding-block: 30px; } }
 @media(prefers-reduced-motion: reduce) { .site *, .site *::before, .site *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
