@@ -1,0 +1,7 @@
+{
+  "git": {
+    "deploymentEnabled": {
+      "feat/ekwip-vitrine-rento": false
+    }
+  }
+}
