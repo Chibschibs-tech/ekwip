@@ -10,7 +10,7 @@ import { CartIcon } from "@/components/cart/cart-icon"
 const navigation = [
   { name: "Boutique", href: "/boutique" },
   { name: "Rento", href: "/rento" },
-  { name: "Services", href: "/#services" },
+  { name: "Services", href: "/expertises" },
   { name: "Contact", href: "/contact" },
 ]
 
