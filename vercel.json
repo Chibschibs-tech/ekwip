@@ -1,7 +1,11 @@
 {
-  "git": {
-    "deploymentEnabled": {
-      "feat/ekwip-vitrine-rento": false
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "headers": [
+    {
+      "source": "/vitrine/:asset*",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+      ]
     }
-  }
+  ]
 }
