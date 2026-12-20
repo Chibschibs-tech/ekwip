@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useState } from "react"
+import { useState, useRef } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -28,7 +28,9 @@ export default function NeedsListPage() {
   })
 
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [isSubmitted, setIsSubmitted] = useState(false)
+  const [saved, setSaved] = useState<{id: string; mail: string} | null>(null)
+  const [problem, setProblem] = useState("")
+  const token = useRef<string | undefined>(undefined)
 
   const getSubtotal = () => {
     return items.reduce((total, item) => total + item.product.price * item.quantity, 0)
@@ -45,10 +47,14 @@ export default function NeedsListPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (isSubmitting) return
+    setProblem("")
     setIsSubmitting(true)
 
     try {
+      token.current ||= window.crypto?.randomUUID?.()
       const payload = {
+        token: token.current,
         ...contactInfo,
         items: items.map((item) => ({
           productId: item.product.id,
@@ -68,11 +74,16 @@ export default function NeedsListPage() {
         body: JSON.stringify(payload),
       })
 
-      if (!res.ok) throw new Error("Erreur serveur")
-
-      setIsSubmitted(true)
+      const result = await res.json()
+      if (!res.ok || !result.success || !result.id) {
+        setProblem(result.error || "Enregistrement non confirmé. Votre liste est conservée.")
+        return
+      }
+      setSaved(result)
+      token.current = undefined
       clearCart()
     } catch {
+      setProblem("Enregistrement non confirmé. Votre liste est conservée.")
       toast({
         title: "Erreur",
         description: "Impossible d'envoyer la demande. Veuillez réessayer.",
@@ -83,7 +94,7 @@ export default function NeedsListPage() {
     }
   }
 
-  if (isSubmitted) {
+  if (saved) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
         <Card className="max-w-md w-full text-center">
@@ -93,9 +104,11 @@ export default function NeedsListPage() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
               </svg>
             </div>
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">Demande envoyée !</h2>
+            <h2 className="text-2xl font-bold text-gray-900 mb-2">Demande de devis enregistrée</h2>
             <p className="text-gray-600 mb-6">
-              Merci ! Notre équipe commerciale vous contactera sous 24h.
+              Référence : <strong className="break-all">{saved.id}</strong><br />
+              {saved.mail === "accepted" ? "Nous allons étudier votre liste de besoins." :
+                <>Confirmation par e-mail non garantie. Conservez votre référence ou <a className="underline" href={"mailto:sales@ekwip.ma?subject=" + encodeURIComponent("Suivi du devis " + saved.id)}>écrivez-nous</a>.</>}
             </p>
             <div className="space-y-3">
               <Link href="/boutique">
@@ -105,7 +118,7 @@ export default function NeedsListPage() {
                 variant="outline"
                 className="w-full bg-transparent"
                 onClick={() => {
-                  setIsSubmitted(false)
+                  setSaved(null)
                   setContactInfo({ name: "", email: "", company: "", phone: "", message: "" })
                 }}
               >
@@ -264,25 +277,26 @@ export default function NeedsListPage() {
                 </CardHeader>
                 <CardContent>
                   <form onSubmit={handleSubmit} className="space-y-4">
+                    {problem && <p role="alert" className="text-sm text-red-700">{problem} <a className="underline" href="mailto:sales@ekwip.ma">Contacter Ekwip</a></p>}
                     <div>
                       <Label htmlFor="name">Nom complet *</Label>
-                      <Input id="name" name="name" required value={contactInfo.name} onChange={handleInputChange} className="mt-1" />
+                      <Input id="name" name="name" minLength={2} maxLength={120} required value={contactInfo.name} onChange={handleInputChange} className="mt-1" />
                     </div>
                     <div>
                       <Label htmlFor="email">Email *</Label>
-                      <Input id="email" name="email" type="email" required value={contactInfo.email} onChange={handleInputChange} className="mt-1" />
+                      <Input id="email" name="email" type="email" maxLength={254} required value={contactInfo.email} onChange={handleInputChange} className="mt-1" />
                     </div>
                     <div>
                       <Label htmlFor="company">Entreprise *</Label>
-                      <Input id="company" name="company" required value={contactInfo.company} onChange={handleInputChange} className="mt-1" />
+                      <Input id="company" name="company" maxLength={160} required value={contactInfo.company} onChange={handleInputChange} className="mt-1" />
                     </div>
                     <div>
                       <Label htmlFor="phone">Téléphone</Label>
-                      <Input id="phone" name="phone" type="tel" value={contactInfo.phone} onChange={handleInputChange} className="mt-1" />
+                      <Input id="phone" name="phone" maxLength={50} type="tel" value={contactInfo.phone} onChange={handleInputChange} className="mt-1" />
                     </div>
                     <div>
                       <Label htmlFor="message">Message</Label>
-                      <Textarea id="message" name="message" rows={3} value={contactInfo.message} onChange={handleInputChange} placeholder="Précisez vos besoins spécifiques..." className="mt-1" />
+                      <Textarea id="message" name="message" maxLength={4000} rows={3} value={contactInfo.message} onChange={handleInputChange} placeholder="Précisez vos besoins spécifiques..." className="mt-1" />
                     </div>
                     <Button type="submit" disabled={isSubmitting} className="w-full bg-[#1f3b57] hover:bg-[#1f3b57]/90">
                       {isSubmitting ? "Envoi en cours..." : (

@@ -15,9 +15,9 @@ export const notices = {
   ['Informations personnelles', 'Consulter la <a href="/politique-confidentialite">politique de confidentialité</a>.']
  ]),
  privacy: () => notice('Politique de confidentialité', [
-  ['Échanger avec Ekwip', 'Le formulaire de contact prépare un brouillon sur votre appareil. Vous choisissez de transmettre le message depuis votre messagerie. Vos coordonnées et les informations communiquées permettent à Ekwip d’étudier votre demande, de vous répondre et d’assurer son suivi.'],
+  ['Échanger avec Ekwip', 'Les demandes de contact et de location sont enregistrées par Ekwip sous une référence de suivi. Vos coordonnées et les informations communiquées permettent à Ekwip d’étudier votre demande, de vous répondre et d’assurer son suivi.'],
   ['Équipements et devis', 'La liste de besoins de la boutique utilise le stockage local de votre navigateur. Vous pouvez retirer les articles ou effacer les données locales du site. Lorsque vous demandez un devis en ligne, vos coordonnées et le détail de la demande sont transmis à Ekwip.'],
-  ['Services utilisés', 'Vercel héberge ce site. Si vous ouvrez WhatsApp ou votre messagerie, les conditions du service choisi s’appliquent également.'],
+  ['Services utilisés', 'Vercel héberge ce site. Les demandes sont conservées dans notre base de données et Resend traite les notifications et les accusés de réception par e-mail. Si vous ouvrez WhatsApp ou votre messagerie, les conditions du service choisi s’appliquent également.'],
   ['Vos demandes', `Pour toute question concernant vos informations, leur rectification ou leur suppression, écrivez à ${mail} en précisant l’objet de la demande.`]
  ])
 };

@@ -74,17 +74,40 @@ if($('#brief')){
  if(q&&[...topic.options].some(o=>o.value===q))topic.value=q;
  const update=()=>{msg.placeholder=['achat','rento'].includes(topic.value)?'Matériel, quantités, durée et villes à équiper…':'Vos outils actuels, les équipes concernées, le résultat souhaité…'};
  update();topic.onchange=update;
- form.oninput=()=>$('#draft').hidden=true;
- form.onsubmit=e=>{
+ const panel=$('#draft'), output=$('#output'), mail=$('#mail'), fields=form.querySelector('fieldset');
+ const submit=form.querySelector('button[type=submit]');
+ let token, recorded=false;
+ form.oninput=()=>{panel.hidden=true;token=undefined};
+ form.onsubmit=async e=>{
   e.preventDefault();
-  const subject=topic.selectedOptions[0].textContent,message=msg.value.trim();
-  if(!message){msg.focus();return}
-  $('#output').textContent=subject+' — '+message;
-  $('#mail').href='mailto:contact@ekwip.ma?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent('Bonjour Ekwip,\n\n'+message);
-  $('#draft').hidden=false;$('#mail').focus()
+  if(fields.disabled||recorded)return;
+  const data=Object.fromEntries(new FormData(form));
+  token ||= window.crypto?.randomUUID?.();
+  fields.disabled=true;submit.textContent='Envoi en cours…';panel.hidden=true;
+  mail.hidden=false;mail.href='mailto:sales@ekwip.ma';
+  try{
+   const res=await fetch(form.action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,token}),signal});
+   const result=await res.json();
+   if(!res.ok||!result.success||!result.id){
+    output.textContent=result.error||'Impossible de confirmer l’enregistrement. Vérifiez vos informations.';
+   }else{
+    recorded=true;
+    fields.hidden=true;
+    output.textContent='Merci. Votre demande est enregistrée sous la référence '+result.id+'. '+
+     (result.mail==='accepted'?'Vous pouvez compléter votre demande en répondant à notre e-mail de confirmation.':
+      'Confirmation par e-mail non garantie. Conservez cette référence pour le suivi.');
+    mail.hidden=result.mail==='accepted';
+    mail.href='mailto:sales@ekwip.ma?subject='+encodeURIComponent('Suivi de ma demande '+result.id);
+   }
+  }catch{
+   if(signal.aborted)return;
+   output.textContent='Impossible de confirmer l’enregistrement. Vérifiez votre connexion et réessayez.';
+  }finally{
+   if(!recorded){fields.disabled=false;submit.textContent='Envoyer ma demande'}
+   if(!signal.aborted){panel.hidden=false;output.focus()}
+  }
  }
 }
-
 
 if($('#kit')){
  const form=$('#kit'),inputs=[...form.querySelectorAll('input[type=number]')],status=$('#selection-status');
