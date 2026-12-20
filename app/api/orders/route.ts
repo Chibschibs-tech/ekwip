@@ -2,6 +2,7 @@ import { sql, generateId, formatDate } from "@/lib/db"
 import { NextResponse } from "next/server"
 import { checkout } from "@/lib/demandes"
 import { notify } from "@/lib/mail"
+import { sameSite } from "@/lib/submissions"
 
 export async function GET(request: Request) {
   try {
@@ -142,7 +143,7 @@ export async function POST(request: Request) {
   try {
     const body = await request.json()
     const web = body.source === "boutique"
-    if (web && request.headers.get("origin") && request.headers.get("origin") !== new URL(request.url).origin) {
+    if (web && !sameSite(request)) {
       return NextResponse.json({ error: "Origine non autorisée." }, { status: 403 })
     }
     const order = web ? checkout.safeParse({
