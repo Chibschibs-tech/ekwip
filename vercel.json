@@ -11,9 +11,5 @@
       ]
     }
   ],
-  "git": {
-    "deploymentEnabled": {
-      "fix/demandes-emails-ekwip": false
-    }
-  }
+  "buildCommand": "if [ \"$VERCEL_ENV\" = \"preview\" ] && [ \"$VERCEL_GIT_COMMIT_REF\" = \"fix/demandes-emails-ekwip\" ]; then EKWIP_MAIL_CHECK=1 node scripts/verify-mail.mjs; fi && pnpm run build"
 }
