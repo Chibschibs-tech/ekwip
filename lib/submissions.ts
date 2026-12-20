@@ -46,9 +46,20 @@ export async function submit(kind: "contact" | "quote", body: unknown, persist =
   return { status: saved === "duplicate" ? 200 : 201, body: { success: true, id, mail } }
 }
 
-export async function handleSubmission(request: Request, kind: "contact" | "quote") {
+// Next may use an internal listen address for request.url behind a proxy.
+export function sameSite(request: Request) {
   const origin = request.headers.get("origin")
-  if (origin && new URL(request.url).origin !== origin) {
+  if (!origin) return request.headers.get("sec-fetch-site") !== "cross-site"
+  try {
+    const source = new URL(origin)
+    const host = request.headers.get("host") || new URL(request.url).host
+    return source.host === host && (source.protocol === "https:" ||
+      (source.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(source.hostname)))
+  } catch { return false }
+}
+
+export async function handleSubmission(request: Request, kind: "contact" | "quote") {
+  if (!sameSite(request)) {
     return NextResponse.json({ error: "Origine non autorisée." }, { status: 403 })
   }
   const type = request.headers.get("content-type")?.split(";")[0]
