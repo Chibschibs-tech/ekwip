@@ -1,19 +1,10 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { Inter } from "next/font/google"
+import localFont from "next/font/local"
 import "./globals.css"
-import { AuthProvider } from "@/contexts/auth-context"
-import { NeedsListProvider } from "@/contexts/cart-context"
-import { LanguageProvider } from "@/contexts/language-context"
-import { ProductsProvider } from "@/contexts/products-context"
-import { CategoriesProvider } from "@/contexts/categories-context"
-import { BrandsProvider } from "@/contexts/brands-context"
-import { AttributesProvider } from "@/contexts/attributes-context"
-import { Toaster } from "@/components/ui/toaster"
-import { DataSync } from "@/components/data-sync"
-import { WhatsAppButton } from "@/components/whatsapp-button"
+import Providers from "./providers"
 
-const inter = Inter({ subsets: ["latin"] })
+const inter = localFont({ src: "../public/vitrine/inter.woff", display: "swap", preload: false })
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://ekwip.ma"),
@@ -69,24 +60,7 @@ export default function RootLayout({
   return (
     <html lang="fr">
       <body className={inter.className}>
-        <LanguageProvider>
-          <AuthProvider>
-            <ProductsProvider>
-              <CategoriesProvider>
-                <BrandsProvider>
-                  <AttributesProvider>
-                    <NeedsListProvider>
-                      <DataSync />
-                      {children}
-                      <WhatsAppButton />
-                      <Toaster />
-                    </NeedsListProvider>
-                  </AttributesProvider>
-                </BrandsProvider>
-              </CategoriesProvider>
-            </ProductsProvider>
-          </AuthProvider>
-        </LanguageProvider>
+        <Providers>{children}</Providers>
       </body>
     </html>
   )
