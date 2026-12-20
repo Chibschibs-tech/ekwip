@@ -1,5 +1,7 @@
 import { sql, generateId, formatDate } from "@/lib/db"
 import { NextResponse } from "next/server"
+import { checkout } from "@/lib/demandes"
+import { notify } from "@/lib/mail"
 
 export async function GET(request: Request) {
   try {
@@ -107,7 +109,6 @@ export async function GET(request: Request) {
       clientId: o.client_id,
       customerId: o.customer_id,
       customerName: o.customer_name,
-      customerEmail: o.customer_email,
       status: o.status,
       orderType: o.order_type || 'sale',
       items: itemsByOrder[o.id] || [],
@@ -140,6 +141,24 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const body = await request.json()
+    const web = body.source === "boutique"
+    if (web && request.headers.get("origin") && request.headers.get("origin") !== new URL(request.url).origin) {
+      return NextResponse.json({ error: "Origine non autorisée." }, { status: 403 })
+    }
+    const order = web ? checkout.safeParse({
+      name: body.customerName, email: body.customerEmail, phone: body.shippingAddress?.phone,
+      items: body.items, website: body.website,
+    }) : null
+    if (order && !order.success) {
+      return NextResponse.json({ error: "Vérifiez vos coordonnées et le contenu du panier." }, { status: 400 })
+    }
+    if (order?.success) {
+      const [recent] = await sql`SELECT count(*) AS count FROM orders
+        WHERE customer_email = ${order.data.email} AND created_at > now() - interval '10 minutes'`
+      if (Number(recent.count) >= 4) {
+        return NextResponse.json({ error: "Veuillez patienter avant de réessayer." }, { status: 429 })
+      }
+    }
     const id = generateId("order")
     const now = formatDate()
 
@@ -148,8 +167,8 @@ export async function POST(request: Request) {
     const orderNumber = `ORD-${new Date().getFullYear()}-${String(Number.parseInt(countResult[0].count) + 1).padStart(4, "0")}`
 
     // Fetch client info if clientId is provided (for rental orders)
-    let customerName = body.customerName || ""
-    let customerEmail = body.customerEmail || ""
+    let customerName = order?.data.name || body.customerName || ""
+    let customerEmail = order?.data.email || body.customerEmail || ""
     
     if (body.clientId && !customerName) {
       const clientResult = await sql`SELECT company_name, contact_name, email FROM clients WHERE id = ${body.clientId}`
@@ -215,9 +234,13 @@ export async function POST(request: Request) {
       `
     }
 
+    if (order?.success) {
+      const mail = await notify(order.data, orderNumber)
+      return NextResponse.json({ id, orderNumber, mail }, { status: 201 })
+    }
     return NextResponse.json({ ...result[0], orderNumber }, { status: 201 })
   } catch (error) {
-    console.error("Error creating order:", error)
+    console.error("Error creating order")
     return NextResponse.json({ error: "Failed to create order" }, { status: 500 })
   }
 }
