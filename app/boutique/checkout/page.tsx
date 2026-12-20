@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge"
 import { useCart } from "@/contexts/cart-context"
 import { useToast } from "@/hooks/use-toast"
 import { useRouter } from "next/navigation"
+import { address } from "@/lib/demandes"
 
 interface ShippingAddress {
   fullName: string
@@ -45,6 +46,7 @@ export default function CheckoutPage() {
     return items.filter((item) => item.product.productType === "sale")
   }, [items])
 
+  const [email, setEmail] = useState("")
   // Form state
   const [shippingAddress, setShippingAddress] = useState<ShippingAddress>({
     fullName: "",
@@ -82,7 +84,8 @@ export default function CheckoutPage() {
   // Validation
   const isShippingValid = () => {
     return (
-      shippingAddress.fullName.trim() !== "" &&
+      address.safeParse(email).success &&
+      shippingAddress.fullName.trim().length >= 2 &&
       shippingAddress.phone.trim() !== "" &&
       shippingAddress.address.trim() !== "" &&
       shippingAddress.city.trim() !== "" &&
@@ -152,6 +155,9 @@ export default function CheckoutPage() {
       }))
 
       const orderData = {
+        source: "boutique",
+        customerName: shippingAddress.fullName,
+        customerEmail: email.trim(),
         orderType: "sale",
         status: "pending",
         subtotal: subtotal,
@@ -186,8 +192,9 @@ export default function CheckoutPage() {
 
       // Show success message
       toast({
-        title: "Commande passée avec succès!",
-        description: `Votre commande #${order.orderNumber} a été créée`,
+        title: `Commande ${order.orderNumber} enregistrée`,
+        description: order.mail === "accepted" ? "Nous allons vérifier les disponibilités." :
+          "Confirmation par e-mail non garantie. Notez votre numéro de commande.",
       })
 
       // Redirect to order confirmation (or back to boutique)
@@ -295,7 +302,7 @@ export default function CheckoutPage() {
                       <div>
                         <Label htmlFor="fullName">Nom complet *</Label>
                         <Input
-                          id="fullName"
+                          id="fullName" maxLength={120}
                           value={shippingAddress.fullName}
                           onChange={(e) =>
                             setShippingAddress({ ...shippingAddress, fullName: e.target.value })
@@ -305,9 +312,16 @@ export default function CheckoutPage() {
                         />
                       </div>
                       <div>
+                        <Label htmlFor="email">Adresse e-mail *</Label>
+                        <Input id="email" type="email" autoComplete="email" value={email} required
+                          maxLength={254} onChange={e => setEmail(e.target.value)} placeholder="vous@entreprise.ma" />
+                        {email && !address.safeParse(email).success &&
+                          <p className="text-sm text-red-700" role="alert">Vérifiez votre adresse e-mail.</p>}
+                      </div>
+                      <div>
                         <Label htmlFor="phone">Téléphone *</Label>
                         <Input
-                          id="phone"
+                          id="phone" maxLength={50}
                           value={shippingAddress.phone}
                           onChange={(e) =>
                             setShippingAddress({ ...shippingAddress, phone: e.target.value })
@@ -573,6 +587,7 @@ export default function CheckoutPage() {
                       <h3 className="font-semibold mb-2">Adresse de livraison</h3>
                       <div className="text-sm text-gray-600 dark:text-gray-400 space-y-1">
                         <p>{shippingAddress.fullName}</p>
+                        <p className="break-all">{email}</p>
                         <p>{shippingAddress.address}</p>
                         <p>
                           {shippingAddress.city}, {shippingAddress.postalCode}
