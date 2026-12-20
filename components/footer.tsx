@@ -36,7 +36,7 @@ const Footer = () => {
                 </Link>
               </li>
               <li>
-                <Link href="/#services" className="text-gray-300 hover:text-white transition-colors">
+                <Link href="/expertises" className="text-gray-300 hover:text-white transition-colors">
                   Services
                 </Link>
               </li>
