@@ -20,7 +20,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       clientId: order.client_id,
       customerId: order.customer_id,
       customerName: order.customer_name,
-      customerEmail: order.customer_email,
       status: order.status,
       orderType: order.order_type || 'sale',
       items: items.map((item: any) => ({
@@ -84,7 +83,8 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
       return NextResponse.json({ error: "Order not found" }, { status: 404 })
     }
 
-    return NextResponse.json(result[0])
+    const { customer_email: _private, ...updated } = result[0]
+    return NextResponse.json(updated)
   } catch (error) {
     console.error("Error updating order:", error)
     return NextResponse.json({ error: "Failed to update order" }, { status: 500 })
