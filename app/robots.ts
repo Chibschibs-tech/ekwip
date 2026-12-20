@@ -1,6 +1,6 @@
 import { MetadataRoute } from "next"
 
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://ekwip.ma"
+const baseUrl = new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://ekwip.ma").origin
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -12,7 +12,9 @@ export default function robots(): MetadataRoute.Robots {
           "/api/",
           "/admin/",
           "/daas/admin/",
-          "/_next/",
+          "/boutique/checkout",
+          "/boutique/panier",
+          "/ma-liste-besoins",
           "/portail-client/",
           "/checkout/",
           "/panier/",
@@ -23,4 +25,3 @@ export default function robots(): MetadataRoute.Robots {
     sitemap: `${baseUrl}/sitemap.xml`,
   }
 }
-
