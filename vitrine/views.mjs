@@ -106,7 +106,7 @@ export function view(id){
 export function navigation(id){
  const list=keys=>keys.map(k=>link(k,label(k),id===k?'active':'')).join('');
  return `<div class="drop"><button class="drop-trigger ${areas.concat(special).some(a=>a[0]===id)||id==='expertises'?'active':''}" aria-expanded="false" aria-controls="submenu">Expertises ${icon('down',15)}</button><div id="submenu" class="menu" hidden>
- <div>${tag('Conseil et technologie')}${list(['conseil','dev','erp','ia'])}${link('expertises','Toutes les expertises','active')}</div><div>${tag('Vente digitale')}${list(['marketing','commerce'])}${tag('Parc informatique')}${list(['equipements'])}<a href="/boutique">Boutique</a>${link('rento','Rento · Location','')}</div></div></div>${list(['cas','methode','equipements','rento','equipe'])}`
+ <div>${tag('Conseil et technologie')}${list(['conseil','dev','erp','ia'])}${link('expertises','Toutes les expertises','active')}</div><div>${tag('Vente digitale')}${list(['marketing','commerce'])}</div></div></div>${list(['cas','methode','rento','equipe'])}`
 }
 export const foot=()=>`<div><b>Nos métiers</b>${['conseil','dev','erp','ia','marketing','commerce'].map(k=>link(k,label(k),'')).join('')}</div>
 <div><b>Ekwip</b>${['methode','cas','equipements','rento','equipe'].map(k=>link(k,label(k),'')).join('')}<a href="/boutique">Boutique</a><a href="/portail-client">Portail client</a></div>`;
