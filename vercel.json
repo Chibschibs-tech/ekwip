@@ -11,9 +11,5 @@
       ]
     }
   ],
-  "git": {
-    "deploymentEnabled": {
-      "fix/demandes-emails-ekwip": false
-    }
-  }
+  "buildCommand": "node scripts/verify-mail.mjs && pnpm run build"
 }
