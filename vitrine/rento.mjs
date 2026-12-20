@@ -1,0 +1,63 @@
+import {tag,link,btn,rows,details,icon} from './elements.mjs';
+const kit=[
+ ['Ordinateurs & stations de travail','Portables, postes fixes et configurations spécialisées.','<rect x="4" y="4" width="24" height="17" rx="2"/><path d="M1 25h30M12 25h8"/>'],
+ ['Mobiles & tablettes','Téléphones professionnels et tablettes pour vos équipes terrain.','<rect x="8" y="2" width="16" height="28" rx="3"/><path d="M14 26h4M14 6h4"/>'],
+ ['Écrans & périphériques','Moniteurs, stations d’accueil et accessoires de bureau.','<rect x="2" y="3" width="28" height="19" rx="2"/><path d="M16 22v6M10 28h12"/>'],
+ ['Impression','Imprimantes et multifonctions adaptés à vos volumes.','<path d="M8 10V3h16v7M8 23H3V10h26v13h-5M8 17h16v12H8zM21 14h3M12 21h8M12 25h6"/>'],
+ ['Encaissement SoftPOS','Smartphones NFC à associer à votre solution de paiement compatible.','<rect x="5" y="2" width="17" height="28" rx="3"/><path d="M12 26h3M11 13q2 2 0 4M14 11q4 4 0 8M17 9q6 6 0 12M25 9q6 6 0 12"/>']
+];
+const selector=()=>`<section id="selection" class="wrap section split selection"><div>${tag('Ma liste de besoins')}<h2>Que faut-il pour équiper vos équipes ?</h2><p>Indiquez les quantités par famille. Nous étudions les configurations, les sites de livraison et les services à prévoir.</p>
+<div class="kit-preview"><b id="kit-total">Aucun équipement sélectionné</b><p>Les modèles, disponibilités et conditions de location sont précisés au devis.</p></div>
+</div><form id="kit" action="/contact" method="get"><input type="hidden" name="sujet" value="rento">${kit.map(([title,p,d],i)=>`<div class="kit-item"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">${d}</svg><div><label for="qty${i}">${title}</label><p>${p}</p></div><div class="adjust"><button type="button" aria-label="Retirer : ${title}" data-change="-1" disabled>−</button><input id="qty${i}" name="q${i}" type="number" data-item="${title}" min="0" max="9999" step="1" required value="0" aria-label="Quantité : ${title}"><button type="button" aria-label="Ajouter : ${title}" data-change="1">+</button></div></div>`).join('')}
+ <div class="kit-bottom"><span role="status" id="selection-status">Plusieurs familles possibles</span><button class="btn primary" type="submit">Préparer ma demande</button></div></form></section>`;
+const portalItems=[
+ ['Parc','Affectation et état du matériel','Retrouvez les appareils de chaque site, leur affectation et le statut des demandes en cours.',
+ [['PC-014','Portable · Casablanca','En service'],['TEL-008','Smartphone · Rabat','En réserve'],['IMP-003','Imprimante · Casablanca','En diagnostic']]],
+ ['Support','Du signalement à la résolution','Un ticket garde la trace du diagnostic, des interventions et du matériel de remplacement prévu au contrat.',
+ [['09:10','IMP-003 · Incident déclaré','Reçu'],['09:25','Diagnostic à distance','En cours'],['À suivre','Intervention sur site','À planifier']]],
+ ['Échéances','Préparer le prochain cycle','Pour chaque matériel, anticipez la date de fin de location et le choix à communiquer à Ekwip.',
+ [['PC-014','30 juin · Portable','Renouveler'],['TEL-008','31 août · Smartphone','Restituer'],['IMP-003','31 octobre · Imprimante','Changer de modèle']]]
+];
+const portal=()=>`<section class="soft section" id="portail"><div class="wrap portal-grid"><div>${tag('Aperçu du portail client')}<h2>Un parc, plusieurs sites. <span>Une seule vue.</span></h2><p>À qui ce portable est-il affecté ? Où en est la réparation ? Quel contrat arrive à échéance ? Explorez les trois vues du futur espace Rento.</p><p class="sample">Démonstration interactive · Données fictives</p></div>
+ <div class="chooser console" data-group="parc"><div class="console-top"><b>Rento<span>.</span></b><span>Parc de démonstration</span></div><div class="choices" role="group" aria-label="Vues du portail">${portalItems.map(([name],i)=>`<button type="button" data-index="${i}" aria-pressed="${i===0}" aria-controls="dashboard-${i}">${name}</button>`).join('')}</div>
+ <div aria-live="polite">${portalItems.map(([,title,p,lines],i)=>`<article id="dashboard-${i}" ${i?'hidden':''}><h3>${title}</h3><p>${p}</p>${lines.map(([ref,t,v])=>`<div class="device"><b>${ref}</b><span>${t}</span><strong>${v}</strong></div>`).join('')}</article>`).join('')}</div></div></div></section>`;
+
+
+const compare=()=>`<section class="section ink" id="comparateur"><div class="wrap columns compare"><div>${tag('Simulateur · Exemple en DH HT')}<h2>Acheter ou louer ?</h2><p>Comparez ce que vous payez au démarrage, puis sur toute la durée. Modifiez les montants selon vos hypothèses. Ces chiffres ne sont pas des tarifs Rento.</p>
+<form id="calc"><label>Nombre de postes<input type="number" name="units" min="1" max="10000" value="12" required></label>
+<label>Durée simulée<select name="months">${[6,12,24,36].map(n=>`<option value="${n}" ${n===36?'selected':''}>${n} mois</option>`).join('')}</select></label>
+<label>Achat par poste<input type="number" name="price" min="1" max="999999" value="9000" step="0.01" required></label>
+<label>Apport par poste<input type="number" name="upfront" min="0" max="999999" value="1200" step="0.01" required></label>
+<label>Loyer par poste et par mois<input type="number" name="rent" min="1" max="99999" value="260" step="0.01" required></label><button type="reset">Réinitialiser</button></form></div>
+<div class="ledger" aria-live="polite"><b>À la mise en service</b>
+<div class="amount"><span>Achat comptant</span><strong id="purchase">108 000 DH</strong></div><div class="track"><i id="buybar"></i></div>
+<div class="amount"><span>Apport et premier loyer</span><strong id="initial">17 520 DH</strong></div><div class="track"><i id="rentbar" style="width:16.22%"></i></div>
+<div class="highlight"><b id="delta">90 480 DH</b><span id="meaning">de moins à décaisser au départ en location.</span></div>
+<div class="amount"><span>Apport pour le parc</span><strong id="contribution">14 400 DH</strong></div>
+<div class="amount"><span>Loyer mensuel du parc</span><strong id="monthly">3 120 DH</strong></div>
+<div class="amount overall"><span id="term">Apport et 36 loyers</span><strong id="sum">126 720 DH</strong></div>
+<p>Hypothèse : un premier mois complet, sans prorata. Le total inclut l’apport une seule fois. Le calcul ne tient pas compte de la revente, des services ni des frais supplémentaires.</p></div></div></section>`;
+export function rentoPage({editorial,jump,faq}){
+ return editorial('rento','Rento par Ekwip · Location IT','Votre parc informatique, <span>au mois.</span>','Louez vos équipements professionnels au Maroc. Ekwip prépare et déploie le matériel, organise la maintenance et vous accompagne jusqu’au renouvellement.',4,
+ `<a href="#selection" class="btn primary">Composer mon parc</a>`+jump('comparateur','Comparer avec l’achat'),'equipements')+
+ `<nav class="sections wrap" aria-label="Explorer Rento"><a href="#selection">Équipements</a><a href="#comparateur">Budget</a><a href="#portail">Portail client</a><a href="#cycle">Fin de contrat</a></nav>`+selector()+
+ `<section class="section soft"><div class="wrap split"><div>${tag('Du CAPEX à l’OPEX')}<h2>Gardez de la trésorerie pour votre activité.</h2><p>Ouvrir un point de vente demande du stock et du matériel. La location permet de répartir le budget informatique dans le temps pour conserver davantage de trésorerie au démarrage.</p></div>
+ ${rows([
+ ['Prévoir le budget par appareil','Le devis précise l’apport initial éventuel, la durée, les loyers et les services associés. Vous distinguez le montant de départ du budget mensuel.'],
+ ['Déployer sur chaque site','Nous préparons les configurations, les accessoires et les logiciels convenus, puis organisons la livraison et la mise en service.'],
+ ['Déléguer la maintenance','En cas de panne, Ekwip coordonne le diagnostic, la réparation et, si le contrat le prévoit, la mise à disposition d’un appareil de remplacement.']
+ ])}</div></section>`+compare()+portal()+
+ `<section id="cycle" class="section wrap"><div>${tag('Fin de contrat')}<h2>À l’échéance, décidez appareil par appareil.</h2></div>${details([
+ ['Renouveler','Le poste répond toujours au besoin. Préparez le prochain cycle avec une configuration équivalente et un nouveau calendrier.'],
+ ['Monter en gamme','L’équipe passe à un logiciel plus exigeant. Nous proposons la configuration adaptée et précisons le nouveau loyer avant tout changement.'],
+ ['Restituer','Vous n’avez plus besoin de ce poste. Nous convenons de la reprise, des accessoires à rendre et du constat d’état pour clôturer la location.']
+ ])}</section>
+ <div class="soft">${faq('Avant de louer',[
+ ['Quelles durées sont possibles ?','Le simulateur vous permet de comparer des horizons de 6, 12, 24 ou 36 mois. Les durées proposées et les conditions d’acceptation dépendent du matériel et du dossier de votre entreprise.'],
+ ['Comment fonctionne le SoftPOS ?','Un smartphone NFC compatible sert de terminal de paiement sans contact. Ekwip prépare le matériel. L’activation du service de paiement relève de votre prestataire.'],
+ ['Que se passe-t-il en cas de panne, de casse ou de vol ?','Signalez l’incident avec la référence du matériel. Le devis précise les délais, les conditions de remplacement, les risques couverts et les frais qui restent à votre charge.'],
+ ['Puis-je adapter mon parc avant la fin du contrat ?','Un recrutement, une nouvelle agence ou un changement de logiciel peuvent modifier vos besoins. Nous chiffrons les ajouts et les changements de modèle. En cas de départ anticipé, les conditions du contrat s’appliquent.'],
+ ['Peut-on associer achat et location ?','Oui. Vous pouvez acheter les postes que vous souhaitez conserver et louer les équipements qui évoluent plus vite. '+link('equipements','Explorer les deux formules')]
+ ])}</div>
+ <section class="section ink"><div class="wrap between banner"><h2>Un projet d’équipement sur plusieurs sites ?</h2>${btn('contact/rento','Demander une étude Rento','light')}</div></section>`
+}
