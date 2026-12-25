@@ -3,284 +3,36 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
-    --radius: 0.5rem;
-  }
-
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-  }
+  *, ::before, ::after { border-color: #d6e1ec; }
+  body { @apply bg-white text-ink; }
+  input[type="number"].no-spin { appearance: textfield; }
+  input[type="number"].no-spin::-webkit-inner-spin-button,
+  input[type="number"].no-spin::-webkit-outer-spin-button { appearance: none; margin: 0; }
 }
 
-@layer base {
-  * {
-    @apply border-border;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
+/* Boutique, marques, liste de besoins et espace client : mêmes repères que la vitrine. */
+@layer components {
+  .shop { @apply text-ink; letter-spacing: -0.012em; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  .shop h1, .shop h2, .shop h3, .shop .titre { @apply font-display font-bold; letter-spacing: -0.035em; line-height: 1.15; text-wrap: balance; }
+  .shop :focus-visible { outline: 3px solid #528cc6; outline-offset: 3px; }
+  .cadre { width: min(89.5%, 1360px); margin-inline: auto; }
+
+  .bouton { @apply inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-[9px] px-5 py-3 text-center font-display text-[15px] font-bold leading-tight transition-colors; }
+  .bouton:disabled { @apply cursor-not-allowed opacity-60; }
+  .bouton-plein { @apply bg-navy text-white hover:bg-[#205b8e]; }
+  .bouton-contour { @apply border border-[#b1c3d4] bg-white text-navy hover:border-blue hover:bg-mist; }
+  .lien { @apply font-display font-bold text-blue underline underline-offset-4 hover:text-navy; }
+  .repere { @apply flex items-center gap-3 font-display text-xs font-bold uppercase text-blue; letter-spacing: 0.14em; }
+  .repere::before { content: ""; @apply h-0.5 w-7 bg-current; }
+  .panneau { @apply rounded-2xl border border-line bg-white p-5 sm:p-7; }
+
+  .champ { @apply block w-full rounded-lg border border-[#a9bcce] bg-white px-3 py-2.5 text-base text-ink placeholder:text-[#64798d]; }
+  .champ:user-invalid { @apply border-red-700; }
+  select.champ { appearance: none; padding-right: 2.5rem; background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%2313385c' stroke-width='1.8'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center; }
+  .etiquette { @apply mb-1.5 block font-display text-[15px] font-bold; }
+  .etiquette span { @apply font-sans text-[13px] font-normal text-steel; }
 }
 
-/* Ekwip custom colors */
-:root {
-  --ekwip-primary: #1f3b57;
-  --ekwip-primary-dark: #162d42;
-  --ekwip-primary-light: #2d5a7b;
-}
-
-.text-ekwip {
-  color: var(--ekwip-primary);
-}
-
-.bg-ekwip {
-  background-color: var(--ekwip-primary);
-}
-
-.border-ekwip {
-  border-color: var(--ekwip-primary);
-}
-
-.hover\:bg-ekwip:hover {
-  background-color: var(--ekwip-primary);
-}
-
-.hover\:text-ekwip:hover {
-  color: var(--ekwip-primary);
-}
-
-/* Scrollbar styling */
-.scrollbar-thin {
-  scrollbar-width: thin;
-}
-
-.scrollbar-thumb-gray-300 {
-  scrollbar-color: #d1d5db transparent;
-}
-
-/* For Webkit browsers */
-.scrollbar-thin::-webkit-scrollbar {
-  height: 6px;
-}
-
-/* Client logo slider animation */
-@keyframes scroll {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
-}
-
-.animate-scroll {
-  animation: scroll 30s linear infinite;
-}
-
-.animate-scroll:hover {
-  animation-play-state: paused;
-}
-
-.scrollbar-thin::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.scrollbar-thin::-webkit-scrollbar-thumb {
-  background-color: #d1d5db;
-  border-radius: 3px;
-}
-
-.scrollbar-thin::-webkit-scrollbar-thumb:hover {
-  background-color: #9ca3af;
-}
-
-/* Hide scrollbar for mobile */
-@media (max-width: 768px) {
-  .scrollbar-thin::-webkit-scrollbar {
-    display: none;
-  }
-
-  .scrollbar-thin {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-  }
-}
-
-/* Ekwip Button Styles */
-.ek-btn-pill-primary {
-  @apply inline-flex items-center justify-center gap-2;
-  @apply px-6 py-3 rounded-full;
-  @apply font-semibold text-sm;
-  @apply bg-[#1f3b57] text-white;
-  @apply border border-transparent;
-  @apply shadow-lg hover:shadow-xl;
-  @apply transition-all duration-300;
-  @apply hover:-translate-y-0.5;
-  @apply active:scale-[0.98];
-}
-
-.ek-btn-pill-secondary {
-  @apply inline-flex items-center justify-center gap-2;
-  @apply px-6 py-3 rounded-full;
-  @apply font-semibold text-sm;
-  @apply bg-transparent;
-  @apply border-2;
-  @apply transition-all duration-300;
-  @apply hover:-translate-y-0.5;
-  @apply active:scale-[0.98];
-}
-
-/* Ekwip Chip Styles */
-.ek-chip {
-  @apply inline-flex items-center gap-2;
-  @apply px-3 py-1.5 rounded-full;
-  @apply text-xs font-semibold;
-  @apply border;
-}
-
-.ek-chip-dot {
-  @apply w-2 h-2 rounded-full;
-}
-
-.ek-chip-daas {
-  @apply bg-[#38BDF8]/10 text-[#0ea5e9] border-[#38BDF8]/20;
-}
-
-.ek-chip-daas .ek-chip-dot {
-  @apply bg-[#38BDF8];
-}
-
-.ek-chip-connect {
-  @apply bg-[#10B981]/10 text-[#059669] border-[#10B981]/20;
-}
-
-.ek-chip-connect .ek-chip-dot {
-  @apply bg-[#10B981];
-}
-
-.ek-chip-tech {
-  @apply bg-[#F97316]/10 text-[#ea580c] border-[#F97316]/20;
-}
-
-.ek-chip-tech .ek-chip-dot {
-  @apply bg-[#F97316];
-}
-
-.ek-chip-neutral {
-  @apply bg-slate-100 text-slate-700 border-slate-200;
-}
-
-.ek-chip-neutral .ek-chip-dot {
-  @apply bg-slate-400;
-}
-
-/* Tech Console Styles */
-.ek-tech-console-wrapper {
-  @apply relative;
-}
-
-.ek-tech-console {
-  @apply bg-[#0F172A] border border-slate-700 rounded-2xl;
-  @apply p-6 shadow-2xl;
-  @apply min-h-[400px];
-}
-
-.ek-tech-console-header {
-  @apply flex items-center justify-between mb-6;
-  @apply pb-4 border-b border-slate-700;
-}
-
-.ek-tech-console-pill {
-  @apply px-3 py-1 rounded-full;
-  @apply bg-emerald-500/20 text-emerald-400;
-  @apply text-xs font-medium;
-  @apply border border-emerald-500/30;
-}
-
-.ek-tech-console-stats {
-  @apply grid grid-cols-3 gap-4 mb-6;
-}
-
-.ek-stat-dark {
-  @apply bg-slate-800/50 rounded-lg p-4;
-  @apply border border-slate-700;
-}
-
-.ek-stat-dark-label {
-  @apply text-xs text-slate-400 mb-2;
-}
-
-.ek-stat-dark-value {
-  @apply text-2xl font-bold text-white mb-2;
-}
-
-.ek-stat-dark-badge {
-  @apply inline-flex items-center gap-1;
-  @apply px-2 py-1 rounded text-xs font-medium;
-}
-
-.ek-stat-dark-badge-emerald {
-  @apply bg-emerald-500/20 text-emerald-400;
-}
-
-.ek-stat-dark-badge-blue {
-  @apply bg-blue-500/20 text-blue-400;
-}
-
-.ek-stat-dark-badge-tech {
-  @apply bg-orange-500/20 text-orange-400;
-}
-
-.ek-tech-console-graph {
-  @apply relative h-32 bg-slate-900/50 rounded-lg;
-  @apply border border-slate-700;
-  @apply mb-6;
-}
-
-.ek-tech-console-bar {
-  @apply bg-gradient-to-t from-orange-500 to-orange-400;
-  @apply w-6 rounded-t;
-  @apply transition-all duration-300;
-}
-
-.ek-tech-console-footer {
-  @apply flex items-center justify-between;
-  @apply pt-4 border-t border-slate-700;
-  @apply text-xs text-slate-400;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

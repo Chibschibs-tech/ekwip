@@ -1,0 +1,168 @@
+import "server-only"
+import { sql } from "../db"
+import { describeProduct, highlights, searchable, splitSupplierReference } from "./text"
+
+export type Ref = { name: string; slug: string }
+export type Category = Ref & { id: string; description: string | null; image: string | null; order: number; count: number }
+export type Brand = Ref & { id: string; description: string | null; logo: string | null; website: string | null; count: number }
+
+/** Seules ces informations d’un produit peuvent atteindre le navigateur. Ni coût, ni fournisseur, ni stock chiffré. */
+export type ProductSummary = {
+  id: string
+  slug: string
+  name: string
+  sku: string
+  price: number
+  compareAt: number | null
+  image: string | null
+  orderable: boolean
+  featured: boolean
+  highlights: string[]
+  category: Ref | null
+  brand: Ref | null
+}
+export type ProductDetail = ProductSummary & {
+  specs: string[]
+  paragraphs: string[]
+  images: string[]
+  attributes: { name: string; value: string }[]
+}
+
+type Entry = { detail: ProductDetail; index: string; updatedAt: Date }
+export type Catalogue = {
+  entries: Entry[]
+  bySlug: Map<string, Entry>
+  categories: Category[]
+  brands: Brand[]
+}
+
+const FRESH = 60_000
+const STALE = 10 * 60_000
+let snapshot: { data: Catalogue; loadedAt: number } | undefined
+let loading: Promise<Catalogue> | undefined
+
+/**
+ * Catalogue public, gardé une minute en mémoire par instance : environ 700 produits, une lecture
+ * de base par minute au lieu d’une par visiteur. En cas de coupure de la base, la dernière version sert encore.
+ */
+export async function getCatalogue(): Promise<Catalogue> {
+  const age = snapshot ? Date.now() - snapshot.loadedAt : Infinity
+  if (snapshot && age < FRESH) return snapshot.data
+  loading ??= load().then(data => {
+    snapshot = { data, loadedAt: Date.now() }
+    return data
+  }).finally(() => { loading = undefined })
+  if (!snapshot) return loading
+  const previous = snapshot.data
+  const refreshed = loading.catch(() => {
+    console.warn("Ekwip: catalogue servi depuis la mémoire")
+    return previous
+  })
+  return age < STALE ? previous : refreshed
+}
+
+/** Après une modification dans l’administration, la prochaine lecture attend les nouvelles données. */
+export function invalidateCatalogue() {
+  if (snapshot) snapshot.loadedAt = 0
+}
+
+const PLACEHOLDER = /^\/?placeholder|^\/images\/(macbook-pro|iphone|imac|dell-xps|logo-[a-z]+)\.png|via\.placeholder\.com|picsum\.photos/i
+
+/** Une image enregistrée dans la base est servie par /media ; les visuels provisoires sont ignorés. */
+export function publicImage(value: unknown, media: string): string | null {
+  if (typeof value !== "string" || !value.trim()) return null
+  if (value.startsWith("data:")) return media
+  if (PLACEHOLDER.test(value)) return null
+  return /^(https:\/\/|\/(?!\/))/.test(value) ? value : null
+}
+
+const asArray = (value: unknown): unknown[] => {
+  if (typeof value === "string") { try { value = JSON.parse(value) } catch { return [] } }
+  return Array.isArray(value) ? value : []
+}
+
+async function load(): Promise<Catalogue> {
+  const [products, categories, brands, attributes] = await Promise.all([
+    // Les colonnes sont nommées : une colonne interne ajoutée plus tard ne sera pas publiée par erreur.
+    // Une image intégrée pèse jusqu’à 100 Ko : seul son préfixe est lu ici.
+    sql`
+      SELECT p.id, p.slug, p.name, p.sku, p.description, p.short_description, p.price, p.compare_at_price,
+        p.category_id, p.brand_id, left(p.thumbnail, 500) AS thumbnail, p.stock_quantity, p.is_featured,
+        p.attributes, p.updated_at,
+        CASE WHEN jsonb_typeof(p.images) = 'array' THEN
+          (SELECT jsonb_agg(left(value, 500) ORDER BY position)
+           FROM jsonb_array_elements_text(p.images) WITH ORDINALITY AS i(value, position)) END AS images
+      FROM products p LEFT JOIN categories c ON c.id = p.category_id
+      WHERE p.status = 'active' AND p.product_type = 'sale' AND p.price > 0
+      ORDER BY p.is_featured DESC NULLS LAST, c.sort_order ASC NULLS LAST, c.name ASC, p.name ASC`,
+    sql`SELECT id, name, slug, description, left(image, 500) AS image, sort_order, updated_at
+      FROM categories WHERE is_active = true ORDER BY sort_order ASC, name ASC`,
+    sql`SELECT id, name, slug, description, left(logo, 500) AS logo, website, updated_at
+      FROM brands WHERE is_active = true ORDER BY name ASC`,
+    sql`SELECT id, name FROM attributes`,
+  ])
+
+  const categoryById = new Map(categories.map(c => [c.id as string, c]))
+  const brandById = new Map(brands.map(b => [b.id as string, b]))
+  const attributeName = new Map(attributes.map(a => [a.id as string, a.name as string]))
+  const perCategory = new Map<string, number>()
+  const perBrand = new Map<string, number>()
+
+  const entries = products.map((p): Entry => {
+    const category = categoryById.get(p.category_id)
+    const brand = brandById.get(p.brand_id)
+    if (category) perCategory.set(category.id, (perCategory.get(category.id) ?? 0) + 1)
+    if (brand) perBrand.set(brand.id, (perBrand.get(brand.id) ?? 0) + 1)
+
+    const text = describeProduct(p.name, p.description)
+    const version = new Date(p.updated_at).getTime().toString(36)
+    const media = (index: number) => `/media/produit/${encodeURIComponent(p.id)}/${index}?v=${version}`
+    const images = asArray(p.images).flatMap((value, index) => publicImage(value, media(index)) ?? [])
+    const image = images[0] ?? publicImage(p.thumbnail, media(0))
+    const computer = /ordinateur/i.test(category?.name ?? "")
+    const price = Number(p.price)
+    const compareAt = p.compare_at_price === null ? null : Number(p.compare_at_price)
+
+    const values = p.attributes && typeof p.attributes === "object" && !Array.isArray(p.attributes)
+      ? Object.entries(p.attributes as Record<string, unknown>) : []
+
+    return {
+      updatedAt: new Date(p.updated_at),
+      index: searchable(text.name, p.name, brand?.name, category?.name, p.sku,
+        splitSupplierReference(p.description).text, text.reference),
+      detail: {
+        id: p.id, slug: p.slug, name: text.name, sku: p.sku, price,
+        compareAt: compareAt && compareAt > price ? compareAt : null,
+        image, orderable: Number(p.stock_quantity) > 0, featured: p.is_featured === true,
+        highlights: computer ? highlights(p.name, p.description) : [],
+        category: category ? { name: category.name, slug: category.slug } : null,
+        brand: brand ? { name: brand.name, slug: brand.slug } : null,
+        specs: text.specs, paragraphs: text.paragraphs,
+        images: images.length ? images : image ? [image] : [],
+        attributes: values.flatMap(([id, value]) => value !== null && typeof value !== "object" && String(value).trim()
+          ? { name: attributeName.get(id) ?? id, value: String(value) } : []),
+      },
+    }
+  })
+
+  const stamp = (row: { updated_at: string }) => new Date(row.updated_at).getTime().toString(36)
+  return {
+    entries,
+    bySlug: new Map(entries.map(entry => [entry.detail.slug, entry])),
+    categories: categories.map(c => ({
+      id: c.id, name: c.name, slug: c.slug, description: c.description, order: Number(c.sort_order ?? 0),
+      image: publicImage(c.image, `/media/categorie/${encodeURIComponent(c.id)}/0?v=${stamp(c as any)}`),
+      count: perCategory.get(c.id) ?? 0,
+    })),
+    brands: brands.map(b => ({
+      id: b.id, name: b.name, slug: b.slug, description: b.description,
+      website: /^https:\/\//.test(b.website ?? "") ? b.website : null,
+      logo: publicImage(b.logo, `/media/marque/${encodeURIComponent(b.id)}/0?v=${stamp(b as any)}`),
+      count: perBrand.get(b.id) ?? 0,
+    })),
+  }
+}
+
+export function toSummary({ specs, paragraphs, images, attributes, ...summary }: ProductDetail): ProductSummary {
+  return summary
+}
