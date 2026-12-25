@@ -6,7 +6,7 @@ Branche `agent/ekwip-next`, à partir de `05eb970`. Rien n’a été appliqué e
 
 Dans cet ordre.
 
-1. **Dépôt et accès.** L’historique Git contient toujours l’ancien accès à la base et la grille tarifaire fournisseur ; les retirer de la branche ne les efface pas. Passer le dépôt en privé, puis renouveler le mot de passe Neon. Mettre à jour `DATABASE_URL` dans Vercel et redéployer aussitôt : entre les deux, la boutique et les formulaires de l’ancien site ne répondent plus.
+1. **Dépôt et accès.** L’historique Git contient toujours l’ancien accès à la base et la grille tarifaire fournisseur ; les retirer de la branche ne les efface pas. Passer le dépôt en privé avant de pousser cette branche, car ce fichier décrit les failles du site en ligne. Renouveler ensuite le mot de passe Neon. Mettre à jour `DATABASE_URL` dans Vercel et redéployer aussitôt : entre les deux, la boutique et les formulaires de l’ancien site ne répondent plus.
 2. **Variables Vercel**, en Production et en Preview, avant la fusion. Lancer `pnpm admin:password` sur un poste et copier les trois valeurs affichées.
 
    | Variable | Sans elle |
@@ -35,7 +35,7 @@ Dans cet ordre.
 ## Ce qui a changé
 
 **Sécurité**
-- Next passe de 16.0.7 à 16.5.3 : l’ancienne version était touchée par des failles critiques permettant d’exécuter du code à distance.
+- Next passe de 16.0.7 à 16.5.3 : l’ancienne version cumule de nombreuses failles publiées. Les quatre critiques visent les serveurs Windows, l’optimisation d’images de Next et `use cache`, que le site en ligne n’utilise pas ; des failles de déni de service concernent l’App Router, qu’il utilise.
 - L’administration ouvrait une session à tout visiteur et aucune des 28 routes d’API ne contrôlait l’accès. Chaque page et chaque route interne exige maintenant une session vérifiée sur le serveur (12 heures, cookie inaccessible au JavaScript).
 - Chaque visiteur de la boutique téléchargeait le catalogue avec le coût d’achat et la référence fournisseur. Le catalogue public nomme ses colonnes une par une ; un test bloque le retour de ces données.
 - Les prix, la TVA, les frais de livraison et les totaux sont relus en base. Si le prix a changé entre l’affichage et l’envoi, rien n’est enregistré et le nouveau total s’affiche.
