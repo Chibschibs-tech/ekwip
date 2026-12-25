@@ -66,7 +66,7 @@ export default function ImportExportPage() {
   return (
     <>
       <PageTitle title="Import et export" />
-      <div className="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.5fr_1fr]">
         <form onSubmit={submit} className="panneau space-y-5">
           <div>
             <h2 className="text-xl">Importer un fichier</h2>

@@ -61,7 +61,7 @@ export function SelectField({ label, children, className, ...props }: { label: s
 }
 
 export const TableBox = ({ children }: { children: ReactNode }) => (
-  <div className="overflow-x-auto rounded-2xl border border-line bg-white">
+  <div className="relative overflow-x-auto rounded-2xl border border-line bg-white">
     <table className="w-full text-left [&_td]:border-t [&_td]:border-line [&_td]:px-4 [&_td]:py-3 [&_th]:whitespace-nowrap [&_th]:px-4 [&_th]:py-3 [&_th]:text-[13px] [&_th]:font-normal [&_th]:text-steel">{children}</table>
   </div>
 )

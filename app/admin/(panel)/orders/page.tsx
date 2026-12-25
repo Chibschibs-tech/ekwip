@@ -54,11 +54,11 @@ export default function OrdersPage() {
                   const state = label(ORDER_STATUS, order.status), payment = label(PAYMENT_STATUS, order.paymentStatus)
                   return (
                     <tr key={order.id}>
-                      <td className="whitespace-nowrap"><b className="font-display">{order.orderNumber}</b><span className="block text-[13px] text-steel">{formatDate(order.createdAt, true)}</span></td>
+                      <td className="whitespace-nowrap"><button type="button" onClick={() => setOpenId(order.id)} className="lien py-1">{order.orderNumber}</button><span className="block text-[13px] text-steel">{formatDate(order.createdAt, true)}</span></td>
                       <td>{order.customerName}{order.delivery?.company && <span className="block text-[13px] text-steel">{order.delivery.company}</span>}</td>
                       <td className="whitespace-nowrap tabular-nums">{formatPrice(order.total)}</td>
                       <td><Badge tone={state.tone}>{state.name}</Badge></td><td><Badge tone={payment.tone}>{payment.name}</Badge></td>
-                      <td className="text-right"><button type="button" onClick={() => setOpenId(order.id)} aria-label={"Ouvrir " + order.orderNumber} className={"bouton bouton-contour " + slim}>Ouvrir</button></td>
+                      <td className="text-right"><button type="button" tabIndex={-1} aria-hidden="true" onClick={() => setOpenId(order.id)} className={"bouton bouton-contour " + slim}>Ouvrir</button></td>
                     </tr>
                   )
                 })}

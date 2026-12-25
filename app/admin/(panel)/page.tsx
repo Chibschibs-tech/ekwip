@@ -21,7 +21,7 @@ export default function DashboardPage() {
         <Figure title="Commandé ce mois-ci, TTC" value={formatPrice(sales.month)} href="/admin/orders">{change === null ? "Aucune commande le mois dernier" : `${change >= 0 ? "+" : ""}${change} % par rapport au mois dernier entier`} · {formatPrice(sales.paid)} encaissés</Figure>
         <Figure title="Produits en ligne" value={products.active} href="/admin/catalogue/products">{products.withoutImage > 0 ? `${products.withoutImage} sans photo` : "Tous avec photo"}</Figure>
       </div>
-      <div className="mt-6 grid gap-6 xl:grid-cols-[1.5fr_1fr]">
+      <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-[1.5fr_1fr]">
         <section aria-labelledby="ventes" className="panneau"><h2 id="ventes" className="text-xl">Commandes des 30 derniers jours, TTC</h2><Chart days={data.days} /></section>
         <section aria-labelledby="meilleurs" className="panneau">
           <h2 id="meilleurs" className="text-xl">Produits les plus commandés</h2><p className="text-[13px] text-steel">90 derniers jours, montant HT</p>

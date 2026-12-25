@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 import { readLinkToken } from "@/lib/auth/client"
 
-export const metadata: Metadata = { title: "Ouvrir mon espace", robots: { index: false, follow: false }, referrer: "no-referrer" }
+export const metadata: Metadata = { title: "Ouvrir mon espace", robots: { index: false, follow: false }, referrer: "same-origin" }
 type Props = { searchParams: Promise<{ jeton?: string | string[] }> }
 
 /** Page intermédiaire : les messageries qui visitent les liens n’ouvrent pas la session à la place du client. */

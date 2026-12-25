@@ -14,6 +14,12 @@ export class HttpError extends Error {
 }
 
 const MEGABYTE = 1024 * 1024
+const FIELD_NAMES: Record<string, string> = {
+  name: "nom", email: "adresse e-mail", phone: "téléphone", company: "entreprise", ice: "ICE", delivery: "livraison", billing: "facturation",
+  payment: "règlement", accepted: "conditions de commande", items: "articles", companyName: "entreprise", sku: "référence", price: "prix",
+  compareAtPrice: "prix barré", costPrice: "prix d’achat", image: "image", images: "photos", logo: "logo", link: "lien", website: "site du fabricant",
+  title: "titre", stockQuantity: "stock", values: "choix", rentalDurations: "durées de location",
+}
 
 /** Lit et valide un corps JSON. La taille est contrôlée pendant la lecture, pas seulement annoncée. */
 export async function readJson<S extends z.ZodType>(request: Request, schema: S, maxBytes = 64 * 1024): Promise<z.output<S>> {
@@ -26,7 +32,8 @@ export async function readJson<S extends z.ZodType>(request: Request, schema: S,
   const result = schema.safeParse(body)
   if (!result.success) {
     const issue = result.error.issues[0]
-    const field = issue?.path.join(".")
+    const key = String(issue?.path[0] ?? "")
+    const field = FIELD_NAMES[key] ?? key
     throw new HttpError(400, field ? `Champ « ${field} » : valeur manquante ou non valide.` : "Requête non valide.")
   }
   return result.data
