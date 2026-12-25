@@ -48,7 +48,7 @@ export function AdminShell({ email, children }: { email: string; children: React
       <aside id="menu-admin" className={(open ? "fixed inset-x-0 bottom-0 top-[62px] z-20 flex" : "hidden") + " flex-col overflow-y-auto border-r border-line bg-white p-4 lg:sticky lg:top-0 lg:flex lg:h-screen"}>
         <Link href="/admin" className="mb-6 hidden px-2 pt-2 lg:block">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/logo-black.png" alt="Ekwip, administration" width={115} height={36} className="h-auto w-[104px]" />
+          <img src="/images/logo-ekwip.webp" alt="Ekwip, administration" width={115} height={36} className="h-auto w-[104px]" />
         </Link>
         <nav aria-label="Administration" className="space-y-6">
           {sections.map(section => (

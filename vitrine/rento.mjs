@@ -36,7 +36,7 @@ const compare=()=>`<section class="section ink" id="comparateur"><div class="wra
 <div class="amount"><span>Apport pour le parc</span><strong id="contribution">14 400 DH</strong></div>
 <div class="amount"><span>Loyer mensuel du parc</span><strong id="monthly">3 120 DH</strong></div>
 <div class="amount overall"><span id="term">Apport et 36 loyers</span><strong id="sum">126 720 DH</strong></div>
-<p>Hypothèse : un premier mois complet, sans prorata. Le total inclut l’apport une seule fois. Le calcul ne tient pas compte de la revente, des services ni des frais supplémentaires.</p></div></div></section>`;
+<p>Hypothèse : un premier mois complet, sans prorata. Le total inclut l’apport une seule fois. Le calcul ne tient pas compte de la revente, des services ni des frais supplémentaires.</p><a id="calc-cta" class="btn primary" href="/contact?sujet=rento">Demander une étude pour ce parc</a></div></div></section>`;
 export function rentoPage({editorial,jump,faq}){
  return editorial('rento','Rento par Ekwip · Location IT','Votre parc informatique, <span>au mois.</span>','Louez vos équipements professionnels au Maroc. Ekwip prépare et déploie le matériel, organise la maintenance et vous accompagne jusqu’au renouvellement.',4,
  `<a href="#selection" class="btn primary">Composer mon parc</a>`+jump('comparateur','Comparer avec l’achat'),'equipements')+

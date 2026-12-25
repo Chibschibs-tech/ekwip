@@ -46,7 +46,7 @@ export default async function BoutiquePage({ searchParams }: Props) {
           <Breadcrumb items={[{ name: "Boutique", href: "/boutique" }]} />
           <h1 className="mt-5 text-[32px] lg:text-5xl">Le matériel de vos équipes.</h1>
           <p className="mt-3 max-w-[62ch] text-steel lg:text-lg">Commandez en ligne ou transformez votre panier en demande de devis. Nous confirmons la disponibilité et le délai avant toute expédition.</p>
-          {landing && <div className="mt-6 max-w-2xl"><FilterForm action="/boutique"><SearchRow /></FilterForm></div>}
+          {landing && <div className="mt-6 max-w-2xl"><FilterForm action="/boutique" label="Rechercher dans la boutique"><SearchRow /></FilterForm></div>}
         </div>
       </section>
 

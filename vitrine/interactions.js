@@ -142,7 +142,7 @@ if($('#brief')&&$('#topic').value==='rento'){
  const selected=['Ordinateurs et stations de travail','Mobiles et tablettes','Écrans et périphériques','Impression','Encaissement SoftPOS'].map((s,i)=>{
   const n=Number(q.get('q'+i));return Number.isInteger(n)&&n>0&&n<=9999?s+' : '+n:''
  }).filter(Boolean);
- if(selected.length&&!$('#message').value)$('#message').value='Je souhaite une étude de location pour le parc suivant :\n'+selected.join('\n')+'\n\nVille(s) de livraison : \nDurée souhaitée : \nServices à prévoir : ';
+ if(selected.length&&!$('#message').value)$('#message').value='Je souhaite une étude de location pour le parc suivant :\n'+selected.join('\n')+'\n\nVille(s) de livraison : \nDurée souhaitée : '+(/^(6|12|24|36)$/.test(q.get('duree'))?q.get('duree')+' mois':'')+'\nServices à prévoir : ';
 }
 if($('#calc')){
  const form=$('#calc');
@@ -154,6 +154,7 @@ if($('#calc')){
    $('#buybar').style.width=$('#rentbar').style.width='0%';return
   }
   const {units,months,price,rent,upfront}=Object.fromEntries(new FormData(form));
+  $('#calc-cta').href=paths.contact+'?'+new URLSearchParams({sujet:'rento',q0:units,duree:months});
   const amount=v=>units*Math.round(v*100);
   const total=amount(price),fee=amount(rent),start=amount(upfront),first=start+fee;
   $('#purchase').textContent=money(total);$('#monthly').textContent=money(fee);

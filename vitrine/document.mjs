@@ -29,10 +29,10 @@ export function pageDetails(id) {
 export function markup(id) {
  return `<a class="skip" href="#main">Aller au contenu</a>
 <header><div class="wrap bar">
-<a href="/" class="brand" aria-label="Ekwip, accueil"><img src="/images/logo-black.png" width="115" height="36" alt="Ekwip"></a>
+<a href="/" class="brand" aria-label="Ekwip, accueil"><img src="/images/logo-ekwip.webp" width="115" height="36" alt="Ekwip"></a>
 <nav aria-label="Navigation principale" id="nav">${navigation(id)}</nav><div class="bar-actions"><a class="btn primary headCta" href="/contact"><span>Parler de mon projet</span><span>Mon projet</span></a><button id="hamb" aria-label="Menu" aria-controls="nav" aria-expanded="false"><i></i><i></i></button></div></div></header>
 <main id="main" tabindex="-1">${view(id)}</main>
-<footer><div class="wrap"><div class="foot"><div><a href="/" class="brand" aria-label="Ekwip, accueil"><img src="/images/logo-black.png" width="115" height="36" alt="Ekwip"></a><p>Conseil et ingénierie digitale<br>Casablanca, Maroc</p></div>
+<footer><div class="wrap"><div class="foot"><div><a href="/" class="brand" aria-label="Ekwip, accueil"><img src="/images/logo-ekwip.webp" width="115" height="36" alt="Ekwip"></a><p>Conseil et ingénierie digitale<br>Casablanca, Maroc</p></div>
 ${foot()}
 <div><b>Contact</b><a href="mailto:contact@ekwip.ma">contact@ekwip.ma</a><a href="tel:+212660703622">06 60 70 36 22</a><a href="/contact">Parler de mon projet</a><a href="https://wa.me/212660703622">WhatsApp</a></div></div>
 <div class="footline"><span>© ${new Date().getFullYear()} EKWIP SAS</span><a href="/mentions-legales">Mentions légales</a><a href="/politique-confidentialite">Confidentialité</a><a href="/ma-liste-besoins">Ma liste de besoins</a></div></div></footer>`;

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation"
 import { useRef, useTransition, type FormEvent, type ReactNode } from "react"
 
 /** Formulaire GET classique : il fonctionne sans JavaScript. Avec JavaScript, une liste s’applique dès le choix. */
-export function FilterForm({ action, children }: { action: string; children: ReactNode }) {
+export function FilterForm({ action, label = "Rechercher et filtrer les produits", children }: { action: string; label?: string; children: ReactNode }) {
   const router = useRouter()
   const form = useRef<HTMLFormElement>(null)
   const [pending, start] = useTransition()
@@ -21,7 +21,7 @@ export function FilterForm({ action, children }: { action: string; children: Rea
     if (target instanceof HTMLSelectElement || (target instanceof HTMLInputElement && target.type === "checkbox")) apply()
   }
   return (
-    <form ref={form} action={action} method="get" role="search" aria-label="Rechercher et filtrer les produits" aria-busy={pending}
+    <form ref={form} action={action} method="get" role="search" aria-label={label} aria-busy={pending}
       onChange={change} onSubmit={event => { event.preventDefault(); apply() }}
       className={pending ? "opacity-70 transition-opacity" : "transition-opacity"}>
       {children}

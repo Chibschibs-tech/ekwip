@@ -1,5 +1,5 @@
 import {label,areas,special} from './navigation.mjs';
-import {tag,link,image,btn,icon,caseBtn,rows,details,banner,crumbs,lead} from './elements.mjs';
+import {tag,link,image,sources,btn,icon,caseBtn,rows,details,banner,crumbs,lead} from './elements.mjs';
 import {pages} from './services.mjs';
 import {contact} from './contacts.mjs';
 const topics=[
@@ -9,8 +9,8 @@ const topics=[
 ];
 const visuals=['process','demand','modules','chevron','rento'];
 const descriptions=['Trois couches reliées par un processus en trois étapes','Cible en verre et barres de ventes','Modules d’une application métier','Chevron Ekwip en verre et en métal','Ordinateur portable, imprimante et smartphone pour le paiement sans contact'];
-const visual=(n,priority=false)=>`<figure class="visual pic${n}"><img src="/vitrine/${visuals[n]}.webp" alt="${descriptions[n]}" width="${n===4?1536:1024}" height="${n===4?1024:n===3?1024:768}" ${priority?'fetchpriority="high"':'loading="lazy"'}></figure>`;
-const cards=items=>`<div class="wrap featured">${items.map(([id,t,desc,img])=>link(id,image(img)+`<div><h3>${t}</h3><p>${desc}</p></div>`,'special')).join('')}</div>`;
+const visual=(n,priority=false)=>`<figure class="visual pic${n}"><img ${sources(visuals[n],'(max-width:760px) 60vw, 48vw')} alt="${descriptions[n]}" width="${n===4?1536:1024}" height="${n===4?1024:n===3?1024:768}" ${priority?'fetchpriority="high"':'loading="lazy"'}></figure>`;
+const cards=(items,level='h3')=>`<div class="wrap featured">${items.map(([id,t,desc,img])=>link(id,image(img,'',true)+`<div><${level}>${t}</${level}><p>${desc}</p></div>`,'special')).join('')}</div>`;
 const slides=[
  ['Conseil et ingénierie digitale','Votre transformation<br>digitale, <span>du conseil<br>au déploiement.</span>','Ekwip vous accompagne dans vos choix technologiques, développe vos outils de gestion et construit vos systèmes de vente digitale.','chevron','expertises','Nos expertises'],
  ['Conseil & transformation','Quels projets<br><span>lancer en premier ?</span>','Nous observons le travail de vos équipes, évaluons les solutions possibles et pilotons le changement jusqu’à la prise en main.','compass','conseil','Notre approche'],
@@ -28,7 +28,7 @@ const story=(n,k,title,body,cta,url,style='')=>`<section class="section story ${
 const domains=(compact=false)=>`<section id="services" class="section wrap split domains ${compact?'first':''}"><div>${tag('Nos expertises')}<h2>${compact?'De l’organisation aux outils.':'Quel chantier souhaitez-vous ouvrir ?'}</h2><p>${compact?'Nous commençons par observer comment vos équipes achètent, vendent, livrent et assurent le suivi. Puis nous décidons avec vous ce qu’il faut simplifier, connecter ou développer.':'Vous pouvez nous confier une mission de conseil ciblée, la mise en œuvre d’un outil ou le pilotage d’une transformation complète.'}</p>${visual(0)}</div>${rows(areas,true)}</section>`;
 const marketingStory=()=>story(1,'Ingénierie du marketing digital','Avant d’acheter des clics, on étudie ce que vous vendez.','Qui achète ce produit ? Qu’est-ce qui fait hésiter le client ? Quelle marge reste-t-il après livraison ? Ces réponses guident le choix des canaux, les annonces, les pages de vente et les relances.','Découvrir notre approche','marketing','ink reverse');
 const rentoStory=()=>story(4,'Rento par Ekwip','Équiper vos équipes, préserver votre trésorerie.','Louez les appareils de vos équipes, de l’ordinateur au téléphone d’encaissement. Comparez le coût de départ, prévoyez les loyers et organisez la maintenance et le renouvellement avec Ekwip.','Découvrir Rento','rento','soft');
-const home=()=>hero()+cards(topics)+domains(true)+marketingStory()+
+const home=()=>hero()+cards(topics,'h2')+domains(true)+marketingStory()+
  story(2,'Cas d’usage','Comment traiter une demande de devis dès sa réception ?','Un e-mail arrive avec un cahier des charges. Le système extrait les informations utiles, repère les pièces manquantes et prépare un dossier à valider dans le CRM.','Explorer les cas d’usage','cas')+rentoStory()+banner();
 const editorial=(id,kicker,title,text,n,ctas,parent='')=>`<section class="editorial soft"><div class="wrap">${crumbs(label(id),parent)}<div class="columns case"><div>${tag(kicker)}<h1>${title}</h1><p class="intro">${text}</p><div class="actions">${ctas}</div></div>${visual(n,true)}</div></div></section>`;
 const faq=(title,items)=>`<section class="section wrap split"><div>${tag('Questions fréquentes')}<h2>${title}</h2></div><div class="faq">${items.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></section>`;
@@ -58,9 +58,9 @@ const examples=[
  ['Vente','Que devient une demande de prix ?','Le formulaire conserve la référence du casque et la campagne d’origine. Un commercial retrouve la demande dans le CRM, prépare le devis et programme une relance.','Un historique qui relie la première visite, le devis et la commande.'],
  ['Pilotage','Sur quelles ventes réinvestir ?','Les commandes annulées ou retournées sortent du bilan des ventes nettes. Nous rapprochons la marge des produits livrés des dépenses média et révisons les budgets par famille.','Une règle de décision que l’équipe peut appliquer à la campagne suivante.']
 ];
-function explore(name,list,initial=0){
+function explore(name,list,initial=0,level='h3'){
  return `<div class="chooser" data-group="${name}"><div class="choices" role="group" aria-label="${name==='vente'?'Étapes de la vente':'Exemples de missions'}">${list.map(([tab],i)=>`<button type="button" data-index="${i}" aria-pressed="${i===initial}" aria-controls="${name}-${i}">${tab}</button>`).join('')}</div>
- <div aria-live="polite">${list.map(([,t,p,result,key],i)=>`<article id="${name}-${i}" ${i===initial?'':'hidden'}><h3>${t}</h3><p>${p}</p><div class="takeaway"><div class="micro">${key?'Exemple de livrable':'Ce que vous gardez'}</div><p>${result}</p></div>${key?link(key,label(key)):''}</article>`).join('')}</div></div>`
+ <div aria-live="polite">${list.map(([,t,p,result,key],i)=>`<article id="${name}-${i}" ${i===initial?'':'hidden'}><${level} class="example">${t}</${level}><p>${p}</p><div class="takeaway"><div class="micro">${key?'Exemple de livrable':'Ce que vous gardez'}</div><p>${result}</p></div>${key?link(key,label(key)):''}</article>`).join('')}</div></div>`
 }
 const marketing=()=>editorial('marketing','Ingénierie du marketing digital','Construire un système de vente <span>qui dure.</span>','Avant de lancer une campagne, nous étudions vos produits, vos clients et la façon dont vos commerciaux concluent une vente. Puis nous relions les annonces, le site et le CRM aux ventes réellement livrées.',1,btn('contact/marketing','Parler de mes ventes')+jump('produit','Voir un exemple'),'expertises')+
  `<section class="section wrap split"><div>${tag('Notre métier')}<h2>Vos produits dictent la stratégie média.</h2><p>Un équipement technique se vend parfois après une démonstration et plusieurs échanges. Un produit de réassort peut se commander en deux clics. Le parcours, le budget et la façon de mesurer une vente doivent tenir compte de cette différence.</p></div>
@@ -82,7 +82,7 @@ const cases=[
  ['Reprise de données','Changer d’ERP sans dupliquer les clients','Deux établissements portent le même nom. La migration vérifie leurs identifiants et soumet les correspondances incertaines au service concerné.','Un rapport de reprise avec les fiches rapprochées, les écarts à arbitrer et les totaux contrôlés.','migration'],
  ['Vente digitale','Décider où placer le prochain budget','Une campagne génère de nombreux devis, une autre moins de demandes mais davantage de ventes livrées. Nous rapprochons le coût média et la marge sur les ventes par canal.','Un tableau qui relie chaque campagne à ses devis, ses ventes nettes et la marge associée.','marketing']
 ];
-const cas=()=>`<section class="soft"><div class="wrap">${crumbs(label('cas'))}<div class="intro-page">${tag('Exemples de missions')}<h1>Quel problème voulez-vous résoudre ?</h1><p class="intro">Explorez quatre situations illustratives, de la demande initiale au livrable.</p></div></div></section><section class="section wrap columns case case-examples">${visual(2,true)}${explore('missions',cases)}</section>`+banner();
+const cas=()=>`<section class="soft"><div class="wrap">${crumbs(label('cas'))}<div class="intro-page">${tag('Exemples de missions')}<h1>Quel problème voulez-vous résoudre ?</h1><p class="intro">Explorez quatre situations illustratives, de la demande initiale au livrable.</p></div></div></section><section class="section wrap columns case case-examples">${visual(2,true)}${explore('missions',cases,0,'h2')}</section>`+banner();
 
 
 const methode=()=>editorial('methode','Notre méthode','De l’atelier métier au déploiement.','Nous partons d’une opération que vos équipes doivent pouvoir réaliser. Elle sert de fil conducteur pour le prototype, les tests et la prise en main.',0,btn('cas','Explorer les exemples')+btn('contact','Parler de mon projet','secondary'))+

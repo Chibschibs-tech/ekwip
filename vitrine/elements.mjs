@@ -4,7 +4,13 @@ export const tag=t=>`<div class="tag">${t}</div>`;
 export const link=(id,t,cls='link')=>`<a class="${cls}" href="${href(id)}">${t}</a>`;
 export const btn=(id,t,cls='primary')=>link(id,t,'btn '+cls);
 export const caseBtn=()=>btn('cas',icon('play',19)+'Voir des exemples','secondary');
-export const image=(id,alt='')=>`<img draggable="false" src="/vitrine/${id}.webp" width="580" height="580" alt="${alt}">`;
+// Chaque visuel existe en deux largeurs : <nom>petit.webp pour les cartes et les téléphones.
+const WIDTHS={chevron:[900,1280],rento:[720,1536],process:[720,1024],demand:[720,1024],modules:[720,1024]};
+export const sources=(id,sizes)=>{
+ const [small,large]=WIDTHS[id]||[240,580];
+ return `src="/vitrine/${id}.webp" srcset="/vitrine/${id}petit.webp ${small}w, /vitrine/${id}.webp ${large}w" sizes="${sizes}"`
+};
+export const image=(id,alt='',card=false)=>`<img draggable="false" ${sources(id,card?'90px':'(max-width:760px) 72vw, 46vw')} width="580" height="580" alt="${alt}" ${card?'loading="lazy"':'fetchpriority="high"'}>`;
 
 export const rows=(list,linked=false)=>`<div class="rows">${list.map((a,i)=>{
  let [id,t,desc]=linked?a:['',...a];

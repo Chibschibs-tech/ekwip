@@ -34,7 +34,7 @@ export function Header() {
       <div className="cadre flex h-[66px] items-center justify-between gap-4 lg:h-[82px]">
         <Link href="/" aria-label="Ekwip, accueil" className="shrink-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/logo-black.png" alt="Ekwip" width={115} height={36} className="h-auto w-[94px] lg:w-[114px]" />
+          <img src="/images/logo-ekwip.webp" alt="Ekwip" width={115} height={36} className="h-auto w-[94px] lg:w-[114px]" />
         </Link>
 
         <nav aria-label="Navigation principale" className="hidden items-center gap-8 font-display text-[15px] font-bold lg:flex">

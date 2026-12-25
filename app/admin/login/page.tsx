@@ -16,7 +16,7 @@ export default async function LoginPage({ searchParams }: Props) {
     <main className="grid min-h-screen place-items-center p-5">
       <div className="panneau w-full max-w-md">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/logo-black.png" alt="Ekwip" width={115} height={36} className="h-auto w-[104px]" />
+        <img src="/images/logo-ekwip.webp" alt="Ekwip" width={115} height={36} className="h-auto w-[104px]" />
         <h1 className="mt-6 text-3xl">Administration</h1>
         {adminConfigured() ? <LoginForm next={next} /> : (
           <div role="alert" className="mt-5 rounded-lg border-l-4 border-red-700 bg-mist p-4">

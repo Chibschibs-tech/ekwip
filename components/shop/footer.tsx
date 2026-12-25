@@ -13,7 +13,7 @@ export function Footer() {
         <div className="grid grid-cols-2 gap-x-6 gap-y-9 py-12 lg:grid-cols-[1.3fr_1fr_1fr_1fr] lg:py-16">
           <div className="col-span-2 lg:col-span-1">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/logo-black.png" alt="Ekwip" width={115} height={36} loading="lazy" className="mb-4 h-auto w-[100px]" />
+            <img src="/images/logo-ekwip.webp" alt="Ekwip" width={115} height={36} loading="lazy" className="mb-4 h-auto w-[100px]" />
             <p>Conseil, matériel et ingénierie digitale<br />Casablanca, Maroc</p>
           </div>
           {columns.map(column => (
