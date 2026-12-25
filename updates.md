@@ -41,7 +41,7 @@ Dans cet ordre.
 - Les prix, la TVA, les frais de livraison et les totaux sont relus en base. Si le prix a changé entre l’affichage et l’envoi, rien n’est enregistré et le nouveau total s’affiche.
 - Formulaires : contrôle de l’origine, taille limitée, validation, champ piège, limite par adresse IP. Les routes de diagnostic ont disparu.
 
-**Espace client.** L’ancien portail acceptait n’importe quelle adresse et montrait des données fictives. Le client reçoit un lien par e-mail, valable 20 minutes, qui ouvre une session de 3 jours sur ses seules commandes et demandes. Il peut commander à nouveau. Une adresse inconnue reçoit la même réponse à l’écran, sans e-mail.
+**Espace client.** L’ancien portail acceptait n’importe quelle adresse et montrait des données fictives. Le client reçoit un lien par e-mail, valable 20 minutes et une seule fois, qui ouvre une session de 3 jours sur ses seules commandes et demandes. Il peut commander à nouveau. Une adresse inconnue reçoit la même réponse à l’écran, sans e-mail.
 
 **Administration.** Tableau de bord, demandes, commandes, clients, produits, catégories, marques, attributs et bannières lisent et écrivent la vraie base, sur ordinateur et sur téléphone. Les demandes Contact, Rento et devis se suivent dans `/admin/demandes`. Modification groupée, import et export Excel. Les écrans sans données réelles (stocks, analyses, réglages) sont retirés.
 
@@ -78,7 +78,7 @@ Dans cet ordre.
 - Classement : au moins 11 accessoires se trouvent dans « Ordinateurs portables ». La modification groupée permet de les déplacer.
 - E-mail au client quand le statut de sa commande change.
 - `.github/workflows/vercel-monitor.yml` demande le cache pnpm avant d’installer pnpm et échoue sans doute toutes les 15 minutes. Laissé tel quel : le corriger ou le supprimer.
-- Le lien de l’espace client peut resservir pendant ses 20 minutes de validité.
+- Sans la migration 008, l’usage unique du lien de l’espace client est contrôlé par instance seulement.
 
 ## Repères
 
