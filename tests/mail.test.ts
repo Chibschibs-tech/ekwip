@@ -1,8 +1,9 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { contact, quote, checkout } from "../lib/demandes"
-import { messages, notify } from "../lib/mail"
-import { handleSubmission, sameSite, submit } from "../lib/submissions"
+import { contact, quote, type Demande } from "../lib/demandes"
+import { accessMessage, messages, notify } from "../lib/mail"
+import { sameSite } from "../lib/origin"
+import { handleSubmission, submit } from "../lib/submissions"
 
 const person = { name: "Test Ekwip", email: "  TEST@example.com ", company: "Exemple" }
 const payload = { ...person, topic: "rento", message: "Parc : 12 ordinateurs\n<script>test</script>",
@@ -42,10 +43,35 @@ test("Devis : noms réels du panier et anciens champs, références et quantité
   assert.equal(quote.safeParse({ ...person, items: [{...items[0], quantity: -2}] }).success, false)
 })
 
-test("Commande : adresse requise et aucune promesse de paiement ou de livraison", () => {
-  assert.equal(checkout.safeParse({ ...person, email: "", items }).success, false)
-  const order = checkout.parse({ ...person, items })
-  assert.match(messages(order, ref).receipt.text, /ne confirme ni le paiement ni l’expédition/)
+test("Commande : l’accusé reprend les montants du catalogue, sans promesse ni texte libre", () => {
+  const order: Demande = {
+    name: "Test Ekwip", email: "test@example.com", company: "Exemple", phone: "0612345678", title: "Commande boutique", topic: "commande",
+    items: [{ productId: "p1", productName: "Ordinateur", sku: "IT-12", quantity: 2, unitPrice: 5232.3 }], total: 12557.52,
+    message: "Livraison : 12 rue des Tests\nNote du client : <b>appeler avant</b>",
+  }
+  const { notification, receipt } = messages(order, "ORD-2026-0001")
+  assert.match(receipt.text, /ne confirme ni le paiement ni l’expédition/)
+  assert.match(receipt.text, /2 × Ordinateur · IT-12 · 5\u00a0232,30\u00a0DH HT/)
+  assert.match(receipt.text, /12\u00a0557,52\u00a0DH/)
+  assert.doesNotMatch(receipt.html + receipt.text, /rue des Tests|appeler avant/)
+  assert.match(notification.html, /&lt;b&gt;appeler avant/)
+})
+
+test("Lien client : adressé au seul titulaire, avec une adresse du site", () => {
+  const mail = accessMessage("client@example.com", "https://ekwip.ma/portail-client/acces?jeton=abc.def", 20)
+  assert.equal(mail.to, "client@example.com")
+  assert.match(mail.text, /jeton=abc\.def/)
+  assert.match(mail.html, /href="https:\/\/ekwip\.ma\/portail-client\/acces\?jeton=abc\.def"/)
+})
+
+test("Devis : les prix et les noms envoyés par le navigateur sont remplacés", async () => {
+  let stored: Demande | undefined
+  const forged = { ...person, items: [{ ...items[0], unitPrice: 1, subtotal: 1, productName: "Nom falsifié" }] }
+  const result = await submit("quote", forged, async d => { stored = d; return "saved" }, async () => "accepted",
+    async list => { assert.ok(!("unitPrice" in list[0])); return [{ ...list[0], productName: "Ordinateur", unitPrice: 9000 }] })
+  assert.equal(result.status, 201)
+  assert.equal(stored?.items[0].productName, "Ordinateur")
+  assert.equal(stored?.total, 108000)
 })
 
 test("L’adresse et le sujet sont contrôlés avant toute écriture", async () => {

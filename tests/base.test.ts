@@ -1,0 +1,116 @@
+/**
+ * Parcours avec une vraie base. Lancés seulement si TEST_DATABASE_URL vise une base locale de test :
+ *   createdb ekwip_test && DATABASE_URL=postgresql://…@localhost/ekwip_test pnpm db:migrate --seed
+ *   TEST_DATABASE_URL=postgresql://…@localhost/ekwip_test pnpm test
+ */
+import assert from "node:assert/strict"
+import { before, test } from "node:test"
+import type { Checkout } from "../lib/demandes"
+
+const url = process.env.TEST_DATABASE_URL
+const local = url && ["localhost", "127.0.0.1"].includes(new URL(url).hostname)
+const options = { skip: local ? false : "TEST_DATABASE_URL absente ou non locale" }
+
+const order = (changes: Partial<Checkout> = {}): Checkout => ({
+  name: "Client Test", email: `client-${crypto.randomUUID()}@example.com`, phone: "0612345678", company: "", ice: "",
+  delivery: { address: "12 rue des Tests", city: "Rabat", postalCode: "" }, billing: null, payment: "bank_transfer", notes: "", accepted: true,
+  items: [{ id: "test-ecran", quantity: 2 }], expectedTotal: 2400, token: crypto.randomUUID(), ...changes,
+})
+
+before(async () => {
+  if (!local) return
+  process.env.DATABASE_URL = url
+  const { sql } = await import("../lib/db")
+  await sql`DELETE FROM order_items`
+  await sql`DELETE FROM orders`
+  await sql`DELETE FROM products WHERE id LIKE 'test-%' OR sku LIKE 'TEST-%'`
+  await sql`INSERT INTO products (id, name, slug, sku, description, product_type, price, cost_price, status, stock_quantity, images) VALUES
+    ('test-ecran', 'Écran test', 'test-ecran', 'TEST-ECRAN', ${"Écran test, 27 pouces\n\nRéférence fournisseur: SECRET-REF"}, 'sale', 1000, 777.77, 'active', 10, '[]'),
+    ('test-epuise', 'Produit épuisé', 'test-epuise', 'TEST-EPUISE', NULL, 'sale', 100, 50, 'active', 0, '[]'),
+    ('test-brouillon', 'Produit masqué', 'test-brouillon', 'TEST-BROUILLON', NULL, 'sale', 100, 50, 'draft', 5, '[]')`
+})
+
+test("Commande : montants lus en base, commande et articles enregistrés ensemble", options, async () => {
+  const { placeOrder } = await import("../lib/orders")
+  const { sql } = await import("../lib/db")
+  const placed = await placeOrder(order())
+  assert.equal(placed.state, "saved")
+  if (placed.state !== "saved") return
+  const [row] = await sql`SELECT * FROM orders WHERE id = ${placed.id}`
+  assert.deepEqual([Number(row.subtotal), Number(row.tax), Number(row.shipping), Number(row.total)], [2000, 400, 0, 2400])
+  assert.equal(row.billing_address.paymentMethod, "bank_transfer")
+  const items = await sql`SELECT * FROM order_items WHERE order_id = ${placed.id}`
+  assert.deepEqual(items.map(item => [item.product_id, Number(item.price), Number(item.total)]), [["test-ecran", 1000, 2000]])
+})
+
+test("Un total falsifié ou périmé n’est pas enregistré", options, async () => {
+  const { placeOrder } = await import("../lib/orders")
+  const { sql } = await import("../lib/db")
+  const forged = order({ expectedTotal: 1 })
+  const refused = await placeOrder(forged)
+  assert.equal(refused.state, "changed")
+  if (refused.state === "changed") assert.equal(refused.cart.totals.total, 2400)
+  assert.equal((await sql`SELECT 1 FROM orders WHERE customer_email = ${forged.email}`).length, 0)
+})
+
+test("Produits épuisés, masqués ou inconnus refusés", options, async () => {
+  const { placeOrder } = await import("../lib/orders")
+  for (const id of ["test-epuise", "test-brouillon", "inconnu"]) assert.equal((await placeOrder(order({ items: [{ id, quantity: 1 }], expectedTotal: 170 }))).state, "unavailable", id)
+})
+
+test("Double envoi : une seule commande", options, async () => {
+  const { placeOrder } = await import("../lib/orders")
+  const same = order()
+  const first = await placeOrder(same), second = await placeOrder(same)
+  assert.equal(second.state, "duplicate")
+  assert.equal("number" in first && first.number, "number" in second && second.number)
+})
+
+test("Numéros uniques, même après une suppression ou en cas de commandes simultanées", options, async () => {
+  const { placeOrder } = await import("../lib/orders")
+  const { sql } = await import("../lib/db")
+  await sql`DELETE FROM orders WHERE id = (SELECT id FROM orders ORDER BY created_at ASC LIMIT 1)`
+  const results = await Promise.all(Array.from({ length: 5 }, () => placeOrder(order())))
+  const numbers = results.map(result => ("number" in result ? result.number : null))
+  assert.equal(new Set(numbers).size, 5)
+  assert.ok(numbers.every(number => /^ORD-\d{4}-\d{4}$/.test(number ?? "")))
+})
+
+test("Quatre commandes en dix minutes au plus par adresse", options, async () => {
+  const { placeOrder } = await import("../lib/orders")
+  const email = `rafale-${crypto.randomUUID()}@example.com`
+  const states = []
+  for (let i = 0; i < 5; i++) states.push((await placeOrder(order({ email }))).state)
+  assert.deepEqual(states, ["saved", "saved", "saved", "saved", "limited"])
+})
+
+test("Le catalogue public ne contient ni coût, ni fournisseur, ni stock", options, async () => {
+  const { getCatalogue } = await import("../lib/catalogue/store")
+  const { priceCart } = await import("../lib/cart")
+  const catalogue = await getCatalogue()
+  const detail = catalogue.bySlug.get("test-ecran")!.detail
+  const cart = await priceCart([{ id: "test-ecran", quantity: 1 }])
+  const text = JSON.stringify([detail, cart])
+  assert.doesNotMatch(text, /777|SECRET-REF|fournisseur|cost|stock/i)
+  assert.equal(catalogue.bySlug.get("test-brouillon"), undefined)
+})
+
+test("Import : une colonne absente ne vide pas le produit, une ligne fausse est signalée", options, async () => {
+  const { importProducts, findProduct } = await import("../lib/admin/products")
+  const defaults = { productType: "sale", status: "draft", createBrands: false } as const
+  const result = await importProducts([
+    { "SKU": "TEST-ECRAN", "Prix HT": "1 100,00" }, { "SKU": "TEST-NOUVEAU", "Nom": "Nouveau", "Prix HT": 50 },
+    { "SKU": "TEST-FAUX", "Nom": "Faux", "Prix HT": "abc" }, { "SKU": "TEST-MARQUE", "Nom": "X", "Prix HT": 5, "Marque": "Inconnue SARL" }, { "Nom": "Sans référence" },
+  ], 2, defaults)
+  assert.deepEqual([result.created, result.updated, result.errors.map(error => error.row)], [1, 1, [4, 5, 6]])
+  const updated = await findProduct("test-ecran")
+  assert.deepEqual([updated.price, updated.costPrice, updated.stockQuantity, updated.name], [1100, 777.77, 10, "Écran test"])
+})
+
+test("Limite de fréquence partagée en base", options, async () => {
+  const { allow } = await import("../lib/rate-limit")
+  const who = crypto.randomUUID()
+  const results = []
+  for (let i = 0; i < 4; i++) results.push(await allow("test", who, { limit: 3, seconds: 60 }))
+  assert.deepEqual(results, [true, true, true, false])
+})
