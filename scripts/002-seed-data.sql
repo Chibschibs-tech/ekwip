@@ -123,8 +123,3 @@ ON CONFLICT (id) DO UPDATE SET
   phone = EXCLUDED.phone,
   updated_at = NOW();
 
--- Insert default admin user (password: admin123 - should be changed in production)
-INSERT INTO admin_users (id, name, email, password_hash, role, is_active)
-VALUES 
-  ('admin-001', 'Administrateur', 'admin@ekwip.ma', '$2b$10$placeholder_hash_change_in_production', 'admin', true)
-ON CONFLICT (id) DO NOTHING;
