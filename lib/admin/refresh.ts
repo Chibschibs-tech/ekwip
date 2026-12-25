@@ -1,10 +1,10 @@
 import "server-only"
-import { revalidatePath } from "next/cache"
-import { invalidateCatalogue } from "../catalogue/store"
+import { revalidatePath, revalidateTag } from "next/cache"
+import { CATALOGUE_TAG } from "../catalogue/store"
 
-/** Une modification du catalogue est visible tout de suite en boutique. */
+/** Rend une modification du catalogue visible tout de suite, sur toutes les instances du site. */
 export function refreshShop() {
-  invalidateCatalogue()
+  revalidateTag(CATALOGUE_TAG, { expire: 0 })
   revalidatePath("/boutique", "layout")
   revalidatePath("/marques", "layout")
 }

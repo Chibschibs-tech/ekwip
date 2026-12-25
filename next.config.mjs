@@ -29,6 +29,7 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  agentRules: false, // pas de fichier AGENTS.md généré par next dev
   images: { unoptimized: true },
   env: { VITRINE_VERSION: styleVersion },
   async headers() {

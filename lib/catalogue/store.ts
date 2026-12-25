@@ -1,4 +1,5 @@
 import "server-only"
+import { unstable_cache } from "next/cache"
 import { sql } from "../db"
 import { describeProduct, highlights, searchable, splitSupplierReference } from "./text"
 
@@ -38,32 +39,42 @@ export type Catalogue = {
 
 const FRESH = 60_000
 const STALE = 10 * 60_000
-let snapshot: { data: Catalogue; loadedAt: number } | undefined
-let loading: Promise<Catalogue> | undefined
+export const CATALOGUE_TAG = "catalogue"
+
+type Shared = { snapshot?: { data: Catalogue; loadedAt: number; version: string }; loading?: { version: string; promise: Promise<Catalogue> } }
+// Next compile chaque page à part : une variable de module ne serait pas partagée entre elles.
+const shared: Shared = ((globalThis as { ekwipCatalogue?: Shared }).ekwipCatalogue ??= {})
+
+// Une valeur gardée dans le cache de Next, commun à toutes les instances. Une modification dans
+// l’administration l’efface (refreshShop) : chaque instance voit alors une nouvelle version et relit la base.
+const readVersion = unstable_cache(async () => crypto.randomUUID() as string, ["catalogue-version"], { tags: [CATALOGUE_TAG] })
 
 /**
  * Catalogue public, gardé une minute en mémoire par instance : environ 700 produits, une lecture
  * de base par minute au lieu d’une par visiteur. En cas de coupure de la base, la dernière version sert encore.
  */
 export async function getCatalogue(): Promise<Catalogue> {
+  const version = await readVersion().catch(() => "hors de Next") // tests et scripts
+  const { snapshot } = shared
   const age = snapshot ? Date.now() - snapshot.loadedAt : Infinity
-  if (snapshot && age < FRESH) return snapshot.data
-  loading ??= load().then(data => {
-    snapshot = { data, loadedAt: Date.now() }
-    return data
-  }).finally(() => { loading = undefined })
-  if (!snapshot) return loading
-  const previous = snapshot.data
-  const refreshed = loading.catch(() => {
-    console.warn("Ekwip: catalogue servi depuis la mémoire")
-    return previous
-  })
-  return age < STALE ? previous : refreshed
-}
+  const current = snapshot?.version === version
+  if (snapshot && current && age < FRESH) return snapshot.data
 
-/** Après une modification dans l’administration, la prochaine lecture attend les nouvelles données. */
-export function invalidateCatalogue() {
-  if (snapshot) snapshot.loadedAt = 0
+  if (shared.loading?.version !== version) {
+    const promise = load().then(data => {
+      shared.snapshot = { data, loadedAt: Date.now(), version }
+      return data
+    }).finally(() => { if (shared.loading?.promise === promise) shared.loading = undefined })
+    shared.loading = { version, promise }
+  }
+  const { promise } = shared.loading!
+  if (!snapshot) return promise
+  const refreshed = promise.catch(() => {
+    console.warn("Ekwip: catalogue servi depuis la mémoire")
+    return snapshot.data
+  })
+  // Un simple rafraîchissement ne fait pas attendre le visiteur ; une modification, si.
+  return current && age < STALE ? snapshot.data : refreshed
 }
 
 const PLACEHOLDER = /^\/?placeholder|^\/images\/(macbook-pro|iphone|imac|dell-xps|logo-[a-z]+)\.png|via\.placeholder\.com|picsum\.photos/i
