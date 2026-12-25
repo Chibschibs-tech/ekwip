@@ -1,18 +1,99 @@
-# Ekwip — 20 décembre 2026
+# Ekwip : état du site au 25 décembre 2026
 
-- Installation de la vitrine validée. Les entrées publiées figurent dans `vitrine/navigation.mjs`. Les pages reçoivent leurs métadonnées et leur HTML dès la génération. Les fiches ERP, données, SAP et Salesforce sont accessibles depuis les expertises.
-- `/equipements` compare achat et location. `/boutique`, ses catégories et fiches, le panier, la liste de besoins et le portail gardent leurs routes. Les anciens liens catalogue et tech sont redirigés. Le lien connect ouvre le contact audiovisuel.
-- Rento reste sur le site, sans redirection vers un autre domaine. Simulations HT indicatives, demande préremplie et démonstration du parc. Les demandes Rento conservent les familles et les quantités sélectionnées.
-- Les fichiers sources de `vitrine/assets` sont encodés en base64 pour le transport texte. Next les restaure dans `public/vitrine` au démarrage du développement ou à la compilation. Les visiteurs reçoivent les fichiers binaires WebP et WOFF, avec les polices sous licence OFL.
-- Recette : installation depuis le verrou pnpm, build Next de production et vérification des réponses HTML, ressources, liens, métadonnées, sitemap, redirections et 404. Le contrôle global tsc signale des erreurs dans les fichiers hors de cette modification.
+Branche `agent/ekwip-next`, à partir de `05eb970`. Rien n’a été appliqué en production : ni variable, ni script SQL, ni e-mail.
 
-Ne pas appliquer par-dessus la nouvelle vitrine les anciennes versions de l’accueil ou de Rento des propositions précédentes.
+## Avant de fusionner
+
+Dans cet ordre.
+
+1. **Dépôt et accès.** L’historique Git contient toujours l’ancien accès à la base et la grille tarifaire fournisseur ; les retirer de la branche ne les efface pas. Passer le dépôt en privé, puis renouveler le mot de passe Neon. Mettre à jour `DATABASE_URL` dans Vercel et redéployer aussitôt : entre les deux, la boutique et les formulaires de l’ancien site ne répondent plus.
+2. **Variables Vercel**, en Production et en Preview, avant la fusion. Lancer `pnpm admin:password` sur un poste et copier les trois valeurs affichées.
+
+   | Variable | Sans elle |
+   | --- | --- |
+   | `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH` | `/admin` reste fermé |
+   | `SESSION_SECRET` (32 caractères au moins) | `/admin` et l’espace client restent fermés |
+   | `DATABASE_URL` | Pas de catalogue, pas d’enregistrement des demandes |
+   | `RESEND_API_KEY` | Demandes enregistrées sans e-mail, espace client indisponible |
+   | `NEXT_PUBLIC_SITE_URL` (facultatif) | `https://ekwip.ma` par défaut |
+
+3. **Vérifier la structure de la base** dans la console Neon. La requête ne modifie rien et ne doit renvoyer aucune ligne :
+
+   ```sql
+   SELECT t || '.' || c AS manquant FROM (VALUES
+     ('clients','tax_id'), ('families','sort_order'), ('categories','family_id'), ('banners','is_mobile_enabled'),
+     ('quote_requests','items'), ('order_items','sku'), ('products','compare_at_price'), ('attributes','is_filterable')
+   ) AS attendu(t, c)
+   WHERE NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = t AND column_name = c);
+   ```
+
+   Une ligne `clients` renvoie au script 001b et une ligne `banners` au 006. Une ligne `families` ou `categories` vient du 007 : n’en reprendre que la création de table et de colonnes. Ne pas rejouer 002 ni 007 sur une base qui contient le catalogue : 002 ajoute des données de démonstration, 007 réécrit les noms et les adresses des catégories.
+4. **Appliquer la migration 008** : coller `scripts/008-images-et-limites.sql` dans la console Neon, ou `DATABASE_URL=… pnpm db:migrate`. Elle peut être relancée sans effet et reste compatible avec l’ancien site. Sans elle, le site fonctionne, mais les logos, visuels de catégorie et bannières envoyés depuis l’administration sont refusés, et la limitation des tentatives se fait par instance au lieu d’être partagée.
+5. **Prévisualisation** : se connecter à `/admin`, ouvrir une fiche produit, envoyer un contact et une petite commande, puis les retrouver dans l’administration. La prévisualisation écrit dans la base que désigne sa variable `DATABASE_URL` : supprimer ou annuler ces essais.
+6. Fusionner, puis soumettre `https://ekwip.ma/sitemap.xml` dans la Search Console.
+
+## Ce qui a changé
+
+**Sécurité**
+- Next passe de 16.0.7 à 16.5.3 : l’ancienne version était touchée par des failles critiques permettant d’exécuter du code à distance.
+- L’administration ouvrait une session à tout visiteur et aucune des 28 routes d’API ne contrôlait l’accès. Chaque page et chaque route interne exige maintenant une session vérifiée sur le serveur (12 heures, cookie inaccessible au JavaScript).
+- Chaque visiteur de la boutique téléchargeait le catalogue avec le coût d’achat et la référence fournisseur. Le catalogue public nomme ses colonnes une par une ; un test bloque le retour de ces données.
+- Les prix, la TVA, les frais de livraison et les totaux sont relus en base. Si le prix a changé entre l’affichage et l’envoi, rien n’est enregistré et le nouveau total s’affiche.
+- Formulaires : contrôle de l’origine, taille limitée, validation, champ piège, limite par adresse IP. Les routes de diagnostic ont disparu.
+
+**Espace client.** L’ancien portail acceptait n’importe quelle adresse et montrait des données fictives. Le client reçoit un lien par e-mail, valable 20 minutes, qui ouvre une session de 3 jours sur ses seules commandes et demandes. Il peut commander à nouveau. Une adresse inconnue reçoit la même réponse à l’écran, sans e-mail.
+
+**Administration.** Tableau de bord, demandes, commandes, clients, produits, catégories, marques, attributs et bannières lisent et écrivent la vraie base, sur ordinateur et sur téléphone. Les demandes Contact, Rento et devis se suivent dans `/admin/demandes`. Modification groupée, import et export Excel. Les écrans sans données réelles (stocks, analyses, réglages) sont retirés.
+
+**Boutique.** Pages rendues par le serveur, adresse canonique propre à chaque fiche, recherche, filtres, marques, panier, commande et liste de besoins revus d’abord pour le téléphone. Les désignations coupées par l’import sont remises en forme à l’affichage, sans modifier la base. Une modification dans l’administration est publiée aussitôt.
+
+**Vitrine.** Direction artistique, positionnement et menu inchangés. Images adaptées au téléphone, simulateur Rento corrigé (son dernier champ passait sous « Réinitialiser ») et relié à une demande préremplie, mentions légales complétées, page `/conditions-de-commande`.
+
+**Code.** 131 erreurs de types ramenées à zéro et contrôle rétabli dans le build. Suppression du code sans usage, du blog fictif et des anciens documents d’état ; l’historique Git les conserve. Commandes et organisation : `README.md`.
+
+## Choix à confirmer
+
+- **Stock.** Tous les produits importés ont un stock de 10 par défaut. Le site n’affiche donc plus de quantité et accepte une commande supérieure ; « Nous confirmons la disponibilité et le délai » la remplace. Un stock à zéro bloque la commande.
+- **Livraison.** 50 DH, offerte dès 1 000 DH HT : règle reprise de l’ancien code, dans `lib/commerce.ts`.
+- **Promesses retirées**, faute de source : délais de livraison, garanties, retrait sur place, carte à la livraison. Règlements proposés : à la livraison ou par virement.
+- **Référence fournisseur** : utilisable dans la recherche, jamais affichée.
+- **Blog** : articles et auteurs fictifs retirés, `/blog` renvoie vers `/expertises`.
+- **Un seul compte d’administration**, défini par les variables Vercel. Changer `SESSION_SECRET` ferme toutes les sessions.
+- **« Marques »** ajouté au menu de la boutique, pas à celui de la vitrine.
+- L’accusé de commande reprend les articles et le total.
+
+## Questions ouvertes
+
+- Conditions générales de vente : `/conditions-de-commande` décrit seulement le parcours du site. Quel est le texte officiel ?
+- Délais, garanties, retrait à Casablanca, carte à la livraison : que peut-on annoncer ?
+- Les prix importés du fichier Excel sont-ils bien HT ? Le site les traite comme tels.
+- Peut-on publier la référence constructeur sur les fiches ? Elle aiderait la recherche et le référencement.
+- Les logos de `public/images/clients-logo` peuvent-ils être publiés ? Ils ne sont pas utilisés.
+- Un outil externe appelait-il les anciennes routes `/api/products`, `/api/customers` ou `/api/suppliers` ? Elles n’existent plus.
+- Faut-il plusieurs comptes d’administration, avec des droits différents ?
+
+## À prévoir
+
+- Photos : aucun des 723 produits du fichier importé n’en a. La boutique affiche une icône de catégorie en attendant. L’ajout se fait produit par produit dans l’administration.
+- Classement : au moins 11 accessoires se trouvent dans « Ordinateurs portables ». La modification groupée permet de les déplacer.
+- E-mail au client quand le statut de sa commande change.
+- `.github/workflows/vercel-monitor.yml` demande le cache pnpm avant d’installer pnpm et échoue sans doute toutes les 15 minutes. Laissé tel quel : le corriger ou le supprimer.
+- Le lien de l’espace client peut resservir pendant ses 20 minutes de validité.
+
+## Repères
+
+- Vitrine : les entrées publiées figurent dans `vitrine/navigation.mjs`. `/equipements` compare achat et location. Rento reste sur le site, sans autre domaine ; c’est la seule entrée matériel du menu de la vitrine. Ne pas réappliquer d’anciennes versions de l’accueil ou de Rento.
+- Images et polices : les sources de `vitrine/assets` sont en base64 pour le transport texte. Next les restaure dans `public/vitrine` au démarrage ou à la compilation. Polices sous licence OFL.
+- Commandes : le numéro suit `ORD-année-rang`. Un second envoi du même panier ne crée pas de doublon. Le reçu ne valide ni règlement ni livraison.
 
 ## Demandes et e-mails
 
-- Contact, Rento et devis : enregistrement dans `quote_requests` (statut pending, préfixe du sujet dans le message). Pas de lecture publique de ce registre. Rechercher la référence dans la base côté exploitation. Un échec de notification ne supprime pas la ligne ; le suivi des demandes en attente est manuel. Pas de renvoi automatique.
-- Boutique : le passage de commande collecte l’adresse du client et notifie après l’écriture des articles. Le reçu ne valide ni règlement ni livraison.
-- Expéditeur : contact@ekwip.ma. Équipe : sales@ekwip.ma ; Répondre vise le visiteur. Sur l’accusé client, Répondre vise sales@ekwip.ma. Vérifier que ces boîtes ou alias existent dans Workspace.
-- `accepted` = deux identifiants renvoyés par le prestataire ; `team-only` = seul celui de la notification est connu ; `unavailable` = aucun envoi confirmé ; `already-recorded` = demande déjà enregistrée. La validité syntaxique d’une adresse ne prouve pas sa propriété.
-- Recette hors ligne : `node --import tsx --test tests/mail.test.ts`. Sur un environnement de prévisualisation doté de la configuration du projet, `EKWIP_MAIL_CHECK=1 node scripts/verify-mail.mjs` contrôle les colonnes et le simulateur de Resend. Une clé limitée à l’envoi peut ne pas permettre la lecture des domaines. Aucun test n’est lancé par le build standard.
-- Avant ouverture : vérifier le domaine et ses enregistrements dans Resend, renseigner RESEND_API_KEY dans Vercel et redéployer. Confirmer dans une boîte témoin le dossier de réception, la signature, Répondre et les en-têtes SPF/DKIM/DMARC. Les tests simulés ne valident pas la distribution.
+- Contact, Rento et devis sont enregistrés dans `quote_requests` avant l’envoi de l’e-mail. Un échec d’envoi ne supprime pas la demande, qui reste visible dans l’administration. Pas de renvoi automatique.
+- Expéditeur : contact@ekwip.ma. Équipe : sales@ekwip.ma, où « Répondre » vise le visiteur. Sur l’accusé client, « Répondre » vise sales@ekwip.ma. Vérifier que ces boîtes ou alias existent dans Workspace.
+- `accepted` = deux identifiants renvoyés par le prestataire ; `team-only` = seul celui de la notification est connu ; `unavailable` = aucun envoi confirmé ; `already-recorded` = demande déjà enregistrée. Une adresse bien formée ne prouve pas son propriétaire.
+- Sur une prévisualisation configurée, `EKWIP_MAIL_CHECK=1 node scripts/verify-mail.mjs` contrôle les colonnes et le simulateur de Resend. Une clé limitée à l’envoi peut ne pas permettre la lecture des domaines.
+- Dans Resend, vérifier le domaine et ses enregistrements. Confirmer dans une boîte témoin le dossier de réception, la signature, « Répondre » et les en-têtes SPF, DKIM et DMARC. Les essais simulés ne valident pas la distribution.
+
+## Recette
+
+`pnpm check` puis `pnpm build`. Avec une base locale, `TEST_DATABASE_URL` ajoute les essais de commande. Vérifié en local sur le build de production, avec une base PostgreSQL locale et un service d’e-mail simulé : accès refusés sans session, connexion, contact, Rento, devis, commande, prix modifié, espace client, administration, à 390 et 1440 px. Restent à vérifier sur Vercel : les en-têtes, le cache partagé, la base Neon et la distribution des e-mails. Safari n’a pas été essayé.
