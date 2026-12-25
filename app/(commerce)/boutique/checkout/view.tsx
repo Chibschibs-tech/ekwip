@@ -156,7 +156,7 @@ export function CheckoutView() {
           {failed && <p role="alert" className="mt-4 text-sm text-red-800">Les prix n’ont pas pu être vérifiés. <button type="button" onClick={retry} className="lien">Réessayer</button></p>}
           {blocked && <p role="status" className="mt-4 text-sm text-red-800">Un article n’est plus disponible à la commande. <Link href="/boutique/panier" className="lien">Modifier mon panier</Link></p>}
           <button type="submit" disabled={sending || !confirmed || blocked} className="bouton bouton-plein mt-5 w-full">
-            {sending ? "Enregistrement…" : `Confirmer la commande · ${formatPrice(view.totals.total)} TTC`}
+            {sending ? "Enregistrement…" : "Confirmer la commande"}
           </button>
         </section>
       </form>

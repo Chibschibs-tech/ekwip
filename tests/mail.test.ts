@@ -51,7 +51,7 @@ test("Commande : l’accusé reprend les montants du catalogue, sans promesse ni
   }
   const { notification, receipt } = messages(order, "ORD-2026-0001")
   assert.match(receipt.text, /ne confirme ni le paiement ni l’expédition/)
-  assert.match(receipt.text, /2 × Ordinateur · IT-12 · 5\u00a0232,30\u00a0DH HT/)
+  assert.match(receipt.text, /2 × Ordinateur · IT-12 · 5\u00a0232,30\u00a0DH HT l’unité/)
   assert.match(receipt.text, /12\u00a0557,52\u00a0DH/)
   assert.doesNotMatch(receipt.html + receipt.text, /rue des Tests|appeler avant/)
   assert.match(notification.html, /&lt;b&gt;appeler avant/)

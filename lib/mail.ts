@@ -37,7 +37,7 @@ ${paragraphs.map(s => '<p style="margin:0 0 16px">' + linkify(escapeHtml(s)).rep
 export function messages(d: Demande, ref: string) {
   const internal = [d.name, d.company, d.email, d.phone].filter(Boolean).join("\n")
   const products = d.items.map(i => i.quantity + " × " + i.productName + (i.sku ? " · " + i.sku : "") +
-    (i.unitPrice === undefined ? "" : " · " + formatPrice(i.unitPrice) + " HT")).join("\n")
+    (i.unitPrice === undefined ? "" : " · " + formatPrice(i.unitPrice) + " HT l’unité")).join("\n")
   const title = d.topic === "commande" ? "Votre commande est enregistrée" :
     d.topic === "devis" ? "Votre demande de devis est enregistrée" :
     d.topic === "rento" ? "Votre demande Rento est enregistrée" : "Nous avons reçu votre demande"

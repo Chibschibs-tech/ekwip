@@ -39,12 +39,12 @@ export function AdminShell({ email, children }: { email: string; children: React
 
   return (
     <div className="lg:grid lg:min-h-screen lg:grid-cols-[250px_1fr]">
-      <div className="sticky top-0 z-30 flex h-[62px] items-center justify-between border-b border-line bg-white px-4 lg:hidden">
+      <header className="sticky top-0 z-30 flex h-[62px] items-center justify-between border-b border-line bg-white px-4 lg:hidden">
         <Link href="/admin" className="titre text-lg">Ekwip · Administration</Link>
         <button type="button" onClick={() => setOpenOn(open ? null : pathname)} aria-expanded={open} aria-controls="menu-admin" aria-label="Menu" className="grid h-11 w-11 place-items-center rounded-lg hover:bg-mist">
           {open ? <X className="h-6 w-6" aria-hidden="true" /> : <Menu className="h-6 w-6" aria-hidden="true" />}
         </button>
-      </div>
+      </header>
       <aside id="menu-admin" className={(open ? "fixed inset-x-0 bottom-0 top-[62px] z-20 flex" : "hidden") + " flex-col overflow-y-auto border-r border-line bg-white p-4 lg:sticky lg:top-0 lg:flex lg:h-screen"}>
         <Link href="/admin" className="mb-6 hidden px-2 pt-2 lg:block">
           {/* eslint-disable-next-line @next/next/no-img-element */}
