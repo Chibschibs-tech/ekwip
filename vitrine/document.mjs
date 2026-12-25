@@ -1,4 +1,4 @@
-import {paths,label} from './navigation.mjs';
+import {label} from './navigation.mjs';
 import {view,foot,navigation} from './views.mjs';
 import {pages} from './services.mjs';
 const meta={
@@ -16,7 +16,8 @@ const meta={
  equipe:['À propos d’Ekwip, conseil et ingénierie à Casablanca','Découvrez notre approche du conseil, de la conception de solutions métier et de l’accompagnement des entreprises au Maroc.'],
  contact:['Parler de votre projet à Ekwip','Contactez Ekwip à Casablanca pour un projet de transformation digitale, un besoin d’équipement ou une demande de location Rento.'],
  mentions:['Mentions légales','Coordonnées de l’éditeur du site ekwip.ma, hébergement et conditions de présentation des offres.'],
- privacy:['Politique de confidentialité','Utilisation des informations de contact et fonctionnement de votre liste de besoins sur le site Ekwip.']
+ privacy:['Politique de confidentialité','Utilisation des informations de contact et fonctionnement de votre liste de besoins sur le site Ekwip.'],
+ conditions:['Conditions de commande','Prix, livraison, règlement et confirmation des commandes passées dans la boutique en ligne Ekwip.']
 };
 
 export function pageDetails(id) {
@@ -34,5 +35,5 @@ export function markup(id) {
 <footer><div class="wrap"><div class="foot"><div><a href="/" class="brand" aria-label="Ekwip, accueil"><img src="/images/logo-black.png" width="115" height="36" alt="Ekwip"></a><p>Conseil et ingénierie digitale<br>Casablanca, Maroc</p></div>
 ${foot()}
 <div><b>Contact</b><a href="mailto:contact@ekwip.ma">contact@ekwip.ma</a><a href="tel:+212660703622">06 60 70 36 22</a><a href="/contact">Parler de mon projet</a><a href="https://wa.me/212660703622">WhatsApp</a></div></div>
-<div class="footline"><span>© 2026 Ekwip</span><a href="/mentions-legales">Mentions légales</a><a href="/politique-confidentialite">Confidentialité</a><a href="/ma-liste-besoins">Ma liste de besoins</a></div></div></footer>`;
+<div class="footline"><span>© ${new Date().getFullYear()} EKWIP SAS</span><a href="/mentions-legales">Mentions légales</a><a href="/politique-confidentialite">Confidentialité</a><a href="/ma-liste-besoins">Ma liste de besoins</a></div></div></footer>`;
 }

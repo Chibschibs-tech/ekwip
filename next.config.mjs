@@ -1,9 +1,10 @@
+import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_BUILD } from 'next/constants.js'
 
-// The Ekwip source connector transports UTF-8 files. Restore binary assets
-// once at build time; no base64 data or decoding is shipped to visitors.
+// Les fichiers binaires de la vitrine sont versionnés en base64 et restaurés une fois,
+// au démarrage ou à la compilation. Les visiteurs reçoivent les fichiers binaires.
 function prepareAssets() {
   const source = join(process.cwd(), 'vitrine/assets')
   for (const name of readdirSync(source)) {
@@ -14,8 +15,28 @@ function prepareAssets() {
   }
 }
 
+// La feuille de style est gardée un an par les navigateurs : son adresse change avec son contenu.
+const styleVersion = createHash('sha256').update(readFileSync(join(process.cwd(), 'public/vitrine/site.css'))).digest('hex').slice(0, 10)
+
+const securityHeaders = [
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
+  { key: 'Content-Security-Policy', value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'" },
+]
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  poweredByHeader: false,
+  images: { unoptimized: true },
+  env: { VITRINE_VERSION: styleVersion },
+  async headers() {
+    return [
+      { source: '/((?!media/).*)', headers: securityHeaders },
+      { source: '/(admin|portail-client)/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
+    ]
+  },
   async redirects() {
     return [
       { source: '/tech', destination: '/expertises', permanent: true },
@@ -23,14 +44,11 @@ const nextConfig = {
       { source: '/catalogue', destination: '/boutique', permanent: true },
       { source: '/catalogue/product/:slug', destination: '/boutique/produit/:slug', permanent: true },
       { source: '/catalogue/:category', destination: '/boutique/:category', permanent: true },
+      { source: '/conditions-generales', destination: '/conditions-de-commande', permanent: false },
+      { source: '/blog/:path*', destination: '/expertises', permanent: false },
+      // Écrans de démonstration de l’ancien portail
+      { source: '/portail-client/:screen(dashboard|equipment|orders|billing|tickets|users|profile|settings|logout|reset-password|notifications)/:path*', destination: '/portail-client', permanent: false },
     ]
-  },
-  typescript: {
-    ignoreBuildErrors: true,
-  },
-  images: {
-    domains: ['via.placeholder.com', 'picsum.photos', 'images.unsplash.com'],
-    unoptimized: true,
   },
 }
 

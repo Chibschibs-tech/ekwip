@@ -1,8 +1,23 @@
 import type { MetadataRoute } from "next"
+import { getCatalogue } from "@/lib/catalogue/store"
+import { site } from "@/lib/site"
 import { paths } from "@/vitrine/navigation.mjs"
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const origin = new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://ekwip.ma").origin
-  const routes = [...Object.values(paths), "/boutique", "/marques"]
-  return routes.map(path => ({ url: origin + path }))
+// Lu à la demande : les produits viennent de la base, qui n’est pas requise à la compilation.
+export const dynamic = "force-dynamic"
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const fixed = [...Object.values(paths), "/boutique", "/marques"].map(path => ({ url: site.origin + (path === "/" ? "" : path) }))
+  try {
+    const { categories, brands, entries } = await getCatalogue()
+    return [
+      ...fixed,
+      ...categories.filter(item => item.count > 0).map(item => ({ url: `${site.origin}/boutique/${item.slug}` })),
+      ...brands.filter(item => item.count > 0).map(item => ({ url: `${site.origin}/marques/${item.slug}` })),
+      ...entries.map(({ detail, updatedAt }) => ({ url: `${site.origin}/boutique/produit/${detail.slug}`, lastModified: updatedAt })),
+    ]
+  } catch (error) {
+    console.error("Ekwip: plan du site sans catalogue", error)
+    return fixed
+  }
 }

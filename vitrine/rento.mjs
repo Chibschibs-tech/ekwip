@@ -1,4 +1,4 @@
-import {tag,link,btn,rows,details,icon} from './elements.mjs';
+import {tag,link,btn,rows,details} from './elements.mjs';
 const kit=[
  ['Ordinateurs & stations de travail','Portables, postes fixes et configurations spécialisées.','<rect x="4" y="4" width="24" height="17" rx="2"/><path d="M1 25h30M12 25h8"/>'],
  ['Mobiles & tablettes','Téléphones professionnels et tablettes pour vos équipes terrain.','<rect x="8" y="2" width="16" height="28" rx="3"/><path d="M14 26h4M14 6h4"/>'],

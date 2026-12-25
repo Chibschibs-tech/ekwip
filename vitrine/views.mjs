@@ -1,4 +1,4 @@
-import {paths,href,label,areas,special} from './navigation.mjs';
+import {label,areas,special} from './navigation.mjs';
 import {tag,link,image,btn,icon,caseBtn,rows,details,banner,crumbs,lead} from './elements.mjs';
 import {pages} from './services.mjs';
 import {contact} from './contacts.mjs';
@@ -60,7 +60,7 @@ const examples=[
 ];
 function explore(name,list,initial=0){
  return `<div class="chooser" data-group="${name}"><div class="choices" role="group" aria-label="${name==='vente'?'Étapes de la vente':'Exemples de missions'}">${list.map(([tab],i)=>`<button type="button" data-index="${i}" aria-pressed="${i===initial}" aria-controls="${name}-${i}">${tab}</button>`).join('')}</div>
- <div aria-live="polite">${list.map(([tab,t,p,result,key],i)=>`<article id="${name}-${i}" ${i===initial?'':'hidden'}><h3>${t}</h3><p>${p}</p><div class="takeaway"><div class="micro">${key?'Exemple de livrable':'Ce que vous gardez'}</div><p>${result}</p></div>${key?link(key,label(key)):''}</article>`).join('')}</div></div>`
+ <div aria-live="polite">${list.map(([,t,p,result,key],i)=>`<article id="${name}-${i}" ${i===initial?'':'hidden'}><h3>${t}</h3><p>${p}</p><div class="takeaway"><div class="micro">${key?'Exemple de livrable':'Ce que vous gardez'}</div><p>${result}</p></div>${key?link(key,label(key)):''}</article>`).join('')}</div></div>`
 }
 const marketing=()=>editorial('marketing','Ingénierie du marketing digital','Construire un système de vente <span>qui dure.</span>','Avant de lancer une campagne, nous étudions vos produits, vos clients et la façon dont vos commerciaux concluent une vente. Puis nous relions les annonces, le site et le CRM aux ventes réellement livrées.',1,btn('contact/marketing','Parler de mes ventes')+jump('produit','Voir un exemple'),'expertises')+
  `<section class="section wrap split"><div>${tag('Notre métier')}<h2>Vos produits dictent la stratégie média.</h2><p>Un équipement technique se vend parfois après une démonstration et plusieurs échanges. Un produit de réassort peut se commander en deux clics. Le parcours, le budget et la façon de mesurer une vente doivent tenir compte de cette différence.</p></div>
@@ -109,4 +109,4 @@ export function navigation(id){
  <div>${tag('Conseil et technologie')}${list(['conseil','dev','erp','ia'])}${link('expertises','Toutes les expertises','active')}</div><div>${tag('Vente digitale')}${list(['marketing','commerce'])}</div></div></div>${list(['cas','methode','rento','equipe'])}`
 }
 export const foot=()=>`<div><b>Nos métiers</b>${['conseil','dev','erp','ia','marketing','commerce'].map(k=>link(k,label(k),'')).join('')}</div>
-<div><b>Ekwip</b>${['methode','cas','equipements','rento','equipe'].map(k=>link(k,label(k),'')).join('')}<a href="/boutique">Boutique</a><a href="/portail-client">Portail client</a></div>`;
+<div><b>Ekwip</b>${['methode','cas','equipements','rento','equipe'].map(k=>link(k,label(k),'')).join('')}<a href="/boutique">Boutique</a><a href="/portail-client">Espace client</a></div>`;

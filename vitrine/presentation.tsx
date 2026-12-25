@@ -34,7 +34,7 @@ export function Vitrine({ id }: { id: Section }) {
     }],
   }
   return <>
-    <link rel="stylesheet" href="/vitrine/site.css" precedence="vitrine" />
+    <link rel="stylesheet" href={"/vitrine/site.css?v=" + process.env.VITRINE_VERSION} precedence="vitrine" />
     <link rel="preload" href="/vitrine/manrope.woff" as="font" type="font/woff" crossOrigin="anonymous" />
     <link rel="preload" href="/vitrine/inter.woff" as="font" type="font/woff" crossOrigin="anonymous" />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />

@@ -1,27 +1,10 @@
-import { MetadataRoute } from "next"
-
-const baseUrl = new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://ekwip.ma").origin
+import type { MetadataRoute } from "next"
+import { site } from "@/lib/site"
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [
-      {
-        userAgent: "*",
-        allow: "/",
-        disallow: [
-          "/api/",
-          "/admin/",
-          "/daas/admin/",
-          "/boutique/checkout",
-          "/boutique/panier",
-          "/ma-liste-besoins",
-          "/portail-client/",
-          "/checkout/",
-          "/panier/",
-          "/private/",
-        ],
-      },
-    ],
-    sitemap: `${baseUrl}/sitemap.xml`,
+    // Les pages privées portent aussi « noindex ». Les filtres de la boutique restent accessibles : leur balise canonique suffit.
+    rules: [{ userAgent: "*", allow: "/", disallow: ["/api/", "/admin", "/portail-client", "/boutique/panier", "/boutique/checkout", "/boutique/confirmation"] }],
+    sitemap: site.origin + "/sitemap.xml",
   }
 }
