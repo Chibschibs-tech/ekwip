@@ -30,3 +30,6 @@ next-env.d.ts
 # Local assets restored by Next at startup
 /public/vitrine/*.webp
 /public/vitrine/*.woff
+
+# Tarifs fournisseurs
+TARIFS_*.xlsx

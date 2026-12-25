@@ -58,6 +58,24 @@ export function sameSite(request: Request) {
   } catch { return false }
 }
 
+/** Lit un corps public en refusant tout envoi anormalement volumineux pendant la lecture. */
+export async function readBody(request: Request, maxBytes = 64 * 1024): Promise<string> {
+  const reader = request.body?.getReader()
+  if (!reader) return ""
+  const chunks: Uint8Array[] = []
+  let size = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) return Buffer.concat(chunks).toString("utf8")
+    size += value.byteLength
+    if (size > maxBytes) {
+      await reader.cancel()
+      throw new Error("too large")
+    }
+    chunks.push(value)
+  }
+}
+
 export async function handleSubmission(request: Request, kind: "contact" | "quote") {
   if (!sameSite(request)) {
     return NextResponse.json({ error: "Origine non autorisée." }, { status: 403 })
@@ -65,9 +83,9 @@ export async function handleSubmission(request: Request, kind: "contact" | "quot
   const type = request.headers.get("content-type")?.split(";")[0]
   let body
   try {
-    if (type === "application/json") body = await request.json()
+    if (type === "application/json") body = JSON.parse(await readBody(request))
     else if (type === "application/x-www-form-urlencoded" && kind === "contact") {
-      body = Object.fromEntries(await request.formData())
+      body = Object.fromEntries(new URLSearchParams(await readBody(request)))
     } else return NextResponse.json({ error: "Format non accepté." }, { status: 415 })
   } catch {
     return NextResponse.json({ error: "Requête illisible." }, { status: 400 })

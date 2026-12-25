@@ -3,7 +3,6 @@
 import type React from "react"
 
 import { useState } from "react"
-import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -11,10 +10,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { useAdminAuth } from "@/contexts/admin-auth-context"
 
 export default function AdminLoginPage() {
-  const router = useRouter()
   const { login } = useAdminAuth()
-  const [email, setEmail] = useState("admin@ekwip.ma")
-  const [password, setPassword] = useState("password")
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState("")
 
@@ -25,9 +23,10 @@ export default function AdminLoginPage() {
 
     try {
       await login(email, password)
-      router.push("/admin")
+      // Chargement complet : ne pas réutiliser une redirection préchargée avant la connexion.
+      window.location.assign("/admin")
     } catch (err) {
-      setError("Identifiants invalides")
+      setError(err instanceof Error && err.message ? err.message : "Connexion impossible")
     } finally {
       setIsLoading(false)
     }
@@ -52,7 +51,7 @@ export default function AdminLoginPage() {
               <Input
                 id="email"
                 type="email"
-                placeholder="admin@ekwip.ma"
+                autoComplete="username"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -63,7 +62,7 @@ export default function AdminLoginPage() {
               <Input
                 id="password"
                 type="password"
-                placeholder="••••••••"
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -73,12 +72,6 @@ export default function AdminLoginPage() {
             <Button type="submit" className="w-full bg-[#1f3b57] hover:bg-[#152938]" disabled={isLoading}>
               {isLoading ? "Connexion..." : "Se connecter"}
             </Button>
-
-            <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded text-sm">
-              <p className="font-semibold text-blue-900 mb-1">Identifiants de test :</p>
-              <p className="text-blue-700">Email: admin@ekwip.ma</p>
-              <p className="text-blue-700">Mot de passe: password</p>
-            </div>
           </form>
         </CardContent>
       </Card>

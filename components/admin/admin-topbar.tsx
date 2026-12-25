@@ -12,16 +12,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { useAdminAuth } from "@/contexts/admin-auth-context"
-import { useRouter } from "next/navigation"
 
 export function AdminTopbar() {
   const { theme, setTheme } = useTheme()
   const { user, logout } = useAdminAuth()
-  const router = useRouter()
 
   const handleLogout = () => {
     logout()
-    router.push("/admin/login")
   }
 
   return (

@@ -1,7 +1,10 @@
+import { requireAdmin } from "@/lib/admin-guard"
 import { sql, generateId, formatDate } from "@/lib/db"
 import { NextResponse } from "next/server"
 
 export async function GET(request: Request) {
+  const denied = requireAdmin(request)
+  if (denied) return denied
   try {
     const { searchParams } = new URL(request.url)
     const active = searchParams.get("active")
@@ -86,6 +89,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const denied = requireAdmin(request)
+  if (denied) return denied
   try {
     const body = await request.json()
     const id = generateId("fam")

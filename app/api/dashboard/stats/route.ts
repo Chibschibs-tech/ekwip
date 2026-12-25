@@ -1,7 +1,10 @@
+import { requireAdmin } from "@/lib/admin-guard"
 import { sql } from "@/lib/db"
 import { NextResponse } from "next/server"
 
-export async function GET() {
+export async function GET(request: Request) {
+  const denied = requireAdmin(request)
+  if (denied) return denied
   try {
     // Get current month stats
     const currentMonth = new Date()

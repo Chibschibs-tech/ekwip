@@ -21,48 +21,36 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
+  const loadSession = async () => {
+    const response = await fetch("/api/admin/session", { cache: "no-store" })
+    const session = await response.json()
+    const now = new Date().toISOString()
+    setUser(session.email ? {
+      id: "1", name: "Administrateur", email: session.email, role: "super_admin",
+      avatar: undefined, isActive: true, createdAt: now, updatedAt: now,
+    } : null)
+  }
+
+  // Affichage seulement : l’accès est décidé par le serveur (proxy.ts et lib/admin-guard.ts).
   useEffect(() => {
-    // TODO: Check if user is authenticated (check session/token)
-    // For now, we'll simulate a logged-in admin user
-    const mockUser: User = {
-      id: "1",
-      name: "Admin User",
-      email: "admin@ekwip.ma",
-      role: "super_admin",
-      avatar: undefined,
-      isActive: true,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    }
-    setUser(mockUser)
-    setIsLoading(false)
+    loadSession().catch(() => setUser(null)).finally(() => setIsLoading(false))
   }, [])
 
   const login = async (email: string, password: string) => {
-    // TODO: Implement actual login logic with NextAuth or your auth provider
-    setIsLoading(true)
-    try {
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1000))
-      const mockUser: User = {
-        id: "1",
-        name: "Admin User",
-        email: email,
-        role: "super_admin",
-        avatar: undefined,
-        isActive: true,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      }
-      setUser(mockUser)
-    } finally {
-      setIsLoading(false)
+    const response = await fetch("/api/admin/session", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    })
+    if (!response.ok) {
+      const refusal = await response.json().catch(() => null)
+      throw new Error(refusal?.error || "Connexion impossible")
     }
+    await loadSession()
   }
 
   const logout = () => {
-    // TODO: Implement actual logout logic
-    setUser(null)
+    fetch("/api/admin/session", { method: "DELETE" }).finally(() => window.location.assign("/admin/login"))
   }
 
   const checkPermission = (permission: Permission): boolean => {

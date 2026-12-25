@@ -48,13 +48,13 @@ This document tracks all development changes made to the Ekwip project to mainta
 
 ### Boutique Product Import from Excel
 
-**File**: `TARIFS_REVENDEURS_DECEMBRE_2025.xlsx`
+**File**: tarif fournisseur (hors dépôt)
 
 #### Import Configuration
 - **Product Type**: `sale` (boutique, not rental)
 - **SKU Format**: `EK-BTQ-0001`, `EK-BTQ-0002`...
 - **Pricing**: 
-  - Cost Price (from Excel) × 1.07 = Selling Price HT
+  - Selling Price HT calculated from the supplier price
   - TVA: 20%
 - **Stock Initial**: 10 units per product
 - **Status**: `active`

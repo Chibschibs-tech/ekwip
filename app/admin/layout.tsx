@@ -1,6 +1,7 @@
 "use client"
 
 import type React from "react"
+import { usePathname } from "next/navigation"
 
 import { AdminAuthProvider } from "@/contexts/admin-auth-context"
 import { ProductsProvider } from "@/contexts/products-context"
@@ -13,6 +14,9 @@ import { AdminBreadcrumb } from "@/components/admin/admin-breadcrumb"
 import { Toaster } from "@/components/ui/toaster"
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  // L’écran de connexion ne montre rien de l’administration.
+  if (usePathname() === "/admin/login") return <AdminAuthProvider>{children}</AdminAuthProvider>
+
   return (
     <AdminAuthProvider>
       <CategoriesProvider>

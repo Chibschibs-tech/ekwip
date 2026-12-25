@@ -13,8 +13,8 @@ Go to your Vercel project settings → Environment Variables and set:
 ### Production Environment
 
 ```bash
-DATABASE_URL=postgresql://neondb_owner:npg_ecKvVIh5rz9f@ep-sparkling-credit-agmyf0sl-pooler.c-2.eu-central-1.aws.neon.tech/neondb?sslmode=require
-RESEND_API_KEY=re_FD3UHTYU_EMVXVqLduqQKCUuWT4wCEyHu
+DATABASE_URL=<voir DATABASE_URL dans Vercel>
+RESEND_API_KEY=<voir RESEND_API_KEY dans Vercel>
 CONTACT_EMAIL=contact@ekwip.ma
 ```
 

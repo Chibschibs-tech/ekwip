@@ -11,7 +11,7 @@
 
 ### Production Database (Neon)
 - **Provider**: Neon PostgreSQL (serverless)
-- **Connection**: `postgresql://neondb_owner:npg_ecKvVIh5rz9f@ep-sparkling-credit-agmyf0sl-pooler.c-2.eu-central-1.aws.neon.tech/neondb?sslmode=require`
+- **Connection**: `<voir DATABASE_URL dans Vercel>`
 - **Database**: `neondb`
 - **Status**: ✅ Deployed and accessible
 - **Location**: Commented in `.env.local` (should be set in production environment)
@@ -44,7 +44,7 @@
 **Usage**:
 ```bash
 # Set production database URL
-$env:PROD_DATABASE_URL="postgresql://neondb_owner:npg_ecKvVIh5rz9f@ep-sparkling-credit-agmyf0sl-pooler.c-2.eu-central-1.aws.neon.tech/neondb?sslmode=require"
+$env:PROD_DATABASE_URL="<voir DATABASE_URL dans Vercel>"
 
 # Run sync
 pnpm db:sync
@@ -82,7 +82,7 @@ docker exec ekwip-dev-db pg_dump -U ekwip_dev -d ekwip_dev --data-only > local-d
 **Import to Production**:
 ```bash
 # Using psql
-psql "postgresql://neondb_owner:npg_ecKvVIh5rz9f@ep-sparkling-credit-agmyf0sl-pooler.c-2.eu-central-1.aws.neon.tech/neondb?sslmode=require" < local-data.sql
+psql "<voir DATABASE_URL dans Vercel>" < local-data.sql
 ```
 
 ## 🚀 Quick Start
@@ -106,7 +106,7 @@ DATABASE_URL=postgresql://ekwip_dev:ekwip_dev_password@localhost:5432/ekwip_dev
 
 **For production sync** (temporary):
 ```bash
-$env:PROD_DATABASE_URL="postgresql://neondb_owner:npg_ecKvVIh5rz9f@ep-sparkling-credit-agmyf0sl-pooler.c-2.eu-central-1.aws.neon.tech/neondb?sslmode=require"
+$env:PROD_DATABASE_URL="<voir DATABASE_URL dans Vercel>"
 ```
 
 ### 3. Sync Data

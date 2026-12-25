@@ -1,10 +1,14 @@
+import { requireAdmin } from "@/lib/admin-guard"
 import { sql, generateId, formatDate } from "@/lib/db"
 import { NextResponse } from "next/server"
 import { checkout } from "@/lib/demandes"
 import { notify } from "@/lib/mail"
-import { sameSite } from "@/lib/submissions"
+import { readBody, sameSite } from "@/lib/submissions"
+import { priceShopOrder } from "@/lib/shop-order"
 
 export async function GET(request: Request) {
+  const denied = requireAdmin(request)
+  if (denied) return denied
   try {
     const { searchParams } = new URL(request.url)
     const status = searchParams.get("status")
@@ -141,8 +145,17 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json()
-    const web = body.source === "boutique"
+    let body: any
+    try {
+      body = JSON.parse(await readBody(request))
+    } catch {
+      return NextResponse.json({ error: "Requête illisible ou trop volumineuse." }, { status: 400 })
+    }
+    const web = body?.source === "boutique"
+    if (!web) {
+      const denied = requireAdmin(request)
+      if (denied) return denied
+    }
     if (web && !sameSite(request)) {
       return NextResponse.json({ error: "Origine non autorisée." }, { status: 403 })
     }
@@ -159,6 +172,13 @@ export async function POST(request: Request) {
       if (Number(recent.count) >= 4) {
         return NextResponse.json({ error: "Veuillez patienter avant de réessayer." }, { status: 429 })
       }
+      const priced = await priceShopOrder(order.data.items, body)
+      if ("error" in priced) return NextResponse.json({ error: priced.error }, { status: 409 })
+      // Rien d’autre que ce contenu recalculé n’est enregistré pour une commande publique.
+      body = priced.order
+      order.data.items = priced.order.items.map(i => ({
+        productId: i.productId, productName: i.productName, sku: i.sku, quantity: i.quantity, unitPrice: i.price, subtotal: i.total,
+      }))
     }
     const id = generateId("order")
     const now = formatDate()

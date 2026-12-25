@@ -1,3 +1,4 @@
+import { isAdmin, requireAdmin } from "@/lib/admin-guard"
 import { sql, generateId, formatDate } from "@/lib/db"
 import { NextResponse } from "next/server"
 
@@ -133,7 +134,13 @@ export async function GET(request: Request) {
       }
     })
 
-    return NextResponse.json(transformedProducts)
+    if (!isAdmin(request)) {
+      // Le public ne reçoit ni prix d’achat, ni brouillon.
+      return NextResponse.json(transformedProducts
+        .filter((p: any) => p.status === "active")
+        .map(({ costPrice: _cost, lowStockThreshold: _threshold, ...p }: any) => p))
+    }
+    return NextResponse.json(transformedProducts, { headers: { "Cache-Control": "no-store" } })
   } catch (error: any) {
     console.error("Error fetching products:", error)
     // If table doesn't exist or connection fails, return empty array
@@ -149,6 +156,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const denied = requireAdmin(request)
+  if (denied) return denied
   try {
     const body = await request.json()
     

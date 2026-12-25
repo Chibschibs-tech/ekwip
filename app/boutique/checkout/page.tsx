@@ -182,7 +182,8 @@ export default function CheckoutPage() {
       })
 
       if (!response.ok) {
-        throw new Error("Failed to create order")
+        const refusal = await response.json().catch(() => null)
+        throw new Error(refusal?.error || "")
       }
 
       const order = await response.json()
@@ -203,7 +204,7 @@ export default function CheckoutPage() {
       console.error("Error placing order:", error)
       toast({
         title: "Erreur",
-        description: "Une erreur est survenue lors de la création de la commande. Veuillez réessayer.",
+        description: error?.message || "Une erreur est survenue lors de la création de la commande. Veuillez réessayer.",
         variant: "destructive",
       })
     } finally {

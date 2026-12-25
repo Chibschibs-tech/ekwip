@@ -16,3 +16,11 @@ Ne pas appliquer par-dessus la nouvelle vitrine les anciennes versions de l’ac
 - `accepted` = deux identifiants renvoyés par le prestataire ; `team-only` = seul celui de la notification est connu ; `unavailable` = aucun envoi confirmé ; `already-recorded` = demande déjà enregistrée. La validité syntaxique d’une adresse ne prouve pas sa propriété.
 - Recette hors ligne : `node --import tsx --test tests/mail.test.ts`. Sur un environnement de prévisualisation doté de la configuration du projet, `EKWIP_MAIL_CHECK=1 node scripts/verify-mail.mjs` contrôle les colonnes et le simulateur de Resend. Une clé limitée à l’envoi peut ne pas permettre la lecture des domaines. Aucun test n’est lancé par le build standard.
 - Avant ouverture : vérifier le domaine et ses enregistrements dans Resend, renseigner RESEND_API_KEY dans Vercel et redéployer. Confirmer dans une boîte témoin le dossier de réception, la signature, Répondre et les en-têtes SPF/DKIM/DMARC. Les tests simulés ne valident pas la distribution.
+
+## Correctif de sécurité — 25 décembre 2026
+
+- Administration : session vérifiée par le serveur (`lib/auth`, `proxy.ts`, `lib/admin-guard.ts`). Tout `/admin` et toute l’API sont fermés par défaut ; les accès publics sont listés dans `proxy.ts`.
+- Catalogue public : produits actifs seulement, sans prix d’achat. Commande : montants recalculés depuis la base (`lib/shop-order.ts`), statut et règlement fixés par le serveur.
+- Routes de diagnostic, tarif fournisseur et identifiants de base retirés. Next passe à 16.5.3. L’unique verrou est `pnpm-lock.yaml`.
+- Avant la mise en ligne : lancer `pnpm admin:password`, puis ajouter ADMIN_EMAIL, ADMIN_PASSWORD_HASH et SESSION_SECRET dans Vercel (Production et Preview). Sans elles, l’administration reste fermée et le site public fonctionne.
+- Les informations retirées restent dans l’historique git : renouveler le mot de passe Neon et passer le dépôt en privé.

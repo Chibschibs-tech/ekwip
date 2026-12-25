@@ -1,7 +1,10 @@
+import { requireAdmin } from "@/lib/admin-guard"
 import { sql, formatDate } from "@/lib/db"
 import { NextResponse } from "next/server"
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const denied = requireAdmin(request)
+  if (denied) return denied
   try {
     const { id } = await params
 
@@ -35,6 +38,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 }
 
 export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const denied = requireAdmin(request)
+  if (denied) return denied
   try {
     const { id } = await params
     const body = await request.json()
@@ -88,6 +93,8 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
 }
 
 export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const denied = requireAdmin(request)
+  if (denied) return denied
   try {
     const { id } = await params
 

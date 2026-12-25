@@ -1,10 +1,11 @@
+import { isAdmin, requireAdmin } from "@/lib/admin-guard"
 import { sql, generateId, formatDate } from "@/lib/db"
 import { NextResponse } from "next/server"
 
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url)
-    const published = searchParams.get("published")
+    const published = isAdmin(request) ? searchParams.get("published") : "true"
     const category = searchParams.get("category")
     const limit = Number.parseInt(searchParams.get("limit") || "10")
     const offset = Number.parseInt(searchParams.get("offset") || "0")
@@ -74,6 +75,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const denied = requireAdmin(request)
+  if (denied) return denied
   try {
     const body = await request.json()
     const id = generateId("blog")
