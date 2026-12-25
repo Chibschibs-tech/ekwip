@@ -1,12 +1,15 @@
 import { NextResponse } from "next/server"
 import { createHash, randomUUID } from "node:crypto"
-import { contact, quote, type Demande } from "./demandes"
+import { contact, quote, type Article, type Demande } from "./demandes"
+import { HttpError, readText } from "./http"
 import { notify } from "./mail"
+import { sameSite } from "./origin"
+import { allow, clientIp } from "./rate-limit"
 
-// The request ID is stable for browser retries. Distinct payloads cannot reuse the same ID.
-function reference(d: Demande) {
-  const hash = createHash("sha256").update(d.token || randomUUID()).update(JSON.stringify(d)).digest("hex")
-  return "EK-" + hash.slice(0, 20).toUpperCase()
+// L’identifiant reste le même si le navigateur réessaie. Deux contenus différents ne peuvent pas le partager.
+export function reference(prefix: string, token: string | undefined, content: unknown) {
+  const hash = createHash("sha256").update(token || randomUUID()).update(JSON.stringify(content)).digest("hex")
+  return prefix + hash.slice(0, 12).toUpperCase()
 }
 
 async function save(d: Demande, id: string) {
@@ -25,17 +28,33 @@ async function save(d: Demande, id: string) {
   return prior.length ? "duplicate" : "limited"
 }
 
-export async function submit(kind: "contact" | "quote", body: unknown, persist = save, deliver = notify) {
+/** Remplace les libellés et les prix du navigateur par ceux du catalogue. */
+async function fromCatalogue(items: Article[]): Promise<Article[]> {
+  const { priceCart } = await import("./cart")
+  const { lines } = await priceCart(items.map(item => ({ id: String(item.productId), quantity: item.quantity })))
+  const known = new Map(lines.map(line => [line.id, line]))
+  return items.map(({ productId, productName, sku, quantity }) => {
+    const line = known.get(String(productId))
+    return line ? { productId: line.id, productName: line.name, sku: line.sku, quantity, unitPrice: line.price }
+      : { productId, productName: productName + " (hors catalogue)", sku, quantity }
+  })
+}
+
+export async function submit(kind: "contact" | "quote", body: unknown, persist = save, deliver = notify, price = fromCatalogue) {
   const result = (kind === "contact" ? contact : quote).safeParse(body)
   if (!result.success) {
     const email = result.error.issues.some(issue => issue.path[0] === "email")
     return { status: 400, body: { error: email ? "Vérifiez votre adresse e-mail." :
       "Vérifiez les champs obligatoires et la longueur de votre message." } }
   }
-  const d = result.data
-  const id = reference(d)
+  const id = reference("EK-", result.data.token, result.data)
+  let d: Demande = result.data
   let saved
   try {
+    if (d.items.length) {
+      const items = await price(d.items)
+      d = { ...d, items, total: items.reduce((sum, item) => sum + (item.unitPrice ?? 0) * item.quantity, 0) }
+    }
     saved = await persist(d, id)
   } catch {
     console.warn("Ekwip: stockage indisponible", id)
@@ -46,39 +65,32 @@ export async function submit(kind: "contact" | "quote", body: unknown, persist =
   return { status: saved === "duplicate" ? 200 : 201, body: { success: true, id, mail } }
 }
 
-// Next may use an internal listen address for request.url behind a proxy.
-export function sameSite(request: Request) {
-  const origin = request.headers.get("origin")
-  if (!origin) return request.headers.get("sec-fetch-site") !== "cross-site"
-  try {
-    const source = new URL(origin)
-    const host = request.headers.get("host") || new URL(request.url).host
-    return source.host === host && (source.protocol === "https:" ||
-      (source.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(source.hostname)))
-  } catch { return false }
-}
-
 export async function handleSubmission(request: Request, kind: "contact" | "quote") {
   if (!sameSite(request)) {
     return NextResponse.json({ error: "Origine non autorisée." }, { status: 403 })
   }
   const type = request.headers.get("content-type")?.split(";")[0]
-  let body
-  try {
-    if (type === "application/json") body = await request.json()
-    else if (type === "application/x-www-form-urlencoded" && kind === "contact") {
-      body = Object.fromEntries(await request.formData())
-    } else return NextResponse.json({ error: "Format non accepté." }, { status: 415 })
-  } catch {
-    return NextResponse.json({ error: "Requête illisible." }, { status: 400 })
+  const asPage = type === "application/x-www-form-urlencoded" && kind === "contact"
+  if (type !== "application/json" && !asPage) {
+    return NextResponse.json({ error: "Format non accepté." }, { status: 415 })
   }
-  const result = await submit(kind, body)
-  if (type !== "application/json") {
+  let result: Awaited<ReturnType<typeof submit>>
+  try {
+    const text = await readText(request, 64 * 1024)
+    const body = asPage ? Object.fromEntries(new URLSearchParams(text)) : JSON.parse(text)
+    result = await allow("demande", clientIp(request), { limit: 12, seconds: 600 })
+      ? await submit(kind, body)
+      : { status: 429, body: { error: "Veuillez patienter dix minutes avant de réessayer." } }
+  } catch (error) {
+    const [status, message] = error instanceof HttpError ? [error.status, error.message] : [400, "Requête illisible."]
+    result = { status, body: { error: message } }
+  }
+  if (asPage) {
     const summary = "error" in result.body ? result.body.error :
       "Demande enregistrée. Référence : " + result.body.id + (result.body.mail === "accepted" ? "" : ". Confirmation par e-mail non garantie.")
     return new Response(summary + "\nContact : sales@ekwip.ma · +212 6 60 70 36 22", {
       status: result.status, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
     })
   }
-  return NextResponse.json(result.body, { status: result.status })
+  return NextResponse.json(result.body, { status: result.status, headers: { "Cache-Control": "no-store" } })
 }
