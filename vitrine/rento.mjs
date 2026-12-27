@@ -1,4 +1,42 @@
-import {tag,link,btn,rows,details} from './elements.mjs';
+import {tag,link,btn,details} from './elements.mjs';
+// Chaque étape précise ce que fait le client et ce que fait Ekwip.
+const stages=[
+ ['Le besoin','Vous indiquez les postes, les métiers et les villes à équiper.','Nous vous appelons pour préciser les usages et les dates.'],
+ ['La proposition','Vous comparez les configurations et les durées.','Nous chiffrons le loyer, l’apport éventuel et les services.'],
+ ['Le contrat','Vous transmettez votre dossier, puis vous signez.','Nous étudions le dossier et écrivons les engagements de chacun.'],
+ ['La mise en service','Vous recevez les appareils sur chaque site.','Nous préparons les logiciels convenus et organisons la livraison.'],
+ ['Le suivi','Vous signalez une panne ou un nouveau besoin.','Nous coordonnons la réparation et préparons les changements.']
+];
+const steps=()=>`<section class="section wrap" id="fonctionnement">${tag('Comment ça marche')}<h2>Cinq étapes, du premier appel au suivi.</h2>
+<ol class="stages">${stages.map(([t,you,us],i)=>`<li><span class="mark" aria-hidden="true">${i+1}</span><h3>${t}</h3><p><b>Vous</b>${you}</p><p><b>Ekwip</b>${us}</p></li>`).join('')}</ol></section>`;
+const versus=[
+ ['Le matériel','Il appartient à votre entreprise.','Il reste la propriété du loueur. Vous l’utilisez pendant la durée du contrat.'],
+ ['Le paiement','Le prix complet à la commande.','Un loyer chaque mois, avec un apport éventuel au départ.'],
+ ['Une panne','Vous gérez la garantie et la réparation.','Ekwip coordonne le diagnostic et la réparation, selon le contrat.'],
+ ['Un nouveau besoin','Vous achetez un autre appareil.','Nous chiffrons un ajout ou un changement de modèle.'],
+ ['La fin','Vous gardez, revendez ou recyclez.','Vous renouvelez, changez de modèle ou restituez.'],
+ ['Le coût total','Le prix d’achat, puis l’entretien.','La somme des loyers peut dépasser le prix d’achat. Elle comprend les services du contrat.']
+];
+const principle=()=>`<section class="section soft" id="principe"><div class="wrap">${tag('Le principe')}<h2>Louer, c’est payer l’usage.</h2><p>Votre trésorerie reste disponible pour le stock, les salaires ou l’ouverture d’un site. En échange, vous vous engagez sur une durée et le matériel ne vous appartient pas.</p>
+<div class="versus" role="table" aria-label="Achat et location Rento"><div role="row" class="versus-head"><span role="columnheader"><span class="hush">Critère</span></span><span role="columnheader">Achat</span><span role="columnheader">Location Rento</span></div>${versus.map(([k,a,b])=>`<div role="row"><b role="rowheader">${k}</b><span role="cell" data-label="Achat">${a}</span><span role="cell" data-label="Location Rento">${b}</span></div>`).join('')}</div></div></section>`;
+const terms=[
+ ['Durée et loyer','Le montant mensuel HT, la durée et l’apport éventuel.'],
+ ['Mise en service','La préparation, les accessoires, les sites et les dates de livraison.'],
+ ['Maintenance','Ce qui est pris en charge et le délai d’intervention.'],
+ ['Remplacement','Les cas où un appareil de prêt ou de rechange est prévu.'],
+ ['Casse et vol','Les risques couverts et ce qui reste à votre charge.'],
+ ['Fin de contrat','La restitution, l’état attendu et l’effacement des données.']
+];
+const contract=()=>`<section class="section wrap split" id="contrat"><div>${tag('Le contrat')}<h2>Tout est écrit avant la signature.</h2><p>Une proposition Rento répond à ces six points. Vous savez ce que couvre le loyer avant de vous engager.</p></div><dl class="terms">${terms.map(([t,p])=>`<div><dt>${t}</dt><dd>${p}</dd></div>`).join('')}</dl></section>`;
+const changes=[
+ ['Un recrutement','Trois personnes arrivent le mois prochain.','Nous ajoutons trois postes au parc, avec leur propre loyer et leur date de fin.',['Vous annoncez l’arrivée','Nous chiffrons les postes','Vous validez','Nous livrons']],
+ ['Un poste trop limité','L’équipe passe à un logiciel plus exigeant.','Nous proposons un modèle adapté, reprenons l’ancien et vous communiquons le nouveau loyer avant tout échange.',['Vous décrivez le besoin','Nous chiffrons l’échange','Vous validez','Nous échangeons']],
+ ['Une panne','Une imprimante s’arrête en pleine journée.','Vous donnez la référence de l’appareil. Nous lançons le diagnostic, puis la réparation ou le remplacement prévu au contrat.',['Vous déclarez la panne','Nous diagnostiquons','Nous réparons ou remplaçons','L’appareil reprend du service']],
+ ['Un site qui ferme','Cinq postes ne servent plus.','Nous étudions leur transfert vers un autre site. Pour un retour anticipé, les conditions du contrat s’appliquent.',['Vous nous prévenez','Nous étudions le transfert','Vous choisissez','Nous organisons le retour']]
+];
+const evolve=()=>`<section class="section soft" id="evolution"><div class="wrap split evolve"><div>${tag('En cours de contrat')}<h2>Votre équipe change, le parc suit.</h2><p>Choisissez une situation pour voir ce qui se passe. Si un changement modifie le loyer, vous connaissez le nouveau montant avant de l’accepter.</p></div>
+<div class="chooser console" data-group="evolution"><div class="choices" role="group" aria-label="Situations">${changes.map(([name],i)=>`<button type="button" data-index="${i}" aria-pressed="${i===0}" aria-controls="situation-${i}">${name}</button>`).join('')}</div>
+<div aria-live="polite">${changes.map(([,title,p,flow],i)=>`<article id="situation-${i}" ${i?'hidden':''}><h3>${title}</h3><p>${p}</p><ol class="flow">${flow.map(t=>`<li>${t}</li>`).join('')}</ol></article>`).join('')}</div></div></div></section>`;
 const kit=[
  ['Ordinateurs & stations de travail','Portables, postes fixes et configurations spécialisées.','<rect x="4" y="4" width="24" height="17" rx="2"/><path d="M1 25h30M12 25h8"/>'],
  ['Mobiles & tablettes','Téléphones professionnels et tablettes pour vos équipes terrain.','<rect x="8" y="2" width="16" height="28" rx="3"/><path d="M14 26h4M14 6h4"/>'],
@@ -38,21 +76,16 @@ const compare=()=>`<section class="section ink" id="comparateur"><div class="wra
 <div class="amount overall"><span id="term">Apport et 36 loyers</span><strong id="sum">126 720 DH</strong></div>
 <p>Hypothèse : un premier mois complet, sans prorata. Le total inclut l’apport une seule fois. Le calcul ne tient pas compte de la revente, des services ni des frais supplémentaires.</p><a id="calc-cta" class="btn primary" href="/contact?sujet=rento">Demander une étude pour ce parc</a></div></div></section>`;
 export function rentoPage({editorial,jump,faq}){
- return editorial('rento','Rento par Ekwip · Location IT','Votre parc informatique, <span>au mois.</span>','Louez vos équipements professionnels au Maroc. Ekwip prépare et déploie le matériel, organise la maintenance et vous accompagne jusqu’au renouvellement.',4,
- `<a href="#selection" class="btn primary">Composer mon parc</a>`+jump('comparateur','Comparer avec l’achat'),'equipements')+
- `<nav class="sections wrap" aria-label="Explorer Rento"><a href="#selection">Équipements</a><a href="#comparateur">Budget</a><a href="#portail">Portail client</a><a href="#cycle">Fin de contrat</a></nav>`+selector()+
- `<section class="section soft"><div class="wrap split"><div>${tag('Du CAPEX à l’OPEX')}<h2>Gardez de la trésorerie pour votre activité.</h2><p>Ouvrir un point de vente demande du stock et du matériel. La location permet de répartir le budget informatique dans le temps pour conserver davantage de trésorerie au démarrage.</p></div>
- ${rows([
- ['Prévoir le budget par appareil','Le devis précise l’apport initial éventuel, la durée, les loyers et les services associés. Vous distinguez le montant de départ du budget mensuel.'],
- ['Déployer sur chaque site','Nous préparons les configurations, les accessoires et les logiciels convenus, puis organisons la livraison et la mise en service.'],
- ['Déléguer la maintenance','En cas de panne, Ekwip coordonne le diagnostic, la réparation et, si le contrat le prévoit, la mise à disposition d’un appareil de remplacement.']
- ])}</div></section>`+compare()+portal()+
- `<section id="cycle" class="section wrap"><div>${tag('Fin de contrat')}<h2>À l’échéance, décidez appareil par appareil.</h2></div>${details([
+ return editorial('rento','Rento par Ekwip · Location IT','Votre parc informatique, <span>au mois.</span>','Louez vos ordinateurs, écrans, téléphones et imprimantes au Maroc. Vous payez un loyer mensuel. Ekwip prépare le matériel, organise la maintenance et fait évoluer le parc avec vos équipes.',4,
+ btn('contact/rento','Demander une étude')+jump('fonctionnement','Comment ça marche'),'equipements')+
+ `<nav class="sections wrap" aria-label="Explorer Rento"><a href="#fonctionnement">Fonctionnement</a><a href="#contrat">Contrat</a><a href="#evolution">Évolution</a><a href="#comparateur">Budget</a><a href="#selection">Équipements</a><a href="#questions">Questions</a></nav>`+
+ steps()+principle()+contract()+evolve()+compare()+selector()+
+ `<section id="cycle" class="section wrap cycle"><div>${tag('Fin de contrat')}<h2>À l’échéance, décidez appareil par appareil.</h2></div>${details([
  ['Renouveler','Le poste répond toujours au besoin. Préparez le prochain cycle avec une configuration équivalente et un nouveau calendrier.'],
  ['Monter en gamme','L’équipe passe à un logiciel plus exigeant. Nous proposons la configuration adaptée et précisons le nouveau loyer avant tout changement.'],
  ['Restituer','Vous n’avez plus besoin de ce poste. Nous convenons de la reprise, des accessoires à rendre et du constat d’état pour clôturer la location.']
- ])}</section>
- <div class="soft">${faq('Avant de louer',[
+ ])}</section>`+portal()+
+ `<div id="questions">${faq('Avant de louer',[
  ['Quelles durées sont possibles ?','Le simulateur vous permet de comparer des horizons de 6, 12, 24 ou 36 mois. Les durées proposées et les conditions d’acceptation dépendent du matériel et du dossier de votre entreprise.'],
  ['Comment fonctionne le SoftPOS ?','Un smartphone NFC compatible sert de terminal de paiement sans contact. Ekwip prépare le matériel. L’activation du service de paiement relève de votre prestataire.'],
  ['Que se passe-t-il en cas de panne, de casse ou de vol ?','Signalez l’incident avec la référence du matériel. Le devis précise les délais, les conditions de remplacement, les risques couverts et les frais qui restent à votre charge.'],
