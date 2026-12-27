@@ -55,6 +55,13 @@ export const PLANS: Record<string, AttributeId[]> = {
 const PHONES: AttributeId[] = ["attr-product-type", "attr-ram", "attr-capacity", "attr-screen", "attr-connect", "attr-color"]
 for (const id of ["cat-smartphones", "cat-iphones"]) PLANS[id] = PHONES
 PLANS["cat-accessories-it"] = PLANS["cat-accessories"]
+// Catégories proposées par scripts/012-categories.sql : elles gardent les filtres de leur catégorie d’origine.
+const HEIRS: Record<string, string[]> = {
+  "cat-accessories": ["cat-input", "cat-audio-video", "cat-bags", "cat-docks"],
+  "cat-printers": ["cat-consumables", "cat-scanners", "cat-projection"],
+  "cat-storage": ["cat-components"], "cat-multimedia": ["cat-tablets"],
+}
+for (const [origin, ids] of Object.entries(HEIRS)) for (const id of ids) PLANS[id] = PLANS[origin]
 
 /** Libellés plus parlants dans certaines catégories. */
 const LABELS: Record<string, Partial<Record<AttributeId, string>>> = {
@@ -63,6 +70,7 @@ const LABELS: Record<string, Partial<Record<AttributeId, string>>> = {
   "cat-multimedia": { "attr-color": "Couleur" },
 }
 LABELS["cat-accessories-it"] = LABELS["cat-accessories"]
+for (const [origin, ids] of Object.entries(HEIRS)) for (const id of ids) if (LABELS[origin]) LABELS[id] = LABELS[origin]
 export const labelFor = (id: string, category: string | null, name: string) => LABELS[category ?? ""]?.[id as AttributeId] ?? name
 
 /** Plusieurs valeurs dans un même champ : « Wi-Fi · Ethernet · USB ». */

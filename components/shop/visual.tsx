@@ -1,10 +1,13 @@
 import {
-  AppWindow, Backpack, BatteryCharging, Camera, HardDrive, Headphones, Laptop, Monitor, Mouse, Network, Package, PcCase, Printer, Server,
-  Smartphone, Speaker, Tv, type LucideIcon,
+  AppWindow, Backpack, BatteryCharging, Camera, Cpu, Droplets, HardDrive, Headphones, Laptop, Monitor, Mouse, Network, Package, PcCase, Printer,
+  Projector, ScanLine, Server, Smartphone, Speaker, Tablet, Tv, Usb, type LucideIcon,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const ICONS: [RegExp, LucideIcon][] = [
+  // Catégories proposées par scripts/012-categories.sql
+  [/toner|encre/i, Droplets], [/scanner/i, ScanLine], [/vid[ée]oproj/i, Projector], [/clavier|souris/i, Mouse], [/sacoche|\bsacs?\b/i, Backpack],
+  [/station.{0,3}d.accueil|adaptateur/i, Usb], [/tablette/i, Tablet], [/composant/i, Cpu], [/visioconf/i, Headphones],
   [/portable|laptop/i, Laptop], [/bureau|desktop|station/i, PcCase], [/impr/i, Printer], [/[ée]cran|moniteur/i, Monitor],
   [/serveur/i, Server], [/r[ée]seau/i, Network], [/logiciel/i, AppWindow], [/onduleur/i, BatteryCharging], [/stockage/i, HardDrive],
   [/smartphone|iphone|t[ée]l[ée]phon/i, Smartphone], [/casque|[ée]couteur/i, Headphones], [/t[ée]l[ée]vision|multim/i, Tv],
@@ -25,6 +28,10 @@ export function CategoryIcon({ category, name, className }: { category: string |
   return <Icon aria-hidden="true" strokeWidth={1.8} className={cn("[&_*]:[vector-effect:non-scaling-stroke]", className)} />
 }
 
+const MAKER_PHOTO = /^\/media\/fiche\/[0-9a-f-]{36}\/0$/
+/** Une photo de fabricant existe aussi en 480 px : assez pour une carte ou une vignette, quatre fois plus légère. */
+const sized = (image: string, size: number) => (size <= 480 && MAKER_PHOTO.test(image) ? image.slice(0, -1) + "1" : image)
+
 /** Photo du produit, ou illustration de sa catégorie tant qu’aucune photo n’a été ajoutée. */
 export function ProductVisual({ image, name, category, className, priority = false, size = 480 }: {
   image: string | null; name: string; category: string | null | undefined; className?: string; priority?: boolean; size?: number
@@ -34,7 +41,7 @@ export function ProductVisual({ image, name, category, className, priority = fal
       <span className={cn("flex items-center justify-center overflow-hidden bg-white", className)}>
         {/* Les photos viennent de la base ou d’adresses saisies dans l’administration : pas d’optimisation à la volée. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={image} alt={name} width={size} height={size} loading={priority ? "eager" : "lazy"} decoding="async"
+        <img src={sized(image, size)} alt={name} width={size} height={size} loading={priority ? "eager" : "lazy"} decoding="async"
           fetchPriority={priority ? "high" : undefined} className="h-full w-full object-contain p-[6%]" />
       </span>
     )

@@ -26,7 +26,9 @@ pnpm dev
 | `pnpm db:migrate` | Applique les scripts SQL manquants à `DATABASE_URL` |
 | `pnpm admin:password` | Prépare `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH` et `SESSION_SECRET` |
 
-Les tests de `tests/base.test.ts` créent des commandes : ils ne se lancent que si `TEST_DATABASE_URL` vise une base locale. Ceux de `tests/fournisseurs-base.test.ts` travaillent dans un schéma à part, supprimé à la fin.
+Les tests de `tests/base.test.ts`, de `tests/fournisseurs-base.test.ts` et une partie de `tests/fiches.test.ts` écrivent en base : ils ne se lancent que si `TEST_DATABASE_URL` vise une base locale. Aucun test n’appelle Icecat : `tests/faux-icecat.ts` le remplace.
+
+`scripts/012-categories.sql` propose un classement des produits. Il ne fait pas partie de `pnpm db:migrate` : le relire, l’appliquer à la main, l’annuler avec `012-categories-annuler.sql`.
 
 ## Organisation
 
@@ -39,6 +41,7 @@ Les tests de `tests/base.test.ts` créent des commandes : ils ne se lancent que 
 | `lib/catalogue/` | Catalogue public, recherche et mise en forme des désignations |
 | `lib/admin/` | Données et validation de l’administration |
 | `lib/admin/suppliers/` | Mise à jour du catalogue par les listes de prix Joutech et Disway : lecture, comparaison, application, annulation |
+| `lib/admin/fiches/` | Fiches et photos des fabricants (Open Icecat) : recherche, comparaison avec la désignation, publication |
 | `lib/auth/`, `lib/http.ts`, `proxy.ts` | Sessions, contrôle des accès |
 | `scripts/` | Scripts SQL et outils |
 
@@ -48,4 +51,5 @@ Les tests de `tests/base.test.ts` créent des commandes : ils ne se lancent que 
 - Un prix ne vient jamais du navigateur. `lib/cart.ts` relit la base, `lib/commerce.ts` porte la TVA et les frais de livraison.
 - Une colonne interne (coût, fournisseur, stock) ne sort pas de `lib/admin`. Le catalogue public nomme ses colonnes une par une.
 - Une évolution de la base est un nouveau script SQL, sans effet s’il est relancé, ajouté à la liste de `scripts/migrate.mts`.
+- Le contenu d’Open Icecat garde ses mentions sur la page produit (`components/shop/technical-sheet.tsx`) et ne sert ni à entraîner ni à alimenter un modèle d’IA : c’est une condition de la licence.
 - Aucun accès ni document tarifaire dans le dépôt.

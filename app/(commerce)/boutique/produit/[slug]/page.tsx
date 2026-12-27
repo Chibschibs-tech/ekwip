@@ -7,6 +7,8 @@ import { Gallery } from "@/components/shop/gallery"
 import { cartItem, discount, ProductCard } from "@/components/shop/product-card"
 import { RentoOffer } from "@/components/shop/rento-offer"
 import { technicalSheet } from "@/lib/catalogue/sheet"
+import { TechnicalSheet } from "@/components/shop/technical-sheet"
+import { readPublishedSheet } from "@/lib/catalogue/fiche"
 import { getCatalogue, toSummary, type ProductDetail } from "@/lib/catalogue/store"
 import { formatPrice, FREE_SHIPPING_FROM, SHIPPING_FEE, withVat } from "@/lib/commerce"
 import { jsonLd, organization, site, whatsapp } from "@/lib/site"
@@ -43,6 +45,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function ProductPage(props: Props) {
   const { catalogue, product } = await find(props)
+  const sheet = await readPublishedSheet(product.id)
   const url = site.origin + "/boutique/produit/" + product.slug
   const price = withVat(product.price)
   const reduction = discount(product)
@@ -97,7 +100,7 @@ export default async function ProductPage(props: Props) {
           </div>
         </div>
 
-        {(facts.length > 0 || others.length > 0 || product.paragraphs.length > 0) && (
+        {(facts.length > 0 || others.length > 0 || product.paragraphs.length > 0 || sheet) && (
           <section aria-labelledby="fiche" className="mt-12 grid gap-5 border-t border-line pt-9 lg:mt-16 lg:grid-cols-[38%_1fr] lg:pt-12">
             <div>
               <h2 id="fiche" className="text-2xl lg:text-3xl">Fiche technique</h2>
@@ -123,6 +126,7 @@ export default async function ProductPage(props: Props) {
                   </ul>
                 </>
               )}
+              {sheet && <TechnicalSheet sheet={sheet} />}
             </div>
           </section>
         )}
