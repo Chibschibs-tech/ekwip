@@ -2,7 +2,7 @@ import "server-only"
 import { NextResponse } from "next/server"
 import type { z } from "zod"
 import { ADMIN_COOKIE, readAdminSession, type AdminSession } from "./auth/admin"
-import { FOREIGN_KEY_VIOLATION, pgCode, UNIQUE_VIOLATION, VALUE_TOO_LONG } from "./db"
+import { FOREIGN_KEY_VIOLATION, pgCode, UNDEFINED_TABLE, UNIQUE_VIOLATION, VALUE_TOO_LONG } from "./db"
 import { sameSite } from "./origin"
 
 export const noStore = { "Cache-Control": "no-store" }
@@ -95,6 +95,7 @@ export function adminRoute<P = Record<string, never>>(handler: AdminHandler<P>) 
       response.headers.set("Cache-Control", "no-store")
       return response
     } catch (error) {
+      if (pgCode(error) === UNDEFINED_TABLE) return failure("Cette fonction attend une migration de la base. Appliquez les derniers scripts du dossier « scripts ».", 503)
       return errorResponse(error)
     }
   }
