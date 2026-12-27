@@ -114,3 +114,38 @@ test("Limite de fréquence partagée en base", options, async () => {
   for (let i = 0; i < 4; i++) results.push(await allow("test", who, { limit: 3, seconds: 60 }))
   assert.deepEqual(results, [true, true, true, false])
 })
+
+test("Migration 009 : anciennes valeurs converties, ajouts gardés, sans effet la seconde fois", options, async () => {
+  const { readFile } = await import("node:fs/promises")
+  const { default: postgres } = await import("postgres")
+  const script = await readFile(new URL("../scripts/009-caracteristiques.sql", import.meta.url), "utf8")
+  const db = postgres(url!, { max: 1, onnotice: () => {} })
+  const cancelled = new Error("essai annulé")
+  try {
+    await db.begin(async tx => {
+      await tx`DELETE FROM attributes`
+      await tx`INSERT INTO attributes (id, name, slug, type, values, categories) VALUES
+        ('attr-ram', 'Mémoire RAM', 'ram', 'select', '["8GB", "16GB", "1,5 To"]', '["cat-laptops", "cat-perso"]'),
+        ('attr-screen', 'Diagonale', 'ecran', 'select', '["13\\""]', '["cat-laptops"]'),
+        ('attr-perso', 'Garantie', 'garantie', 'text', '[]', '[]')`
+      await tx`UPDATE products SET attributes = '{"attr-ram": "16GB", "attr-storage": "1TB SSD", "attr-screen": "15.6\\"", "attr-color": "Gris sidéral"}' WHERE id = 'test-ecran'`
+      const state = async () => JSON.stringify([await tx`SELECT * FROM attributes ORDER BY id`, await tx`SELECT id, attributes, updated_at FROM products ORDER BY id`])
+      await tx.unsafe(script)
+      const once = await state()
+      const [ram] = await tx`SELECT * FROM attributes WHERE id = 'attr-ram'`
+      assert.equal(ram.values.includes("16GB"), false)
+      assert.equal(ram.values.includes("16 Go"), true)
+      assert.equal(ram.values.at(-1), "1,5 To")
+      assert.equal(ram.categories.includes("cat-perso"), true)
+      const names = new Map((await tx`SELECT id, name FROM attributes`).map(row => [row.id, row.name]))
+      assert.equal(names.get("attr-screen"), "Diagonale")
+      assert.equal(names.get("attr-perso"), "Garantie")
+      assert.equal(names.has("attr-warranty"), false)
+      const [product] = await tx`SELECT attributes FROM products WHERE id = 'test-ecran'`
+      assert.deepEqual(product.attributes, { "attr-ram": "16 Go", "attr-storage": "1 To SSD", "attr-screen": "15,6 pouces", "attr-color": "Gris sidéral" })
+      await tx.unsafe(script)
+      assert.equal(await state(), once)
+      throw cancelled
+    })
+  } catch (error) { if (error !== cancelled) throw error } finally { await db.end() }
+})

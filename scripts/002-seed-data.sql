@@ -30,20 +30,7 @@ ON CONFLICT (id) DO UPDATE SET
   website = EXCLUDED.website,
   product_count = EXCLUDED.product_count;
 
--- Insert attributes
-INSERT INTO attributes (id, name, slug, type, values, is_required, is_filterable, sort_order, categories)
-VALUES 
-  ('attr-processor', 'Processeur', 'processeur', 'select', '["Intel Core i5", "Intel Core i7", "Intel Core i9", "Apple M2", "Apple M2 Pro", "Apple M3", "Apple M3 Pro", "Apple M4"]', true, true, 1, '["cat-laptops", "cat-desktops"]'),
-  ('attr-ram', 'Mémoire RAM', 'ram', 'select', '["8GB", "16GB", "32GB", "64GB", "128GB"]', true, true, 2, '["cat-laptops", "cat-desktops"]'),
-  ('attr-storage', 'Stockage', 'stockage', 'select', '["256GB SSD", "512GB SSD", "1TB SSD", "2TB SSD"]', true, true, 3, '["cat-laptops", "cat-desktops", "cat-smartphones"]'),
-  ('attr-screen', 'Écran', 'ecran', 'select', '["13\"", "14\"", "15\"", "16\"", "24\"", "27\"", "32\""]', false, true, 4, '["cat-laptops", "cat-desktops"]'),
-  ('attr-color', 'Couleur', 'couleur', 'select', '["Gris sidéral", "Argent", "Or", "Noir", "Blanc", "Bleu"]', false, true, 5, '["cat-laptops", "cat-smartphones", "cat-desktops"]')
-ON CONFLICT (id) DO UPDATE SET
-  name = EXCLUDED.name,
-  values = EXCLUDED.values,
-  is_required = EXCLUDED.is_required,
-  is_filterable = EXCLUDED.is_filterable,
-  categories = EXCLUDED.categories;
+-- Les attributs sont enregistrés par 009-caracteristiques.sql, qui passe avant ces données.
 
 -- Insert products
 INSERT INTO products (id, name, slug, sku, description, short_description, category_id, brand_id, product_type, price, compare_at_price, cost_price, images, thumbnail, status, stock_quantity, low_stock_threshold, attributes, tags, is_featured, rental_durations)
