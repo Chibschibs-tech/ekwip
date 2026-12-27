@@ -27,10 +27,15 @@ async function readTextFile(file: File) {
   try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes) } catch { return new TextDecoder("windows-1252").decode(bytes) }
 }
 
-export function parseCsv(source: string): string[][] {
-  const text = source.replace(/^\uFEFF/, "")
+/** Séparateur le plus fréquent de la première ligne : point-virgule, tabulation ou virgule. */
+function guessSeparator(text: string) {
   const firstLine = text.slice(0, text.indexOf("\n") + 1 || undefined)
-  const separator = [";", "\t", ","].map(char => ({ char, count: firstLine.split(char).length })).sort((a, b) => b.count - a.count)[0].char
+  return [";", "\t", ","].map(char => ({ char, count: firstLine.split(char).length })).sort((a, b) => b.count - a.count)[0].char
+}
+
+export function parseCsv(source: string, separator?: string): string[][] {
+  const text = source.replace(/^\uFEFF/, "")
+  separator ??= guessSeparator(text)
   const rows: string[][] = []
   let row: string[] = [], cell = "", quoted = false
   for (let i = 0; i < text.length; i++) {

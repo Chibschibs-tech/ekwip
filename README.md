@@ -26,7 +26,7 @@ pnpm dev
 | `pnpm db:migrate` | Applique les scripts SQL manquants à `DATABASE_URL` |
 | `pnpm admin:password` | Prépare `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH` et `SESSION_SECRET` |
 
-Les tests de `tests/base.test.ts` créent des commandes : ils ne se lancent que si `TEST_DATABASE_URL` vise une base locale.
+Les tests de `tests/base.test.ts` créent des commandes : ils ne se lancent que si `TEST_DATABASE_URL` vise une base locale. Ceux de `tests/fournisseurs-base.test.ts` travaillent dans un schéma à part, supprimé à la fin.
 
 ## Organisation
 
@@ -38,6 +38,7 @@ Les tests de `tests/base.test.ts` créent des commandes : ils ne se lancent que 
 | `app/api/` | Points d’entrée publics. Tout ce qui est interne se trouve sous `app/api/admin` |
 | `lib/catalogue/` | Catalogue public, recherche et mise en forme des désignations |
 | `lib/admin/` | Données et validation de l’administration |
+| `lib/admin/suppliers/` | Mise à jour du catalogue par les listes de prix Joutech et Disway : lecture, comparaison, application, annulation |
 | `lib/auth/`, `lib/http.ts`, `proxy.ts` | Sessions, contrôle des accès |
 | `scripts/` | Scripts SQL et outils |
 
