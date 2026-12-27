@@ -8,7 +8,7 @@
 
 Dans cet ordre.
 
-1. **Dépôt et accès.** Passer le dépôt en privé, puis renouveler le mot de passe Neon et la clé Resend. Mettre à jour `DATABASE_URL` et `RESEND_API_KEY` dans Vercel et redéployer aussitôt : entre les deux, la boutique et les formulaires ne répondent plus.
+1. **Accès.** Renouveler le mot de passe Neon (Vercel, Environment Variables, « Rotate Neon Secrets »), puis redéployer aussitôt. La clé Resend publiée par erreur n’existe plus. Passer le dépôt en privé demande le compte propriétaire ; Vercel ne déploie alors que les commits d’un membre de l’équipe.
 2. **Variables Vercel**, en Production et en Preview, avant la fusion. Lancer `pnpm admin:password` sur un poste et copier les trois valeurs affichées.
 
    | Variable | Sans elle |
@@ -19,17 +19,8 @@ Dans cet ordre.
    | `RESEND_API_KEY` | Demandes enregistrées sans e-mail, espace client indisponible |
    | `NEXT_PUBLIC_SITE_URL` (facultatif) | `https://ekwip.ma` par défaut |
 
-3. **Vérifier la structure de la base** dans la console Neon. La requête ne modifie rien et ne doit renvoyer aucune ligne :
+3. **Structure de la base, relevée le 27 décembre 2026.** La base en ligne n’a ni les champs de bannière du script 006, ni les champs de location du 003, ni la table `blog_posts` (005, sans usage). Le script unique remis à Ekwip reprend 003, 006 et 008 à 011 en une seule commande : la page Query de Vercel refuse plusieurs commandes. Essayé sur une copie de même structure.
 
-   ```sql
-   SELECT t || '.' || c AS manquant FROM (VALUES
-     ('clients','tax_id'), ('families','sort_order'), ('categories','family_id'), ('banners','is_mobile_enabled'),
-     ('quote_requests','items'), ('order_items','sku'), ('products','compare_at_price'), ('attributes','is_filterable')
-   ) AS attendu(t, c)
-   WHERE NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = t AND column_name = c);
-   ```
-
-   Une ligne `clients` renvoie au script 001b et une ligne `banners` au 006. Une ligne `families` ou `categories` vient du 007 : n’en reprendre que la création de table et de colonnes. Ne pas rejouer 002 ni 007 sur une base qui contient le catalogue : 002 ajoute des données de démonstration, 007 réécrit les noms et les adresses des catégories.
 4. **Appliquer la migration 008** : coller `scripts/008-images-et-limites.sql` dans la console Neon, ou `DATABASE_URL=… pnpm db:migrate`. Elle peut être relancée sans effet et reste compatible avec l’ancien site. Sans elle, le site fonctionne, mais les logos, visuels de catégorie et bannières envoyés depuis l’administration sont refusés, et la limitation des tentatives se fait par instance au lieu d’être partagée.
    Appliquer ensuite, dans l’ordre, `009-caracteristiques`, `010-offres-fournisseurs` et `011-fiches`. `pnpm db:migrate` enchaîne les quatre. Sans la 009, les filtres fonctionnent mais la fiche produit de l’administration ne propose pas les nouveaux champs. Sans les 010 et 011, seuls les écrans fournisseurs, photos et fiches sont indisponibles.
 5. **Prévisualisation** : se connecter à `/admin`, ouvrir une fiche produit, envoyer un contact et une petite commande, puis les retrouver dans l’administration. La prévisualisation écrit dans la base que désigne sa variable `DATABASE_URL` : supprimer ou annuler ces essais.
