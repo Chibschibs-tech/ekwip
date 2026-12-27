@@ -106,23 +106,20 @@ export function describeProduct(name: string, description: string | null | undef
 
 const dedupe = (list: string[]) => [...new Map(list.map(item => [item.toLowerCase(), item])).values()]
 
-const HIGHLIGHTS: [RegExp, (match: RegExpExecArray) => string][] = [
-  [/\b(?:Core\W{0,4}\s*)?(i[3579]-\d{4,5}\w{0,3})\b/i, m => "Core " + m[1].replace(/^I/, "i")],
-  [/\bUltra\s*(\d)\s*(?:Processor\s*)?-?(\d{3}\w{0,2})\b/i, m => `Core Ultra ${m[1]} ${m[2].toUpperCase()}`],
+const MODELS: [RegExp, (match: RegExpExecArray) => string][] = [
+  [/\b(i[3579])\s*(?:Processor\s*)?[\s-]\s*(\d{4,5}\w{0,3}|N\d{3})\b/i, m => `Core ${m[1].toLowerCase()}-${m[2].toUpperCase()}`],
+  [/\bUltra\s*(\d)\s*(?:Processor\s*)?-?\s*(\d{3}\w{0,2})\b/i, m => `Core Ultra ${m[1]} ${m[2].toUpperCase()}`],
+  [/\bCore\W{0,4}([3579])[\s-]+(\d{3}[A-Z]{1,2})\b/i, m => `Core ${m[1]} ${m[2].toUpperCase()}`],
   [/\bRyzen\W{0,4}\s*(?:AI\s*)?(\d)\s*(?:PRO\s*)?(\d{3,4}\w{0,2})\b/i, m => `Ryzen ${m[1]} ${m[2].toUpperCase()}`],
-  [/\b(\d{1,3})\s?(?:Go|GB|G)\b(?=[^,;/]{0,24}\b(?:LP)?DDR\d|\s*(?:de\s+)?(?:RAM|m[ée]moire))/i, m => m[1] + " Go de RAM"],
-  [/\b(\d{3,4})\s?(?:Go|GB)\b(?=[^,;/]{0,14}\b(?:SSD|NVMe|M\.2|PCIe))/i, m => m[1] + " Go SSD"],
-  [/\b([1248])\s?(?:To|TB)\b(?=[^,;/]{0,14}\b(?:SSD|NVMe|M\.2|PCIe))/i, m => m[1] + " To SSD"],
-  [/\b(1[0-8](?:[.,]\d{1,2})?)\s?(?:''|"|”|″|pouces|inch)/i, m => m[1].replace(".", ",").replace(/,0$/, "") + " pouces"],
 ]
 
-/** Processeur, mémoire, disque et écran repérés dans la désignation. Rien n’est affiché s’ils n’y figurent pas. */
-export function highlights(name: string, description: string | null | undefined): string[] {
+/** Modèle exact du processeur : « Core i7-1355U ». La famille seule est lue par lib/catalogue/specs.ts. */
+export function processorModel(name: string, description: string | null | undefined): string | undefined {
   const text = (name + ", " + splitSupplierReference(description).text).replace(/[\u2010-\u2012]/g, "-")
-  return HIGHLIGHTS.flatMap(([pattern, format]) => {
+  for (const [pattern, format] of MODELS) {
     const match = pattern.exec(text)
-    return match ? [format(match)] : []
-  }).slice(0, 4)
+    if (match) return format(match)
+  }
 }
 
 /** Forme comparable pour la recherche : sans accents, casse ni ponctuation. */

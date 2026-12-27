@@ -7,6 +7,7 @@ import { useState, type FormEvent } from "react"
 import { Field, formText, TextField } from "@/components/shop/fields"
 import type { AdminProduct } from "@/lib/admin/products"
 import type { listAttributes, listBrands, listCategories } from "@/lib/admin/taxonomy"
+import { labelFor, PLANS, readSpecs } from "@/lib/catalogue/specs"
 import { formatPrice, withVat } from "@/lib/commerce"
 import { adminFetch, messageOf, useAdminData } from "./api"
 import { ImageField } from "./image-field"
@@ -31,13 +32,18 @@ export function ProductForm({ product }: { product: AdminProduct | null }) {
   const [price, setPrice] = useState(product ? String(product.price) : "")
   const [cost, setCost] = useState(product?.costPrice ? String(product.costPrice) : "")
   const [durations, setDurations] = useState<Duration[]>(product?.rentalDurations ?? [])
+  const [designation, setDesignation] = useState({ name: product?.name ?? "", description: product?.description ?? "" })
   const [saving, setSaving] = useState(false)
 
   const values = (product?.attributes ?? {}) as Record<string, string>
   if (!categories.data || !brands.data || !attributes.data) {
     return <Loading error={categories.error || brands.error || attributes.error} retry={() => { categories.reload(); brands.reload(); attributes.reload() }} />
   }
-  const relevant = attributes.data.filter(item => item.categories.length === 0 || item.categories.includes(category))
+  const plan: string[] = PLANS[category] ?? []
+  const place = (id: string) => { const index = plan.indexOf(id); return index < 0 ? plan.length : index }
+  const relevant = attributes.data.filter(item => item.categories.length === 0 || item.categories.includes(category)).sort((a, b) => place(a.id) - place(b.id))
+  // Ce que la boutique lit déjà dans le nom et la description, sans rien enregistrer.
+  const read = readSpecs({ ...designation, category }) as Record<string, string>
   // Une valeur déjà saisie pour une autre catégorie n’est pas perdue à l’enregistrement.
   const known = new Set(relevant.map(item => item.id))
   const margin = Number(price) > 0 && Number(cost) > 0 ? Math.round((1 - Number(cost) / Number(price)) * 1000) / 10 : null
@@ -73,25 +79,26 @@ export function ProductForm({ product }: { product: AdminProduct | null }) {
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.6fr_1fr]">
         <div className="space-y-6">
           <section className="panneau space-y-4">
-            <Field label="Nom" name="name" defaultValue={product?.name} maxLength={255} />
+            <Field label="Nom" name="name" defaultValue={product?.name} maxLength={255} onChange={event => setDesignation({ ...designation, name: event.target.value })} />
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Référence (SKU)" name="sku" defaultValue={product?.sku} maxLength={100} />
               <Field label="Adresse de la page" optional name="slug" defaultValue={product?.slug} maxLength={255} hint="Laissez vide pour la créer depuis le nom." />
             </div>
-            <TextField label="Description" optional name="description" defaultValue={product?.description ?? ""} rows={7} maxLength={20_000} />
+            <TextField label="Description" optional name="description" defaultValue={product?.description ?? ""} rows={7} maxLength={20_000} onChange={event => setDesignation({ ...designation, description: event.target.value })} />
             <p className="!mt-1.5 text-[13px] text-steel">Une désignation d’une seule ligne est découpée en caractéristiques dans la boutique. La mention « Référence fournisseur » n’est jamais affichée aux visiteurs.</p>
           </section>
           <section className="panneau"><ImageField label="Photos" value={images} onChange={setImages} max={8} hint="La première photo est affichée dans la boutique. Les fichiers sont réduits avant l’envoi." /></section>
           {relevant.length > 0 && (
             <section className="panneau">
-              <h2 className="mb-4 text-xl">Caractéristiques</h2>
+              <h2 className="text-xl">Caractéristiques</h2>
+              <p className="mb-4 mt-1.5 max-w-[70ch] text-[13px] text-steel">Elles servent aux filtres et à la fiche technique. La boutique lit les plus courantes dans la désignation : choisissez une valeur seulement si la lecture manque ou se trompe.</p>
               <div className="grid gap-4 sm:grid-cols-2">
                 {relevant.map(item => item.type === "select" ? (
-                  <SelectField key={item.id} label={item.name} name={"attribute:" + item.id} defaultValue={values[item.id] ?? ""}>
-                    <option value="">Non précisé</option>
+                  <SelectField key={item.id} label={labelFor(item.id, category, item.name)} name={"attribute:" + item.id} defaultValue={values[item.id] ?? ""}>
+                    <option value="">{read[item.id] ? "Lu dans la désignation : " + read[item.id] : "Non précisé"}</option>
                     {[...new Set([...item.values, ...(values[item.id] ? [values[item.id]] : [])])].map((value: string) => <option key={value}>{value}</option>)}
                   </SelectField>
-                ) : <Field key={item.id} label={item.name} optional name={"attribute:" + item.id} defaultValue={values[item.id] ?? ""} maxLength={500} />)}
+                ) : <Field key={item.id} label={labelFor(item.id, category, item.name)} optional name={"attribute:" + item.id} defaultValue={values[item.id] ?? ""} maxLength={500} />)}
               </div>
             </section>
           )}

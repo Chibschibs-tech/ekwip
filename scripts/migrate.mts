@@ -10,7 +10,7 @@ import postgres from "postgres"
 
 const STRUCTURE = ["001-create-schema", "001b-create-clients-table", "003-add-order-type-migration",
   "005-create-blog-posts-table", "006-update-banners-table", "007-families-categories-migration"]
-const SINCE = ["008-images-et-limites"]
+const SINCE = ["008-images-et-limites", "009-caracteristiques"]
 
 const address = process.env.DATABASE_URL
 if (!address) throw new Error("DATABASE_URL n’est pas définie")
@@ -42,6 +42,8 @@ try {
   }
   if (seed) {
     await sql.unsafe(await readFile(new URL("./002-seed-data.sql", import.meta.url), "utf8"))
+    // Ces produits datent d’avant la migration 009 : elle met leurs caractéristiques au format commun.
+    await sql.unsafe(await readFile(new URL("./009-caracteristiques.sql", import.meta.url), "utf8"))
     console.log("Données de démonstration ajoutées.")
   }
   console.log("Base à jour.")

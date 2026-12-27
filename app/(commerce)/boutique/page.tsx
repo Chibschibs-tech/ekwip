@@ -7,7 +7,7 @@ import { Unavailable } from "@/components/shop/unavailable"
 import { CategoryIcon } from "@/components/shop/visual"
 import { WhatsAppFloat } from "@/components/shop/whatsapp"
 import { shopBanners, type PublicBanner } from "@/lib/admin/taxonomy"
-import { isFiltered, readFilters, searchCatalogue, toQuery } from "@/lib/catalogue/search"
+import { indexing, readFilters, searchCatalogue, toQuery } from "@/lib/catalogue/search"
 import { getCatalogue } from "@/lib/catalogue/store"
 import { site } from "@/lib/site"
 
@@ -17,18 +17,20 @@ const title = "Boutique : matériel informatique professionnel au Maroc"
 const description = "Ordinateurs, imprimantes, écrans, réseau, serveurs et accessoires pour les entreprises au Maroc. Prix HT et TTC, commande en ligne ou devis."
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const filters = readFilters(await searchParams)
-  const page = filters.page > 1 ? "?page=" + filters.page : ""
+  const params = await searchParams
+  const catalogue = await getCatalogue().catch(() => null)
+  if (!catalogue) return { title, description, robots: { index: false } }
+  const result = searchCatalogue(catalogue, readFilters(params, catalogue.facets))
   return {
-    title: title + (filters.page > 1 ? `, page ${filters.page}` : ""), description,
-    alternates: { canonical: site.origin + "/boutique" + page },
-    robots: isFiltered(filters) || filters.sort !== "selection" ? { index: false, follow: true } : undefined,
+    title: title + (result.page > 1 ? `, page ${result.page}` : ""), description,
+    ...indexing(site.origin + "/boutique", result),
     openGraph: { type: "website", locale: "fr_MA", siteName: "Ekwip", url: site.origin + "/boutique", title, description, images: [site.shopImage] },
   }
 }
 
 export default async function BoutiquePage({ searchParams }: Props) {
-  const filters = readFilters(await searchParams)
+  // À lire avant la base : elle est absente à la compilation, et la page deviendrait statique.
+  const params = await searchParams
   const [catalogue, banners] = await Promise.all([
     getCatalogue().catch(error => { console.error("Ekwip: catalogue", error); return null }),
     shopBanners().catch(() => [] as PublicBanner[]),
@@ -36,8 +38,8 @@ export default async function BoutiquePage({ searchParams }: Props) {
   if (!catalogue) return <Unavailable />
 
   const categories = catalogue.categories.filter(category => category.count > 0)
-  const result = searchCatalogue(catalogue, filters)
-  const landing = toQuery(filters) === "" && result.page === 1
+  const result = searchCatalogue(catalogue, readFilters(params, catalogue.facets))
+  const landing = toQuery(result.filters) === "" && result.page === 1
 
   return (
     <>
@@ -71,7 +73,7 @@ export default async function BoutiquePage({ searchParams }: Props) {
           </section>
         </>
       )}
-      <Listing path="/boutique" filters={filters} result={result} categories={landing ? undefined : categories} showSearch={!landing} />
+      <Listing path="/boutique" result={result} categories={categories} showTabs={!landing} showSearch={!landing} />
       <QuoteBand />
       <WhatsAppFloat />
     </>

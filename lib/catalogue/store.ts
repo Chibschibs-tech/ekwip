@@ -1,8 +1,10 @@
 import "server-only"
 import { unstable_cache } from "next/cache"
 import { sql } from "../db"
-import { describeProduct, highlights, searchable, splitSupplierReference } from "./text"
 import { rentoFamily } from "./rento"
+import { facetsFrom, indexSpecs, offered, type Facet } from "./search"
+import { highlights, labelFor, specsOf } from "./specs"
+import { describeProduct, searchable, splitSupplierReference } from "./text"
 
 export type Ref = { name: string; slug: string }
 export type Category = Ref & { id: string; description: string | null; image: string | null; order: number; count: number }
@@ -29,13 +31,16 @@ export type ProductDetail = ProductSummary & {
   specs: string[]
   paragraphs: string[]
   images: string[]
-  attributes: { name: string; value: string }[]
+  /** Caractéristiques comparables, enregistrées ou lues dans la désignation, dans l’ordre de la catégorie. */
+  attributes: { id: string; name: string; value: string }[]
 }
 
-type Entry = { detail: ProductDetail; index: string; updatedAt: Date }
+/** facets : les valeurs filtrables, { ram: ["16-go"] }. */
+export type Entry = { detail: ProductDetail; index: string; facets: Record<string, string[]>; updatedAt: Date }
 export type Catalogue = {
   entries: Entry[]
   bySlug: Map<string, Entry>
+  facets: Facet[]
   categories: Category[]
   brands: Brand[]
 }
@@ -113,12 +118,14 @@ async function load(): Promise<Catalogue> {
       FROM categories WHERE is_active = true ORDER BY sort_order ASC, name ASC`,
     sql`SELECT id, name, slug, description, left(logo, 500) AS logo, website, updated_at
       FROM brands WHERE is_active = true ORDER BY name ASC`,
-    sql`SELECT id, name FROM attributes`,
+    sql`SELECT id, name, slug, is_filterable, sort_order, categories FROM attributes`,
   ])
 
   const categoryById = new Map(categories.map(c => [c.id as string, c]))
   const brandById = new Map(brands.map(b => [b.id as string, b]))
-  const attributeName = new Map(attributes.map(a => [a.id as string, a.name as string]))
+  const facets = facetsFrom(attributes as Parameters<typeof facetsFrom>[0])
+  const attributeName = new Map([...attributes.map(a => [a.id as string, a.name as string] as const), ...facets.map(f => [f.id, f.name] as const)])
+  const sheetOrder = new Map([...new Set(products.map(p => p.category_id as string | null))].map(id => [id, offered(facets, id).map(facet => facet.id)]))
   const perCategory = new Map<string, number>()
   const perBrand = new Map<string, number>()
 
@@ -137,32 +144,36 @@ async function load(): Promise<Catalogue> {
     const price = Number(p.price)
     const compareAt = p.compare_at_price === null ? null : Number(p.compare_at_price)
 
-    const values = p.attributes && typeof p.attributes === "object" && !Array.isArray(p.attributes)
-      ? Object.entries(p.attributes as Record<string, unknown>) : []
+    const designation = { name: p.name, description: p.description, category: p.category_id }
+    const specs = specsOf({ ...designation, stored: p.attributes })
+    const order = sheetOrder.get(p.category_id) ?? []
+    const place = (id: string) => { const index = order.indexOf(id); return index < 0 ? order.length : index }
+    const characteristics = Object.entries(specs).sort(([a], [b]) => place(a) - place(b))
+      .map(([id, value]) => ({ id, name: labelFor(id, p.category_id, attributeName.get(id) ?? id), value }))
 
     return {
       updatedAt: new Date(p.updated_at),
       index: searchable(text.name, p.name, brand?.name, category?.name, p.sku,
-        splitSupplierReference(p.description).text, text.reference),
+        splitSupplierReference(p.description).text, text.reference, ...characteristics.map(item => item.value)),
+      facets: indexSpecs(facets, characteristics),
       detail: {
         id: p.id, slug: p.slug, name: text.name, sku: p.sku, price,
         compareAt: compareAt && compareAt > price ? compareAt : null,
         image, orderable: Number(p.stock_quantity) > 0, featured: p.is_featured === true,
         rentable: rentoFamily({ name: p.name, category: category?.name ?? null, price }) !== null,
-        highlights: computer ? highlights(p.name, p.description) : [],
+        highlights: computer ? highlights(designation, specs) : [],
         category: category ? { name: category.name, slug: category.slug } : null,
         brand: brand ? { name: brand.name, slug: brand.slug } : null,
         specs: text.specs, paragraphs: text.paragraphs,
         images: images.length ? images : image ? [image] : [],
-        attributes: values.flatMap(([id, value]) => value !== null && typeof value !== "object" && String(value).trim()
-          ? { name: attributeName.get(id) ?? id, value: String(value) } : []),
+        attributes: characteristics,
       },
     }
   })
 
   const stamp = (row: { updated_at: string }) => new Date(row.updated_at).getTime().toString(36)
   return {
-    entries,
+    entries, facets,
     bySlug: new Map(entries.map(entry => [entry.detail.slug, entry])),
     categories: categories.map(c => ({
       id: c.id, name: c.name, slug: c.slug, description: c.description, order: Number(c.sort_order ?? 0),

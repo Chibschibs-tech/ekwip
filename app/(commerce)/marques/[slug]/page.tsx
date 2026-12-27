@@ -4,7 +4,7 @@ import { Breadcrumb } from "@/components/shop/breadcrumb"
 import { Listing, QuoteBand } from "@/components/shop/listing"
 import { Unavailable } from "@/components/shop/unavailable"
 import { WhatsAppFloat } from "@/components/shop/whatsapp"
-import { isFiltered, readFilters, searchCatalogue } from "@/lib/catalogue/search"
+import { indexing, readFilters, searchCatalogue } from "@/lib/catalogue/search"
 import { getCatalogue } from "@/lib/catalogue/store"
 import { site } from "@/lib/site"
 
@@ -23,15 +23,14 @@ async function find({ params }: Props) {
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const found = await find(props)
   if (!found) return { title: "Marques", robots: { index: false } }
-  const { brand, categories } = found
-  const filters = readFilters(await props.searchParams)
+  const { catalogue, brand, categories } = found
+  const result = searchCatalogue(catalogue, readFilters(await props.searchParams, catalogue.facets), { brand: brand.slug })
   const url = site.origin + "/marques/" + brand.slug
   const title = `${brand.name} au Maroc : matériel professionnel`
   const description = `${brand.count} produit${brand.count > 1 ? "s" : ""} ${brand.name} pour les entreprises${categories.length ? " : " + categories.slice(0, 4).join(", ").toLowerCase() : ""}. Prix HT et TTC, commande ou devis chez Ekwip.`
   return {
-    title: title + (filters.page > 1 ? `, page ${filters.page}` : ""), description,
-    alternates: { canonical: url + (filters.page > 1 ? "?page=" + filters.page : "") },
-    robots: brand.count === 0 || isFiltered(filters) || filters.sort !== "selection" ? { index: false, follow: true } : undefined,
+    title: title + (result.page > 1 ? `, page ${result.page}` : ""), description,
+    ...indexing(url, result),
     openGraph: { type: "website", locale: "fr_MA", siteName: "Ekwip", url, title, description, images: [site.shopImage] },
   }
 }
@@ -40,7 +39,7 @@ export default async function BrandPage(props: Props) {
   const found = await find(props)
   if (!found) return <Unavailable />
   const { catalogue, brand } = found
-  const filters = { ...readFilters(await props.searchParams), brand: "" }
+  const result = searchCatalogue(catalogue, readFilters(await props.searchParams, catalogue.facets), { brand: brand.slug })
   const path = "/marques/" + brand.slug
   return (
     <>
@@ -51,7 +50,7 @@ export default async function BrandPage(props: Props) {
           <p className="mt-3 max-w-[62ch] text-steel lg:text-lg">Les produits {brand.name} de notre catalogue, à commander en ligne ou à regrouper dans un devis.</p>
         </div>
       </section>
-      <Listing path={path} filters={filters} result={searchCatalogue(catalogue, filters, { brand: brand.slug })} showBrands={false} />
+      <Listing path={path} result={result} categories={catalogue.categories} brand={brand.slug} showTabs={false} />
       <QuoteBand />
       <WhatsAppFloat />
     </>
