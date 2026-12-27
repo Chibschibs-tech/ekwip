@@ -1,7 +1,7 @@
 import {crumbs,tag} from './elements.mjs';
 import {areas,special} from './navigation.mjs';
 export function contact(id){
- const options=[['projet','Un projet à définir'],...areas,...special,['achat','Achat de matériel'],['connect','Projet audiovisuel'],['partenariat','Partenariat'],['rento','Location avec Rento']];
+ const options=[['projet','Un projet à définir'],...areas,...special,['achat','Achat de matériel'],['connect','Projet audiovisuel'],['partenariat','Partenariat'],['rento','Location de matériel']];
  return `<section class="soft contact"><div class="wrap">${crumbs('Contact')}<div class="columns section"><div>${tag('Contact · Casablanca')}<h1>Parlons de<br>votre projet.</h1><p class="intro">Un besoin précis ou une première idée ? Décrivez ce que vous aimeriez changer dans votre activité.</p><a class="link" href="mailto:contact@ekwip.ma">contact@ekwip.ma</a><a class="link" href="tel:+212660703622">+212 6 60 70 36 22</a><a class="link" href="https://wa.me/212660703622" rel="noopener noreferrer">Écrire sur WhatsApp</a><p class="address">30 boulevard Rahal El Meskini, Casablanca</p></div>
  <form class="note form" id="brief" method="post" action="/api/contact">
  <fieldset>

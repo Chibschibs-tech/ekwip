@@ -28,7 +28,7 @@ export function CategoryIcon({ category, name, className }: { category: string |
   return <Icon aria-hidden="true" strokeWidth={1.8} className={cn("[&_*]:[vector-effect:non-scaling-stroke]", className)} />
 }
 
-const MAKER_PHOTO = /^\/media\/fiche\/[0-9a-f-]{36}\/0$/
+const MAKER_PHOTO = /^\/media\/(?:fiche|photo)\/[0-9a-f-]{36}\/0$/
 /** Une photo de fabricant existe aussi en 480 px : assez pour une carte ou une vignette, quatre fois plus légère. */
 const sized = (image: string, size: number) => (size <= 480 && MAKER_PHOTO.test(image) ? image.slice(0, -1) + "1" : image)
 

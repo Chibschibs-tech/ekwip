@@ -9,7 +9,7 @@ import { useCart } from "./cart-store"
 const links = [
   { name: "Boutique", href: "/boutique" },
   { name: "Marques", href: "/marques" },
-  { name: "Rento", href: "/rento" },
+  { name: "Location", href: "/location" },
   { name: "Expertises", href: "/expertises" },
   { name: "Contact", href: "/contact" },
 ]

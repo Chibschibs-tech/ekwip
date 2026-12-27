@@ -44,6 +44,7 @@ const nextConfig = {
     return [
       { source: '/boutique/:path*', destination: 'https://ekwip.ma/boutique/:path*', ...shop },
       { source: '/:path*', destination: 'https://ekwip.ma/boutique/:path*', ...shop },
+      { source: '/rento', destination: '/location', permanent: true },
       { source: '/tech', destination: '/expertises', permanent: true },
       { source: '/connect', destination: '/contact?sujet=connect', permanent: false },
       { source: '/catalogue', destination: '/boutique', permanent: true },

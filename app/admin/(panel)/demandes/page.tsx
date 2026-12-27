@@ -38,7 +38,7 @@ export default function RequestsPage() {
 
   return (
     <>
-      <PageTitle title="Demandes" intro="Contact, location Rento et devis. Chaque demande est enregistrée ici, même si l’e-mail de notification n’est pas parti." />
+      <PageTitle title="Demandes" intro="Contact, location et devis. Chaque demande est enregistrée ici, même si l’e-mail de notification n’est pas parti." />
       {!data ? <Loading error={error} retry={reload} /> : (
         <>
           <div className="mb-5 flex flex-wrap gap-2.5">

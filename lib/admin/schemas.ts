@@ -97,3 +97,9 @@ export const sheetDecision = z.object({
   action: z.enum(["publish", "refuse", "withdraw"]), ids: z.array(z.string().min(1).max(50)).min(1).max(100),
   photos: z.array(z.string().max(50)).max(10).optional(), attributes: z.array(z.string().max(50)).max(50).optional(),
 })
+
+// ---- Photos en lot (lib/admin/photos)
+export const photoBatch = z.object({
+  ids: z.array(z.string().min(1).max(50)).min(1).max(10), replace: z.boolean(), origin: z.enum(["marque", "distributeur", "ekwip"]),
+  photos: z.array(z.object({ name: z.string().max(255), data: z.string().max(600_000).regex(/^data:image\/(webp|jpeg|png);base64,/) })).min(1).max(4),
+})

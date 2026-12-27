@@ -272,6 +272,44 @@ test("Recherche, publication, seconde recherche et retrait", options, async () =
   assert.deepEqual(state("fiche-logo"), ["proposed", null, 0])
 })
 
+test("Photos en lot : publiées, jamais écrasées par Icecat ni par erreur", options, async () => {
+  const { savePhotos, listPhotoProducts } = await import("../lib/admin/photos")
+  const { decide, readDetail, searchOne } = await import("../lib/admin/fiches")
+  const { readPhoto } = await import("../lib/catalogue/fiche")
+  const { sql } = await import("../lib/db")
+  access("jeton-de-test")
+  const id = "fiche-portable"
+  const data = "data:image/png;base64," + Buffer.from(await picture()).toString("base64")
+  const images = async () => (await sql`SELECT images, thumbnail FROM products WHERE id = ${id}`)[0]
+  const send = (replace: boolean, ...names: string[]) => savePhotos({ ids: [id], replace, origin: "marque", photos: names.map(name => ({ name, data: name === "illisible" ? "data:image/png;base64,AAAA" : data })) })
+
+  assert.deepEqual(await send(false, "a.png", "illisible", "b.png"), { done: 1, skipped: 0, refused: ["illisible"] })
+  const first = await images()
+  assert.equal(first.images.length, 2)
+  assert.match(first.images[0], /^\/media\/photo\/[0-9a-f-]{36}\/0$/)
+  assert.equal(first.thumbnail, first.images[0])
+  assert.ok(await readPhoto(first.images[0].split("/")[3], { small: true }))
+  assert.equal((await listPhotoProducts()).products.find(item => item.id === id)!.photos, 2)
+
+  assert.deepEqual(await send(false, "c.png"), { done: 0, skipped: 1, refused: [] })
+  assert.deepEqual(await images(), first, "sans demande explicite, rien n’est remplacé")
+
+  // Icecat complète la fiche sans toucher à ces photos, à la publication comme au retrait.
+  await searchOne(id, { brand: null, code: null })
+  assert.deepEqual([(await readDetail(id)).handPhotos, (await readDetail(id)).photos.length], [2, 0])
+  await decide({ action: "publish", ids: [id] })
+  assert.deepEqual(await images(), first)
+  await decide({ action: "withdraw", ids: [id] })
+  assert.deepEqual(await images(), first)
+  assert.ok(await readPhoto(first.images[1].split("/")[3], { small: false }))
+
+  assert.equal((await send(true, "d.png")).done, 1)
+  assert.equal((await images()).images.length, 1)
+  assert.deepEqual((await sql`SELECT source, source_url FROM product_images WHERE product_id = ${id}`).map(row => ({ ...row })), [{ source: "marque", source_url: "d.png" }], "les anciennes ne restent pas en base")
+  await assert.rejects(send(true, "illisible"), /200 pixels/)
+  await sql`UPDATE products SET images = '[]', thumbnail = NULL WHERE id = ${id}`
+})
+
 test("Lots : reprise après une panne, puis plus rien à faire", options, async () => {
   const { runBatch } = await import("../lib/admin/fiches")
   const { sql } = await import("../lib/db")

@@ -40,7 +40,7 @@ export function messages(d: Demande, ref: string) {
     (i.unitPrice === undefined ? "" : " · " + formatPrice(i.unitPrice) + " HT l’unité")).join("\n")
   const title = d.topic === "commande" ? "Votre commande est enregistrée" :
     d.topic === "devis" ? "Votre demande de devis est enregistrée" :
-    d.topic === "rento" ? "Votre demande Rento est enregistrée" : "Nous avons reçu votre demande"
+    d.topic === "rento" ? "Votre demande de location est enregistrée" : "Nous avons reçu votre demande"
   const next = d.topic === "commande" ? "Nous allons vérifier les disponibilités et les modalités de livraison, puis vous confirmer la commande. Ce message ne confirme ni le paiement ni l’expédition." :
     d.topic === "rento" ? "Nous allons étudier le parc à équiper, la durée de location et les services à prévoir avec vous." :
     d.topic === "devis" ? "Notre équipe va vérifier les références et les quantités demandées avant de vous adresser une proposition." :

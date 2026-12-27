@@ -28,8 +28,8 @@ export async function GET(request: Request, { params }: Params) {
   const { kind, id, index } = await params
   if (!/^\d$/.test(index) || id.length > 50) return failure("Image introuvable.", 404)
   try {
-    // Photo d’une fiche fabricant : index 0 en grand, 1 en petit. Seules les photos publiées sont servies.
-    if (kind === "fiche") {
+    // Photo d’une fiche (« fiche ») ou envoyée en lot (« photo ») : index 0 en grand, 1 en petit. Seules les photos publiées sont servies.
+    if (kind === "fiche" || kind === "photo") {
       const photo = await readPhoto(id, { small: index === "1" })
       return photo ? new Response(new Uint8Array(photo), { headers: headers("webp", true) }) : failure("Image introuvable.", 404)
     }

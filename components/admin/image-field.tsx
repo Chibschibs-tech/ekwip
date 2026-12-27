@@ -13,11 +13,18 @@ export async function shrinkImage(file: File, size: number): Promise<string> {
   const canvas = document.createElement("canvas")
   canvas.width = Math.max(1, Math.round(bitmap.width * ratio))
   canvas.height = Math.max(1, Math.round(bitmap.height * ratio))
-  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+  const context = canvas.getContext("2d")!
+  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
   bitmap.close()
   for (const quality of [0.84, 0.7, 0.55]) {
     let data = canvas.toDataURL("image/webp", quality)
-    if (!data.startsWith("data:image/webp")) data = canvas.toDataURL("image/jpeg", quality) // Safari
+    if (!data.startsWith("data:image/webp")) {
+      // Safari n’écrit pas de WebP. En JPEG, un détourage transparent deviendrait noir : fond blanc dessous.
+      context.globalCompositeOperation = "destination-over"
+      context.fillStyle = "#ffffff"
+      context.fillRect(0, 0, canvas.width, canvas.height)
+      data = canvas.toDataURL("image/jpeg", quality)
+    }
     if (data.length < 420_000) return data
   }
   throw new Error("Image trop lourde, même réduite. Choisissez un fichier plus simple.")

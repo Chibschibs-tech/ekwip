@@ -94,7 +94,7 @@ export function Listing({ path, result, categories = [], currentCategory, brand,
               <Link href={path + toQuery(filters, { rento: !filters.rento })} scroll={false} rel="nofollow" aria-current={filters.rento ? "true" : undefined}
                 className="group mb-3 flex min-h-[44px] w-fit items-center gap-2.5 text-[15px] text-navy">
                 <span aria-hidden="true" className="relative h-6 w-10 rounded-full bg-[#b6c6d5] transition-colors after:absolute after:left-[3px] after:top-[3px] after:h-[18px] after:w-[18px] after:rounded-full after:bg-white after:transition-transform group-aria-[current=true]:bg-blue group-aria-[current=true]:after:translate-x-4" />
-                Aussi en location Rento <Count value={rentable} />
+                Aussi en location <Count value={rentable} />
               </Link>
             )}
 
@@ -196,11 +196,11 @@ export function QuoteBand() {
       <div className="cadre flex flex-col gap-6 py-12 lg:flex-row lg:items-center lg:justify-between lg:py-16">
         <div>
           <h2 className="max-w-[24ch] text-3xl lg:text-4xl">Un parc complet à équiper ?</h2>
-          <p className="mt-3 max-w-[60ch] text-[#c2d6e8]">Composez votre liste dans la boutique et demandez un seul devis, ou étalez le budget avec la location Rento.</p>
+          <p className="mt-3 max-w-[60ch] text-[#c2d6e8]">Composez votre liste dans la boutique et demandez un seul devis, ou étalez le budget avec Ekwip Location.</p>
         </div>
         <div className="flex flex-wrap gap-3">
           <Link href="/ma-liste-besoins" className="bouton bg-white text-navy hover:bg-[#e3f1ff]">Demander un devis</Link>
-          <Link href="/rento" className="bouton border border-[#698299] text-white hover:bg-[#1b405f]">Découvrir Rento</Link>
+          <Link href="/location" className="bouton border border-[#698299] text-white hover:bg-[#1b405f]">Découvrir la location</Link>
         </div>
       </div>
     </section>

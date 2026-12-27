@@ -18,7 +18,7 @@ export default function NotFound() {
           <button type="submit" className="bouton bouton-plein">Rechercher</button>
         </form>
         <ul className="mt-8 flex flex-wrap gap-x-7 gap-y-3">
-          {[["Accueil", "/"], ["Boutique", "/boutique"], ["Rento", "/rento"], ["Nos expertises", "/expertises"], ["Contact", "/contact"]].map(([name, href]) => <li key={href}><Link href={href} className="lien">{name}</Link></li>)}
+          {[["Accueil", "/"], ["Boutique", "/boutique"], ["Location", "/location"], ["Nos expertises", "/expertises"], ["Contact", "/contact"]].map(([name, href]) => <li key={href}><Link href={href} className="lien">{name}</Link></li>)}
         </ul>
       </main>
       <Footer />

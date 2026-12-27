@@ -39,7 +39,7 @@ export async function listSheets() {
       FROM products p LEFT JOIN categories c ON c.id = p.category_id LEFT JOIN brands b ON b.id = p.brand_id
       LEFT JOIN product_sheets s ON s.product_id = p.id
       WHERE p.product_type = 'sale' AND p.status <> 'archived' ORDER BY c.sort_order, c.name, p.name, p.id`,
-    sql`SELECT id, product_id, published FROM product_images ORDER BY position`,
+    sql`SELECT id, product_id, published FROM product_images WHERE source = 'icecat' ORDER BY position`,
   ])
   const images = new Map<string, Row[]>()
   for (const photo of photos) (images.get(photo.product_id) ?? images.set(photo.product_id, []).get(photo.product_id)!).push(photo)
@@ -74,7 +74,7 @@ async function find(id: string) {
 
 export async function readDetail(id: string) {
   const row = await find(id)
-  const photos = await sql`SELECT id, published, width, height, source_url FROM product_images WHERE product_id = ${id} ORDER BY published, position`
+  const photos = await sql`SELECT id, published, width, height, source_url FROM product_images WHERE product_id = ${id} AND source = 'icecat' ORDER BY published, position`
   const current = (row.attributes ?? {}) as Attributes
   const applied = (row.applied ?? {}) as Attributes
   const proposal = row.proposal as Proposal | null
@@ -173,7 +173,7 @@ async function propose(target: Target, signal: AbortSignal): Promise<{ state: St
   }))
   // Une seule requête : la proposition et ses photos sont enregistrées ensemble, ou pas du tout.
   await sql`
-    WITH old AS (DELETE FROM product_images WHERE product_id = ${target.id} AND NOT published),
+    WITH old AS (DELETE FROM product_images WHERE product_id = ${target.id} AND source = 'icecat' AND NOT published),
     sheet AS (
       INSERT INTO product_sheets (product_id, state, reason, brand, code, source_id, source_title, fingerprint, proposal, checked_at)
       VALUES (${target.id}, 'proposed', NULL, ${attempt.brand}, ${attempt.code}, ${sheet.id}, ${sheet.title},
@@ -288,7 +288,7 @@ async function publish(id: string, choice: { photos?: string[]; attributes?: str
   const applied = Object.fromEntries(Object.entries(proposal.attributes)
     .filter(([key]) => (!choice.attributes || choice.attributes.includes(key)) && (current[key] === undefined || ours.includes(key))))
 
-  const stored = await sql`SELECT id, published FROM product_images WHERE product_id = ${id} ORDER BY position`
+  const stored = await sql`SELECT id, published FROM product_images WHERE product_id = ${id} AND source = 'icecat' ORDER BY position`
   const waiting = stored.filter(photo => !photo.published)
   const hand = byHand(row.images)
   // Nouvelle version sans photo : celles déjà en ligne restent.
@@ -300,7 +300,7 @@ async function publish(id: string, choice: { photos?: string[]; attributes?: str
       UPDATE products SET attributes = ${JSON.stringify(applied)}::jsonb || (COALESCE(attributes, '{}'::jsonb) - ${ours}::text[]),
         images = COALESCE(${change}::jsonb, images), thumbnail = CASE WHEN ${change}::text IS NULL THEN thumbnail ELSE ${images[0] ?? null} END, updated_at = now()
       WHERE id = ${id}),
-    old AS (DELETE FROM product_images WHERE product_id = ${id} AND NOT (id = ANY(${photos}::uuid[]))),
+    old AS (DELETE FROM product_images WHERE product_id = ${id} AND source = 'icecat' AND NOT (id = ANY(${photos}::uuid[]))),
     kept AS (UPDATE product_images SET published = true WHERE product_id = ${id} AND id = ANY(${photos}::uuid[]))
     UPDATE product_sheets SET state = 'published', applied = ${JSON.stringify(applied)}::jsonb, sheet = proposal->'groups', published_at = now() WHERE product_id = ${id}`
   return true
@@ -319,7 +319,7 @@ async function withdraw(id: string) {
     WITH product AS (
       UPDATE products SET attributes = COALESCE(attributes, '{}'::jsonb) - ${ours}::text[], images = COALESCE(${change}::jsonb, images),
         thumbnail = CASE WHEN thumbnail LIKE '/media/fiche/%' THEN NULL ELSE thumbnail END, updated_at = now() WHERE id = ${id}),
-    old AS (DELETE FROM product_images WHERE product_id = ${id})
+    old AS (DELETE FROM product_images WHERE product_id = ${id} AND source = 'icecat')
     UPDATE product_sheets SET state = 'refused', applied = '{}', sheet = NULL, published_at = NULL, fingerprint = NULL WHERE product_id = ${id}`
   return true
 }
@@ -327,7 +327,7 @@ async function withdraw(id: string) {
 /** Refuser une nouvelle version garde l’ancienne en ligne ; refuser une première proposition ne publie rien. */
 async function refuse(id: string) {
   const [row] = await sql`
-    WITH old AS (DELETE FROM product_images WHERE product_id = ${id} AND NOT published)
+    WITH old AS (DELETE FROM product_images WHERE product_id = ${id} AND source = 'icecat' AND NOT published)
     UPDATE product_sheets SET state = CASE WHEN published_at IS NULL THEN 'refused' ELSE 'published' END WHERE product_id = ${id} AND state = 'proposed' RETURNING product_id`
   return Boolean(row)
 }

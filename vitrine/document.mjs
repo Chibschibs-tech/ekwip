@@ -1,11 +1,11 @@
-import {label} from './navigation.mjs';
+import {label,rentalName} from './navigation.mjs';
 import {view,foot,navigation} from './views.mjs';
 import {pages} from './services.mjs';
 import {shopLink} from './elements.mjs';
 const meta={
  accueil:['Ekwip | Transformation digitale et logiciels métier au Maroc','Conseil en transformation digitale, logiciels de gestion sur mesure, automatisation, commerce en ligne et ingénierie du marketing digital à Casablanca.'],
  marketing:['Ingénierie du marketing digital et achat média au Maroc','Du catalogue aux ventes livrées : Ekwip structure vos campagnes Google Ads et Meta Ads, connecte le CRM et mesure la performance par produit.'],
- rento:['Rento | Location informatique professionnelle au Maroc','Louez ordinateurs, smartphones et imprimantes au Maroc. Comparez achat et location et confiez la maintenance et le renouvellement de votre parc à Ekwip.'],
+ rento:['Location de matériel informatique pour entreprises au Maroc','Louez ordinateurs, smartphones et imprimantes au Maroc. Comparez achat et location et confiez la maintenance et le renouvellement de votre parc à Ekwip.'],
  erp:['Conseil ERP, intégration CRM et données au Maroc',pages.erp[1]],
  sap:['Conseil SAP au Maroc : cadrage, paramétrage et déploiement','Ekwip pilote vos projets SAP : étude des processus, paramétrage des flux, recette métier, migration des données et accompagnement au démarrage.'],
  salesforce:['Conseil et intégration Salesforce au Maroc','Ekwip déploie Salesforce pour vos équipes commerciales : qualification, automatisation des relances, intégration du CRM et tableaux de bord.'],
@@ -13,9 +13,9 @@ const meta={
  expertises:['Conseil, développement et ingénierie digitale au Maroc','Explorez les six métiers d’Ekwip pour transformer vos processus, vos outils de gestion et votre système de vente digitale.'],
  cas:['Cas d’usage : logiciels métier et vente digitale','Explorez quatre exemples de missions : qualification des demandes, portail métier, reprise de données et suivi des ventes.'],
  methode:['Comment Ekwip pilote vos projets digitaux','De l’atelier métier à la mise en service, découvrez comment nous cadrons, réalisons, testons et déployons votre solution.'],
- equipements:['Achat et location de matériel informatique au Maroc','Équipez vos collaborateurs avec du matériel sur devis ou choisissez la location avec maintenance et renouvellement via Rento.'],
+ equipements:['Achat et location de matériel informatique au Maroc','Équipez vos collaborateurs avec du matériel sur devis ou choisissez la location avec maintenance et renouvellement via '+rentalName+'.'],
  equipe:['À propos d’Ekwip, conseil et ingénierie à Casablanca','Découvrez notre approche du conseil, de la conception de solutions métier et de l’accompagnement des entreprises au Maroc.'],
- contact:['Parler de votre projet à Ekwip','Contactez Ekwip à Casablanca pour un projet de transformation digitale, un besoin d’équipement ou une demande de location Rento.'],
+ contact:['Parler de votre projet à Ekwip','Contactez Ekwip à Casablanca pour un projet de transformation digitale, un besoin d’équipement ou une demande de location.'],
  mentions:['Mentions légales','Coordonnées de l’éditeur du site ekwip.ma, hébergement et conditions de présentation des offres.'],
  privacy:['Politique de confidentialité','Utilisation des informations de contact et fonctionnement de votre liste de besoins sur le site Ekwip.'],
  conditions:['Conditions de commande','Prix, livraison, règlement et confirmation des commandes passées dans la boutique en ligne Ekwip.']

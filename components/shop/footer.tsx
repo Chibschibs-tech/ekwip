@@ -2,7 +2,7 @@ import Link from "next/link"
 import { site, whatsapp } from "@/lib/site"
 
 const columns = [
-  { title: "Équipement", links: [["Boutique", "/boutique"], ["Marques", "/marques"], ["Location Rento", "/rento"], ["Ma liste de besoins", "/ma-liste-besoins"], ["Espace client", "/portail-client"]] },
+  { title: "Équipement", links: [["Boutique", "/boutique"], ["Marques", "/marques"], ["Location", "/location"], ["Ma liste de besoins", "/ma-liste-besoins"], ["Espace client", "/portail-client"]] },
   { title: "Ekwip", links: [["Nos expertises", "/expertises"], ["Notre méthode", "/methode"], ["Cas d’usage", "/cas-d-usage"], ["À propos", "/a-propos"]] },
 ]
 

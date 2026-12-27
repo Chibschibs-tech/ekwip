@@ -4,7 +4,7 @@ import { areas, special } from "../vitrine/navigation.mjs"
 
 const subjects = new Map<string, string>([
   ["projet", "Un projet à définir"], ["achat", "Achat de matériel"],
-  ["connect", "Projet audiovisuel"], ["partenariat", "Partenariat"], ["rento", "Location avec Rento"],
+  ["connect", "Projet audiovisuel"], ["partenariat", "Partenariat"], ["rento", "Location de matériel"],
 ])
 for (const [key, label] of [...areas, ...special]) subjects.set(key, label)
 
