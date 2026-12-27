@@ -1,12 +1,14 @@
 # Ekwip : état du site au 27 décembre 2026
 
-Branche `agent/ekwip-next`, à partir de `05eb970`. Rien n’a été appliqué en production : ni variable, ni script SQL, ni e-mail.
+**En ligne depuis le 27 décembre 2026 (`main`, `cfad94a`) :** la nouvelle boutique, le bouton « Boutique » du menu et ce dont la boutique dépend.
+
+**Seulement sur cette branche :** la page Ekwip Location et son nom, la section Boutique de l’accueil. Aucune variable et aucun script SQL n’ont été appliqués en production.
 
 ## Avant de fusionner
 
 Dans cet ordre.
 
-1. **Dépôt et accès.** L’historique Git contient toujours l’ancien accès à la base et la grille tarifaire fournisseur ; les retirer de la branche ne les efface pas. Passer le dépôt en privé avant de pousser cette branche, car ce fichier décrit les failles du site en ligne. Renouveler ensuite le mot de passe Neon. Mettre à jour `DATABASE_URL` dans Vercel et redéployer aussitôt : entre les deux, la boutique et les formulaires de l’ancien site ne répondent plus.
+1. **Dépôt et accès.** Passer le dépôt en privé, puis renouveler le mot de passe Neon et la clé Resend. Mettre à jour `DATABASE_URL` et `RESEND_API_KEY` dans Vercel et redéployer aussitôt : entre les deux, la boutique et les formulaires ne répondent plus.
 2. **Variables Vercel**, en Production et en Preview, avant la fusion. Lancer `pnpm admin:password` sur un poste et copier les trois valeurs affichées.
 
    | Variable | Sans elle |
@@ -60,7 +62,7 @@ Dans cet ordre.
 
 **Ekwip Location, ex-Rento (nom à valider).** Sur décision d’Ekwip, l’offre reste une offre Ekwip et non une marque à part. Le nom public est dans `rentalName` et `lockup` (`vitrine/navigation.mjs`, `vitrine/elements.mjs`) ; la page est à `/location` et `/rento` y redirige. Le code et les demandes déjà enregistrées gardent la clé `rento`. La page explique avant de demander : cinq étapes, achat et location comparés, points écrits au contrat, vie du contrat, puis simulateur, liste de besoins et questions. Règle : un contrat par période ; changer de matériel, à l’échéance ou avant, passe par un nouveau contrat ; pas d’option d’achat. Références suivies : Fleet et Cleaq. Aucun loyer n’est annoncé.
 
-**Photos en lot.** `/admin/catalogue/photos` reprend la méthode de Supermedia : des photos téléchargées chez la marque, rangées par la référence du nom de fichier ou de dossier. Une référence partielle ou un article qui a déjà des photos demande une confirmation. Quatre photos par article, provenance obligatoire et conservée. Un fichier Excel liste les articles sans photo et le nom à donner aux fichiers. Demande la migration 011. À utiliser après la fusion : l’ancien site ne sait pas afficher ces photos, ni celles d’Icecat.
+**Photos en lot.** `/admin/catalogue/photos` reprend la méthode de Supermedia : des photos téléchargées chez la marque, rangées par la référence du nom de fichier ou de dossier. Une référence partielle ou un article qui a déjà des photos demande une confirmation. Quatre photos par article, provenance obligatoire et conservée. Un fichier Excel liste les articles sans photo et le nom à donner aux fichiers. Demande la migration 011. Demande aussi l’accès à l’administration.
 
 **Code.** 131 erreurs de types ramenées à zéro et contrôle rétabli dans le build. Suppression du code sans usage, du blog fictif et des anciens documents d’état ; l’historique Git les conserve. Commandes et organisation : `README.md`.
 
