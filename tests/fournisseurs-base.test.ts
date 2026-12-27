@@ -79,7 +79,7 @@ test("Application : la base contient ce que montrait l’écran ; annulation : l
   const start = await values()
   const id = await begin(await upload("joutech", [offer("aa101", 110), offer("AA-102", 190), offer("AA-103", 390), offer("AA-104", null), offer("AA-106", 600), offer("ZZ-900", 80, { designation: "Souris neuve, sans fil" }), offer("ZZ-901", 70)]))
   const { groups } = await view(id)
-  assert.deepEqual(Object.entries(groups).map(([kind, g]) => [kind, g!.count, g!.selected]).sort(), [["absent", 1, 0], ["baisse", 1, 1], ["ecart", 1, 0], ["hausse", 1, 1], ["inchange", 1, 0], ["moinscher", 0, 0], ["nc", 1, 0], ["nouveau", 2, 0]])
+  assert.deepEqual(Object.entries(groups).map(([kind, g]) => [kind, g!.count, g!.selected]).sort(), [["absent", 1, 0], ["baisse", 1, 1], ["ecart", 1, 0], ["garde", 0, 0], ["hausse", 1, 1], ["inchange", 1, 0], ["moinscher", 0, 0], ["nc", 1, 0], ["nouveau", 2, 0]])
   await decide(id, { action: "select", keys: ["p3", "new:ZZ900", "p5"], selected: true }, WHO)
   const shown = (await view(id)).items.filter(item => item.selected).map(item => [item.newCost, item.newPrice, item.newStock])
 
@@ -166,7 +166,7 @@ test("Annulation : un prix modifié depuis est gardé et signalé, un brouillon 
   assert.deepEqual(await undoRun(id, WHO), { restored: 1, removed: 1, kept: 2 })
   const now = await values()
   assert.deepEqual([now["EK-BTQ-0001"].slice(0, 2), now["EK-BTQ-0002"].slice(0, 2), now["EK-BTQ-0007"][3], now["EK-BTQ-0008"]], [[110, 170], [200, 300], "active", undefined])
-  assert.deepEqual((await view(id)).items.filter(item => item.undone === "kept").map(item => item.sku).sort(), ["EK-BTQ-0001", "EK-BTQ-0007"])
+  assert.deepEqual((await view(id, "garde")).items.map(item => item.sku).sort(), ["EK-BTQ-0001", "EK-BTQ-0007"])
 })
 
 test("Seule la dernière mise à jour s’annule, puis la précédente", options, async () => {
@@ -212,7 +212,8 @@ test("Prix verrouillé et rapprochement confirmé : retenus d’un mois à l’a
   const id = await begin(await upload("joutech", [offer("AA-101", 105), ...sameList.slice(1, 5)]), await upload("disway", [offer("AA-106#ABF", 610)]))
   assert.deepEqual((await view(id, "verrouille")).items.map(item => [item.newCost, item.newPrice, item.locked]), [[105, 199, true]])
   assert.deepEqual((await view(id, "rapprochement")).items.map(item => item.productId), ["p6"])
-  await decide(id, { action: "link", keys: ["link:AA106#ABF"], same: true }, WHO)
+  await decide(id, { action: "select-all", kind: "rapprochement", query: "", selected: true }, WHO)
+  await decide(id, { action: "link", keys: null, same: true }, WHO)
   assert.deepEqual((await view(id)).items.filter(item => item.productId === "p6").map(item => [item.kind, item.newCost, item.reasons]), [["hausse", 610, ["seul-disway", "lien"]]])
   await apply(id)
   assert.deepEqual([(await values())["EK-BTQ-0001"].slice(0, 2), (await values())["EK-BTQ-0006"].slice(0, 2)], [[105, 199], [610, 915]])

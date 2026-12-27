@@ -121,7 +121,7 @@ export function compare({ products, offers, links, rule, decisions, categories, 
   const waiting = new Set([...suggestions.values()].map(suggestion => suggestion.productId))
 
   const search = (...parts: (string | null | undefined)[]) => searchable(...parts).slice(0, 2000)
-  const texts = (list: ListedOffer[]) => list.flatMap(offer => [offer.reference, offer.key, offer.designation])
+  const texts = (list: ListedOffer[]) => list.flatMap(offer => [offer.reference, offer.key, offer.sheet, offer.section, offer.designation])
 
   for (const { product, key, list, manual } of matched) {
     const decision = decisions.get(product.id) ?? {}
@@ -205,7 +205,7 @@ export function compare({ products, offers, links, rule, decisions, categories, 
     if (offer.key.length >= 2) continue
     items.push({ key: "row:" + offer.ref, kind: "illisible", productId: null, sku: null, name: shortName(offer.designation) || offer.reference || "Ligne sans référence", slug: null, referenceKey: null, supplier: offer.supplier,
       offers: [offer.ref], offer: null, cheaper: null, change: null, oldCost: null, newCost: null, oldPrice: null, newPrice: null, oldStock: null, newStock: null,
-      categoryId: null, brandId: null, reasons: [], search: search(offer.reference, offer.designation), rank: 0, selectable: false, selected: false, decisions: {} })
+      categoryId: null, brandId: null, reasons: [], search: search(offer.reference, offer.sheet, offer.designation), rank: 0, selectable: false, selected: false, decisions: {} })
   }
 
   return order(items.map(select))
@@ -221,9 +221,10 @@ function select(item: Item): Item {
   return { ...item, selected: still ? selected : CHECKED.has(item.kind) }
 }
 
-/** Les plus fortes variations d’abord, puis l’ordre alphabétique. */
+/** Les plus fortes variations et les ressemblances les plus sûres d’abord, puis l’ordre alphabétique. Les nouveautés suivent l’ordre de la liste. */
 function order(items: Item[]) {
-  const sorted = items.sort((a, b) => KIND_IDS.indexOf(a.kind) - KIND_IDS.indexOf(b.kind) || Math.abs(b.change ?? 0) - Math.abs(a.change ?? 0) || a.name.localeCompare(b.name, "fr"))
+  const doubt = (item: Item) => (item.kind === "rapprochement" ? ["suffixe", "contenue", "nom"].indexOf(item.reasons[0]) : 0)
+  const sorted = items.sort((a, b) => KIND_IDS.indexOf(a.kind) - KIND_IDS.indexOf(b.kind) || doubt(a) - doubt(b) || Math.abs(b.change ?? 0) - Math.abs(a.change ?? 0) || (a.kind === "nouveau" ? 0 : a.name.localeCompare(b.name, "fr")))
   sorted.forEach((item, index) => { item.rank = index })
   return sorted
 }

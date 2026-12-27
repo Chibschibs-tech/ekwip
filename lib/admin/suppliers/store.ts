@@ -226,7 +226,7 @@ const item = (row: Row) => ({
 })
 const offerView = (row: Row) => ({
   ref: row.ref as string, supplier: row.supplier as SupplierId, date: row.day as string, sheet: row.sheet as string, row: Number(row.row_number), reference: row.reference as string,
-  designation: row.designation as string, price: number(row.price), availability: row.availability as string | null, issue: row.issue as string | null,
+  designation: row.designation as string, price: number(row.price), listPrice: number(row.list_price), availability: row.availability as string | null, issue: row.issue as string | null,
 })
 
 /** Une page de lignes d’un groupe, avec le décompte de tous les groupes. Après application, seules les lignes appliquées restent affichées. */
@@ -234,28 +234,31 @@ export async function readRun(id: string, { kind, query, page }: { kind: string 
   const [row] = await sql`SELECT * FROM supplier_runs WHERE id = ${id}`
   if (!row) throw new HttpError(404, "Mise à jour introuvable.")
   const [details] = await withLists([row])
-  const draft = row.status === "draft", words = patterns(query), cheaperOnly = kind === "moinscher"
-  const [counts, [cheaper], [latest]] = await Promise.all([
+  const draft = row.status === "draft", words = patterns(query)
+  const [counts, [cheaper], [kept], [latest]] = await Promise.all([
     sql`SELECT kind, count(*)::int AS count, count(*) FILTER (WHERE selected)::int AS selected, count(*) FILTER (WHERE selectable)::int AS selectable
       FROM supplier_run_items WHERE run_id = ${id} AND (${draft} OR applied) GROUP BY kind`,
     sql`SELECT count(*)::int AS count, count(*) FILTER (WHERE selected)::int AS selected, count(*) FILTER (WHERE selectable)::int AS selectable
       FROM supplier_run_items WHERE run_id = ${id} AND (${draft} OR applied) AND cheaper IS NOT NULL`,
+    sql`SELECT count(*)::int AS count, 0 AS selected, 0 AS selectable FROM supplier_run_items WHERE run_id = ${id} AND undone = 'kept'`,
     sql`SELECT id FROM supplier_runs WHERE status = 'applied' ORDER BY applied_at DESC LIMIT 1`,
   ])
   const [total] = await sql`SELECT count(*)::int AS count, count(*) FILTER (WHERE selected)::int AS selected, count(*) FILTER (WHERE selectable)::int AS selectable
-    FROM supplier_run_items WHERE run_id = ${id} AND (${draft} OR applied) AND CASE WHEN ${cheaperOnly} THEN cheaper IS NOT NULL ELSE ${kind}::text IS NULL OR kind = ${kind} END AND search LIKE ALL(${words}::text[])`
+    FROM supplier_run_items WHERE run_id = ${id} AND (${draft} OR applied) AND search LIKE ALL(${words}::text[])
+      AND CASE ${kind}::text WHEN 'moinscher' THEN cheaper IS NOT NULL WHEN 'garde' THEN undone = 'kept' ELSE ${kind}::text IS NULL OR kind = ${kind} END`
   const pages = Math.max(1, Math.ceil(total.count / PAGE)), current = Math.min(Math.max(1, page), pages)
   const rows = await sql`SELECT i.*, l.product_id IS NOT NULL AS locked FROM supplier_run_items i LEFT JOIN supplier_locks l ON l.product_id = i.product_id
-    WHERE i.run_id = ${id} AND (${draft} OR i.applied) AND CASE WHEN ${cheaperOnly} THEN i.cheaper IS NOT NULL ELSE ${kind}::text IS NULL OR i.kind = ${kind} END AND i.search LIKE ALL(${words}::text[])
+    WHERE i.run_id = ${id} AND (${draft} OR i.applied) AND i.search LIKE ALL(${words}::text[])
+      AND CASE ${kind}::text WHEN 'moinscher' THEN i.cheaper IS NOT NULL WHEN 'garde' THEN i.undone = 'kept' ELSE ${kind}::text IS NULL OR i.kind = ${kind} END
     ORDER BY i.rank LIMIT ${PAGE} OFFSET ${(current - 1) * PAGE}`
   const refs = rows.flatMap(found => found.offers as string[]).map(ref => { const cut = ref.lastIndexOf(":"); return { list: ref.slice(0, cut), position: Number(ref.slice(cut + 1)) } })
   const offers = new Map((refs.length ? await sql`
-    SELECT o.list_id || ':' || o.position AS ref, l.supplier, to_char(l.list_date, 'YYYY-MM-DD') AS day, o.sheet, o.row_number, o.reference, o.designation, o.price, o.availability, o.issue
+    SELECT o.list_id || ':' || o.position AS ref, l.supplier, to_char(l.list_date, 'YYYY-MM-DD') AS day, o.sheet, o.row_number, o.reference, o.designation, o.price, o.list_price, o.availability, o.issue
     FROM jsonb_to_recordset(${JSON.stringify(refs)}::jsonb) AS w(list varchar, position int)
     JOIN supplier_offers o ON o.list_id = w.list AND o.position = w.position JOIN supplier_lists l ON l.id = o.list_id` : []).map(found => [found.ref as string, offerView(found)]))
   return {
     run: { ...details, canUndo: row.status === "applied" && latest?.id === id },
-    groups: { ...Object.fromEntries(counts.map(({ kind: name, ...rest }) => [name, rest])), moinscher: cheaper } as Partial<Record<Kind | "moinscher", { count: number; selected: number; selectable: number }>>,
+    groups: { ...Object.fromEntries(counts.map(({ kind: name, ...rest }) => [name, rest])), moinscher: cheaper, garde: kept } as Partial<Record<Kind | "moinscher" | "garde", { count: number; selected: number; selectable: number }>>,
     items: rows.map(found => ({ ...item(found), offers: (found.offers as string[]).flatMap(ref => offers.get(ref) ?? []) })),
     total: total as { count: number; selected: number; selectable: number }, page: current, pages,
   }
@@ -280,7 +283,7 @@ export async function decide(id: string, input: Input<typeof schemas.decision>, 
       SELECT DISTINCT l.supplier, o.reference_key, i.product_id, ${input.same}::boolean, ${email}::varchar
       FROM supplier_run_items i CROSS JOIN LATERAL jsonb_array_elements_text(i.offers) AS r(ref)
       JOIN supplier_offers o ON o.list_id || ':' || o.position = r.ref JOIN supplier_lists l ON l.id = o.list_id
-      WHERE i.run_id = ${id} AND i.key = ANY(${input.keys}) AND i.product_id IS NOT NULL AND o.reference_key <> ''
+      WHERE i.run_id = ${id} AND CASE WHEN ${input.keys}::text[] IS NULL THEN i.selected AND i.kind = 'rapprochement' ELSE i.key = ANY(${input.keys}::text[]) END AND i.product_id IS NOT NULL AND o.reference_key <> ''
         AND (i.kind = 'rapprochement' OR (NOT ${input.same}::boolean AND i.reasons ? 'lien'
           AND EXISTS (SELECT 1 FROM supplier_links k WHERE k.supplier = l.supplier AND k.reference_key = o.reference_key AND k.product_id = i.product_id AND k.same)))
       ON CONFLICT (supplier, reference_key, product_id) DO UPDATE SET same = EXCLUDED.same, decided_at = now(), decided_by = EXCLUDED.decided_by`

@@ -1,6 +1,6 @@
 "use client"
 
-import { BarChart3, FileSpreadsheet, FolderTree, Image as ImageIcon, Inbox, LogOut, Menu, Package, ShoppingCart, SlidersHorizontal, Tag, Users, X } from "lucide-react"
+import { BarChart3, FileSpreadsheet, FolderTree, Image as ImageIcon, Inbox, LogOut, Menu, Package, ShoppingCart, SlidersHorizontal, Tag, Truck, Users, X } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useState, type ReactNode } from "react"
@@ -16,6 +16,7 @@ const sections = [
   { title: "Catalogue", links: [
     { name: "Produits", href: "/admin/catalogue/products", icon: Package },
     { name: "Import et export", href: "/admin/catalogue/products/import-export", icon: FileSpreadsheet },
+    { name: "Mise à jour fournisseurs", href: "/admin/catalogue/fournisseurs", icon: Truck },
     { name: "Catégories", href: "/admin/catalogue/categories", icon: FolderTree },
     { name: "Marques", href: "/admin/catalogue/marques", icon: Tag },
     { name: "Attributs", href: "/admin/catalogue/attributs", icon: SlidersHorizontal },
@@ -56,8 +57,8 @@ export function AdminShell({ email, children }: { email: string; children: React
               <p className="px-3 pb-1.5 text-[13px] text-steel">{section.title}</p>
               {section.links.map(({ name, href, icon: Icon }) => (
                 <Link key={href} href={href} aria-current={current === href ? "page" : undefined}
-                  className="flex min-h-[44px] items-center gap-3 rounded-lg px-3 font-display font-bold hover:bg-mist aria-[current=page]:bg-navy aria-[current=page]:text-white">
-                  <Icon className="h-[19px] w-[19px]" aria-hidden="true" />{name}
+                  className="flex min-h-[44px] items-center gap-3 rounded-lg px-3 py-1.5 font-display font-bold leading-tight hover:bg-mist aria-[current=page]:bg-navy aria-[current=page]:text-white">
+                  <Icon className="h-[19px] w-[19px] shrink-0" aria-hidden="true" />{name}
                 </Link>
               ))}
             </div>

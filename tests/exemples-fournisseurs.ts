@@ -8,9 +8,14 @@ export type Value = string | number | null
 export type Book = { sheet: string; data: Value[][] }[]
 export type Known = { reference: string; designation: string; cost: number }
 
-/** Suite pseudo-aléatoire reproductible. */
+/** Suite pseudo-aléatoire reproductible (mulberry32). */
 export function random(seed: number) {
-  return () => { seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648; return seed / 2_147_483_648 }
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0
+    let value = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+    value = (value + Math.imul(value ^ (value >>> 7), 61 | value)) ^ value
+    return ((value ^ (value >>> 14)) >>> 0) / 4_294_967_296
+  }
 }
 const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ"
 

@@ -12,6 +12,7 @@ import { adminFetch, messageOf, useAdminData } from "./api"
 import { ImageField } from "./image-field"
 import { PRODUCT_STATUS } from "./labels"
 import { useNotice } from "./notice"
+import { PriceLock } from "./suppliers/price-lock"
 import { Check, Loading, PageTitle, SelectField, slim } from "./ui"
 
 type Category = Awaited<ReturnType<typeof listCategories>>[number]
@@ -107,6 +108,7 @@ export function ProductForm({ product }: { product: AdminProduct | null }) {
           </section>
           <section className="panneau space-y-4">
             <Field label={type === "rent" ? "Loyer mensuel HT" : "Prix de vente HT"} type="number" min={0.01} step={0.01} inputMode="decimal" value={price} onChange={event => setPrice(event.target.value)} hint={Number(price) > 0 ? formatPrice(withVat(Number(price))) + " TTC" : undefined} />
+            {product && type === "sale" && <PriceLock productId={product.id} />}
             <Field label="Prix barré HT" optional name="compareAtPrice" type="number" min={0} step={0.01} inputMode="decimal" defaultValue={product?.compareAtPrice ?? ""} hint="Affiché seulement s’il dépasse le prix de vente." />
             <Field label="Prix d’achat HT" optional type="number" min={0} step={0.01} inputMode="decimal" value={cost} onChange={event => setCost(event.target.value)} hint={margin === null ? "Jamais visible dans la boutique." : `Marge : ${margin.toLocaleString("fr-FR")} % du prix de vente. Jamais visible dans la boutique.`} />
             <div className="grid grid-cols-2 gap-4">

@@ -1,8 +1,10 @@
 import assert from "node:assert/strict"
+import { readdirSync, readFileSync } from "node:fs"
+import { join } from "node:path"
 import { test } from "node:test"
 import { deflateRawSync } from "node:zlib"
 import { compare, type Decision, type Input, type ListedOffer, type ShopProduct } from "../lib/admin/suppliers/compare"
-import { KIND_IDS, SUPPLIER_IDS, type Offer, type PriceRule, type SupplierId } from "../lib/admin/suppliers/model"
+import { KIND_IDS, OFFERS_PER_REQUEST, SUPPLIER_IDS, type Offer, type PriceRule, type SupplierId } from "../lib/admin/suppliers/model"
 import { analyzeBook, analyzeSheet, guessDate, guessSeries, guessSupplier, priceReader, readAvailability, recognizeColumns } from "../lib/admin/suppliers/parse"
 import { sellingPrice, variation } from "../lib/admin/suppliers/pricing"
 import { cleanText, differsByRegion, normalizeReference } from "../lib/admin/suppliers/reference"
@@ -101,7 +103,7 @@ test("Fichier Excel de 1 500 lignes : tout est lu, images et pages de garde igno
   assert.equal(offers.length, 1500)
   assert.equal(offers.filter(offer => offer.price === null).length, 36)
   assert.ok(offers.every(offer => offer.issue === null && offer.reference === offer.reference.trim()))
-  assert.ok(schemas.newList.shape.offers.safeParse(offers.slice(0, schemas.OFFERS_PER_REQUEST)).success)
+  assert.ok(schemas.newList.shape.offers.safeParse(offers.slice(0, OFFERS_PER_REQUEST)).success)
 })
 
 test("CSV Disway : point-virgule ou virgule, UTF-8 ou Windows-1252, titre avant les colonnes", async () => {
@@ -281,4 +283,12 @@ test("Réglages et envois : valeurs absurdes refusées", () => {
   assert.ok(schemas.newList.safeParse(list).success)
   for (const bad of [{ supplier: "autre" }, { series: "toString" }, { date: "2999-01-01" }, { total: 20_001 }, { offers: [{ ...offers[0], price: -1 }] }, { offers: [{ ...offers[0], price: Infinity }] }]) assert.equal(schemas.newList.safeParse({ ...list, ...bad }).success, false, JSON.stringify(bad))
   assert.deepEqual(SUPPLIER_IDS, ["joutech", "disway"])
+})
+
+test("Rien de ce qui touche aux fournisseurs n’est lu hors de l’administration", () => {
+  const root = join(import.meta.dirname, ".."), files = ["app", "components", "lib", "vitrine", "proxy.ts"].flatMap(entry =>
+    entry.endsWith(".ts") ? [entry] : readdirSync(join(root, entry), { recursive: true, encoding: "utf8" }).map(path => join(entry, path)).filter(path => /\.(ts|tsx|mjs)$/.test(path)))
+  const inside = /^(app\/(api\/)?admin|components\/admin|lib\/admin)\//
+  const leaks = files.filter(path => !inside.test(path) && /suppliers|supplier_[a-z]|joutech|disway/.test(readFileSync(join(root, path), "utf8")))
+  assert.deepEqual([files.length > 100, leaks], [true, []])
 })

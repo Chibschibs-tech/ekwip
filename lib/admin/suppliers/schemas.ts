@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { ISSUES, KIND_IDS, ROUNDINGS, SUPPLIER_IDS, seriesOf, type Issue, type Rounding } from "./model"
+import { ISSUES, KIND_IDS, OFFERS_PER_REQUEST, ROUNDINGS, SUPPLIER_IDS, seriesOf, type Issue, type Rounding } from "./model"
 
 const text = (max: number) => z.string().trim().max(max)
 const optional = (max: number) => text(max).nullable()
@@ -13,7 +13,6 @@ export const offer = z.object({
   availability: optional(100), available: z.boolean().nullable(), issue: z.enum(Object.keys(ISSUES) as [Issue, ...Issue[]]).nullable(),
 })
 /** Une liste arrive en plusieurs envois : le premier la décrit, les suivants ajoutent des lignes. */
-export const OFFERS_PER_REQUEST = 1000
 const offers = z.array(offer).max(OFFERS_PER_REQUEST)
 export const MAX_OFFERS = 20_000
 
@@ -25,7 +24,7 @@ export const newList = z.object({
 export const moreOffers = z.object({ from: z.number().int().min(0).max(MAX_OFFERS), total: z.number().int().min(1).max(MAX_OFFERS), offers })
 
 export const newRun = z.object({ lists: z.array(id).min(1).max(12) })
-export const kindFilter = z.enum([...KIND_IDS, "moinscher"])
+export const kindFilter = z.enum([...KIND_IDS, "moinscher", "garde"])
 const keys = z.array(z.string().min(1).max(160)).min(1).max(500)
 export const decision = z.discriminatedUnion("action", [
   z.object({ action: z.literal("select"), selected: z.boolean(), keys }),
@@ -33,7 +32,8 @@ export const decision = z.discriminatedUnion("action", [
   z.object({ action: z.literal("offer"), key: z.string().max(160), offer: id.nullable() }),
   z.object({ action: z.literal("category"), key: z.string().max(160), id: z.string().max(50).nullable() }),
   z.object({ action: z.literal("brand"), key: z.string().max(160), id: z.string().max(50).nullable() }),
-  z.object({ action: z.literal("link"), keys, same: z.boolean() }),
+  // Sans clés : toutes les ressemblances cochées.
+  z.object({ action: z.literal("link"), keys: keys.nullable(), same: z.boolean() }),
 ])
 export type DecisionInput = z.output<typeof decision>
 

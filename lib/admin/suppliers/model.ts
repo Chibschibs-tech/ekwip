@@ -30,6 +30,8 @@ export type Offer = {
   issue: Issue | null
 }
 
+export const OFFERS_PER_REQUEST = 1000
+
 export const ROUNDINGS = {
   none: "Au centime, sans arrondi",
   "1": "Au dirham supérieur",
@@ -51,7 +53,7 @@ export const KINDS = {
   doublon: { name: "Doublons", section: "decide", help: "Un fournisseur donne plusieurs prix pour la même référence. Choisissez le bon : sans choix, rien ne change." },
   rapprochement: { name: "Ressemblances", section: "decide", help: "Référence ou nom proche d’un produit de la boutique. Confirmez seulement si c’est bien le même produit." },
   absent: { name: "Absents des listes", section: "decide", help: "Cochez pour les rendre indisponibles : ils restent dans la boutique, sur devis seulement. Rien n’est supprimé." },
-  nouveau: { name: "Nouveaux produits", section: "decide", help: "Cochez ceux à ajouter. Ils sont créés en brouillon, invisibles dans la boutique tant que vous ne les publiez pas." },
+  nouveau: { name: "Nouveaux produits", section: "decide", help: "Cochez ceux à ajouter : ils sont créés en brouillon, invisibles tant que vous ne les publiez pas. Cherchez le nom d’une feuille, comme « onduleurs », pour cocher toute une famille." },
   nc: { name: "Prix non communiqués", section: "info", help: "Le produit est sur une liste, sans prix. Le prix de la boutique ne change pas." },
   illisible: { name: "Lignes illisibles", section: "info", help: "Ces lignes n’ont pas pu être utilisées. Corrigez-les dans le fichier si elles comptent, puis ajoutez-le de nouveau." },
   inchange: { name: "Sans changement", section: "info", help: "Le prix et la disponibilité sont déjà à jour." },
@@ -67,16 +69,16 @@ export const REASONS: Record<string, string> = {
   "doublon-identique": "Ligne en double, même prix",
   choix: "Prix choisi par vous",
   lien: "Rapproché par vous",
-  partage: "Référence partagée par plusieurs produits de la boutique",
+  partage: "Référence en double dans la boutique",
   rupture: "Indisponible chez le fournisseur",
   "deja-indisponible": "Déjà indisponible",
   archive: "Archivé : non mis à jour",
-  perte: "Prix de vente inférieur ou égal au prix d’achat",
-  "a-rapprocher": "Une ressemblance attend votre réponse",
-  suffixe: "Même référence, suffixe régional différent",
-  contenue: "La référence du produit figure dans la désignation",
+  perte: "Vente au prix d’achat ou moins",
+  "a-rapprocher": "Ressemblance à confirmer",
+  suffixe: "Suffixe régional différent",
+  contenue: "Référence citée dans la désignation",
   nom: "Désignation proche",
-  jumeau: "Existe aussi avec un autre suffixe régional",
+  jumeau: "Aussi listé avec un autre suffixe",
   designation: "Désignation absente",
-  coefficient: "Même prix d’achat, règle de prix modifiée",
+  coefficient: "Règle de prix modifiée",
 }
