@@ -3,7 +3,7 @@
  * Trois signes gardent un sens et sont conservés :
  * - le point entre deux chiffres (« CAB-1.5 » n’est pas « CAB-15 ») ;
  * - le plus (« A9+ » n’est pas « A9 ») ;
- * - le suffixe régional HP (« B4LL2EA#ABF », clavier français, n’est pas « B4LL2EA#ABU »).
+ * - le suffixe régional HP (« ZQ2F3EA#ABF », clavier français, n’est pas « ZQ2F3EA#ABU »).
  */
 export function normalizeReference(value: string): string {
   const key = value.normalize("NFKC").toUpperCase()
@@ -13,7 +13,7 @@ export function normalizeReference(value: string): string {
   return /^\d{8,}$/.test(key) ? key.replace(/^0+/, "") : key
 }
 
-/** « B4LL2EA#ABF » et « B4LL2EA » : sans doute le même produit, mais seul le propriétaire peut le confirmer. */
+/** « ZQ2F3EA#ABF » et « ZQ2F3EA » : sans doute le même produit, mais seul le propriétaire peut le confirmer. */
 export function differsByRegion(a: string, b: string): boolean {
   const [short, long] = a.length <= b.length ? [a, b] : [b, a]
   // Le # désigne toujours un pays ; deux ou trois lettres accolées ne sont un indice que sur une référence assez longue.

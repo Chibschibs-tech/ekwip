@@ -53,7 +53,7 @@ export const KINDS = {
   doublon: { name: "Doublons", section: "decide", help: "Un fournisseur donne plusieurs prix pour la même référence. Choisissez le bon : sans choix, rien ne change." },
   rapprochement: { name: "Ressemblances", section: "decide", help: "Référence ou nom proche d’un produit de la boutique. Confirmez seulement si c’est bien le même produit." },
   absent: { name: "Absents des listes", section: "decide", help: "Cochez pour les rendre indisponibles : ils restent dans la boutique, sur devis seulement. Rien n’est supprimé." },
-  nouveau: { name: "Nouveaux produits", section: "decide", help: "Cochez ceux à ajouter : ils sont créés en brouillon, invisibles tant que vous ne les publiez pas. Cherchez le nom d’une feuille, comme « onduleurs », pour cocher toute une famille." },
+  nouveau: { name: "Nouveaux produits", section: "decide", help: "Cochez ceux à ajouter : ils sont créés en brouillon, invisibles tant que vous ne les publiez pas. Cherchez le nom d’une feuille, comme « onduleurs », pour cocher toute une famille." },
   nc: { name: "Prix non communiqués", section: "info", help: "Le produit est sur une liste, sans prix. Le prix de la boutique ne change pas." },
   illisible: { name: "Lignes illisibles", section: "info", help: "Ces lignes n’ont pas pu être utilisées. Corrigez-les dans le fichier si elles comptent, puis ajoutez-le de nouveau." },
   inchange: { name: "Sans changement", section: "info", help: "Le prix et la disponibilité sont déjà à jour." },

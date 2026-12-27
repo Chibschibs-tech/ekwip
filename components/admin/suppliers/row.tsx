@@ -36,7 +36,7 @@ export function ItemRow({ item, draft, busy, categories, brands, onSelect, onDec
             {item.cheaper !== null && !pair && <Badge tone="info">{supplierName(first?.supplier === "joutech" ? "disway" : "joutech")} moins cher de {formatPrice(item.cheaper)}</Badge>}
           </p>
           {draft && item.kind === "nouveau" && (
-            <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
+            <div className="mt-2.5 grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
               <Pick label="Catégorie" value={item.categoryId} options={categories} disabled={busy} onChange={id => onDecide({ action: "category", key: item.key, id })} />
               <Pick label="Marque" value={item.brandId} options={brands} disabled={busy} onChange={id => onDecide({ action: "brand", key: item.key, id })} />
             </div>
@@ -45,11 +45,11 @@ export function ItemRow({ item, draft, busy, categories, brands, onSelect, onDec
       </div>
 
       {!pair && (
-        <div className="min-w-0 self-start tabular-nums">
+        <div className="min-w-0 self-start tabular-nums max-lg:empty:hidden">
           {item.newPrice !== null && <Amount label="Vente HT" before={fresh ? null : item.oldPrice} after={item.newPrice} strong change={priceChanged && !fresh ? <Variation before={item.oldPrice} after={item.newPrice} /> : null} />}
           {(item.newCost ?? item.oldCost) !== null && <Amount label="Achat HT" before={!fresh && costChanged ? item.oldCost : null} after={item.newCost ?? item.oldCost!} change={costChanged && !fresh && !priceChanged ? <Variation before={item.oldCost} after={item.newCost} /> : null} />}
-          {stockChanged && !fresh && <p className="mt-1.5"><Badge tone={item.newStock ? "good" : "bad"}>{item.newStock ? "Redevient commandable" : "Passe sur devis seulement"}</Badge></p>}
-          {item.kind === "nouveau" && <p className="mt-1 text-[13px] text-steel">Créé en brouillon{item.newStock === 0 && ", indisponible"}</p>}
+          {stockChanged && !fresh && (item.selectable || !draft) && <StockChange back={Boolean(item.newStock)} pending={draft && !item.selected} />}
+          {item.kind === "nouveau" && <p className="mt-1 text-[13px] text-steel">{draft ? "Sera créé en brouillon" : "Créé en brouillon"}{item.newStock === 0 && ", indisponible"}</p>}
           {item.productId && draft && item.kind !== "nouveau" && (
             <button type="button" disabled={busy} onClick={() => onLock(!item.locked)} className="mt-1 inline-flex min-h-[44px] items-center gap-2 text-sm text-steel underline-offset-4 hover:text-blue hover:underline">
               {item.locked ? <><LockOpen className="h-4 w-4" aria-hidden="true" />Déverrouiller le prix de vente</> : <><Lock className="h-4 w-4" aria-hidden="true" />Verrouiller le prix actuel</>}
@@ -82,6 +82,10 @@ function Amount({ label, before, after, change, strong = false }: { label: strin
         {before !== null && before !== after && <span className="block text-[13px] text-steel">avant {formatPrice(before)}</span>}</p>
     </div>
   )
+}
+function StockChange({ back, pending }: { back: boolean; pending: boolean }) {
+  const text = back ? "De nouveau commandable" : "Sur devis seulement"
+  return <p className="mt-1.5"><Badge tone={pending ? "neutral" : back ? "good" : "bad"}>{pending ? "Si coché : " + text.toLowerCase() : text}</Badge></p>
 }
 function Variation({ before, after }: { before: number | null; after: number | null }) {
   if (before === null || after === null || before <= 0) return null

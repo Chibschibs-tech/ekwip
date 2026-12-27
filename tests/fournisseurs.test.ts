@@ -115,6 +115,9 @@ test("CSV Disway : point-virgule ou virgule, UTF-8 ou Windows-1252, titre avant 
   assert.deepEqual((await read(toCsv(rows, ","))).offers, expected)
   assert.deepEqual((await read(Buffer.from(toCsv(rows), "latin1"))).offers, expected)
   assert.equal((await read("Tarif revendeur, décembre\r\n" + toCsv(rows))).offers.length, 30)
+  // Intitulés inconnus et désignations pleines de virgules : le point-virgule reste le séparateur.
+  const unknown = await read(toCsv([["Code interne", "Texte", "Montant"], ...rows.slice(1).map(row => [row[1], row[0] + ", a, b, c, 3,5 GHz", row[4]])]))
+  assert.deepEqual([unknown.status, unknown.header], ["unsure", ["Code interne", "Texte", "Montant"]])
 })
 
 const zip = (name: string, content: Buffer, method = 8) => {

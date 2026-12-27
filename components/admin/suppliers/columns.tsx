@@ -26,7 +26,7 @@ export function ColumnsModal({ sheet, same, onSave, onClose }: { sheet: ParsedSh
     onSave(columns)
   }
   return (
-    <Modal title={"Colonnes de « " + sheet.name + " »"} onClose={onClose} wide>
+    <Modal title={"Colonnes de «\u00a0" + sheet.name + "\u00a0»"} onClose={onClose} wide>
       <form onSubmit={submit} className="space-y-5">
         <p className="text-steel">Voici les premières lignes du fichier. Indiquez où se trouvent la référence, la désignation et <b className="text-ink">votre prix d’achat HT</b>, remise comprise.</p>
         <TableBox>
@@ -40,7 +40,7 @@ export function ColumnsModal({ sheet, same, onSave, onClose }: { sheet: ParsedSh
             </SelectField>
           ))}
         </div>
-        <p className="text-[13px] text-steel">{same > 1 ? `Ce choix s’applique aux ${same} feuilles qui ont les mêmes colonnes. ` : ""}Il sera repris automatiquement le mois prochain.</p>
+        <p className="text-[13px] text-steel">{same > 1 && `Ce choix s’applique aux ${same} feuilles qui ont les mêmes colonnes. `}Il sera repris automatiquement pour les prochains fichiers du même format.</p>
         <div className="flex flex-wrap gap-2.5">
           <button type="submit" className="bouton bouton-plein">Utiliser ces colonnes</button>
           <button type="button" onClick={() => onSave({})} className="bouton bouton-contour">{same > 1 ? "Ignorer ces feuilles" : "Ignorer cette feuille"}</button>

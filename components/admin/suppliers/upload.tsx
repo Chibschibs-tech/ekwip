@@ -122,7 +122,7 @@ function FileCard({ card, current, twin, onChange, onRemove, onColumns }: {
         <SelectField label="Fournisseur" value={card.supplier} onChange={event => onChange({ supplier: event.target.value as SupplierId, series: guessSeries(card.name, event.target.value as SupplierId, card.parsed) })}>
           {!card.supplier && <option value="">Choisir</option>}{Object.entries(SUPPLIERS).map(([id, { name }]) => <option key={id} value={id}>{name}</option>)}
         </SelectField>
-        <SelectField label="Contenu" value={card.series} disabled={!card.supplier} onChange={event => onChange({ series: event.target.value })}>{Object.entries(seriesOf(card.supplier)).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</SelectField>
+        <SelectField label="Contenu" value={card.supplier && card.series} disabled={!card.supplier} onChange={event => onChange({ series: event.target.value })}>{!card.supplier && <option value="">—</option>}{Object.entries(seriesOf(card.supplier)).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</SelectField>
         <Field label="Date de la liste" type="date" value={card.date} max={new Date().toISOString().slice(0, 10)} min="2020-01-01" onChange={event => onChange({ date: event.target.value })} />
       </div>
       <div className="mt-3 space-y-2">

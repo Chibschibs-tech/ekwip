@@ -4,7 +4,7 @@ import { searchable, splitSupplierReference } from "../../catalogue/text"
 import { generateId, pgCode, sql, UNIQUE_VIOLATION, type Row } from "../../db"
 import { HttpError } from "../../http"
 import { compare, type Decision, type Item, type ListedOffer, type ShopProduct } from "./compare"
-import type { Kind, PriceRule, Rounding, SupplierId } from "./model"
+import { SUPPLIER_IDS, type Kind, type PriceRule, type Rounding, type SupplierId } from "./model"
 import type { ColumnMaps } from "./parse"
 import { sellingPrice } from "./pricing"
 import { normalizeReference } from "./reference"
@@ -259,7 +259,7 @@ export async function readRun(id: string, { kind, query, page }: { kind: string 
   return {
     run: { ...details, canUndo: row.status === "applied" && latest?.id === id },
     groups: { ...Object.fromEntries(counts.map(({ kind: name, ...rest }) => [name, rest])), moinscher: cheaper, garde: kept } as Partial<Record<Kind | "moinscher" | "garde", { count: number; selected: number; selectable: number }>>,
-    items: rows.map(found => ({ ...item(found), offers: (found.offers as string[]).flatMap(ref => offers.get(ref) ?? []) })),
+    items: rows.map(found => ({ ...item(found), offers: (found.offers as string[]).flatMap(ref => offers.get(ref) ?? []).sort((a, b) => SUPPLIER_IDS.indexOf(a.supplier) - SUPPLIER_IDS.indexOf(b.supplier)) })),
     total: total as { count: number; selected: number; selectable: number }, page: current, pages,
   }
 }

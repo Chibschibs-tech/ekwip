@@ -43,20 +43,22 @@ function readCsv(bytes: Uint8Array): Cell[][] {
   let text: string
   // Excel enregistre souvent les CSV français en Windows-1252.
   try { text = new TextDecoder("utf-8", { fatal: true }).decode(bytes) } catch { text = new TextDecoder("windows-1252").decode(bytes) }
-  // Un titre peut précéder les colonnes : le bon séparateur est celui qui découpe le mieux une des premières lignes.
-  const head = text.replace(/^\uFEFF/, "").split("\n", 15)
-  const [best] = [";", "\t", ","].map(char => ({ char, count: Math.max(...head.map(line => line.split(char).length)) })).sort((a, b) => b.count - a.count)
-  const rows = parseCsv(text, preferHeader(head) ?? best.char)
+  const rows = parseCsv(text, findSeparator(text.slice(0, 100_000)))
   checkRows(rows.length)
   return rows.map(row => row.slice(0, LIMITS.columns).map(cell => (cell.trim() === "" ? null : cell)))
 }
 
-/** La ligne des colonnes contient « référence » ou « désignation » : ses séparateurs sont plus sûrs que ceux des désignations. */
-function preferHeader(lines: string[]) {
-  const header = lines.find(line => /r[ée]f|part ?number|sku/i.test(line) && /d[ée]signation|libell[ée]|description|article|produit|prix/i.test(line))
-  if (!header) return null
-  const [best] = [";", "\t", ","].map(char => ({ char, count: header.split(char).length })).sort((a, b) => b.count - a.count)
-  return best.count > 1 ? best.char : null
+/**
+ * Le bon séparateur donne le même nombre de colonnes sur presque toutes les lignes. Compter les signes ne suffit pas :
+ * une désignation contient souvent plus de virgules que la ligne n’a de points-virgules.
+ */
+function findSeparator(sample: string) {
+  const regularity = (separator: string) => {
+    const rows = parseCsv(sample, separator), widths = new Map<number, number>()
+    for (const { length } of rows) if (length >= 3) widths.set(length, (widths.get(length) ?? 0) + 1)
+    return Math.max(0, ...widths.values()) / Math.max(1, rows.length)
+  }
+  return [";", "\t", ","].map(separator => ({ separator, score: regularity(separator) })).sort((x, y) => y.score - x.score)[0].separator
 }
 
 /**

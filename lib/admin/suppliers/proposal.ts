@@ -5,9 +5,14 @@ export type Place = { supplier: string; sheet: string; section: string | null; f
 
 /** Premiers mots de la désignation : un sac rangé dans la feuille « PC Portables » reste un accessoire. */
 const BY_NAME: [RegExp, string][] = [
-  [/\b(sac|sacoche|backpack|sleeve|housse|mouse|souris|clavier|keyboard|cable|chargeur|adaptateur|adapter|dock|hub|webcam|casque|headset)\b/, "accessoires"],
-  [/\b(toner|cartouche|bouteille d encre|encre|ink|imprimante|scanner)\b/, "imprimantes"],
+  [/\b(toner|cartouche|bouteille|encre|ink|imprimante|scanner|multifonction|deskjet|officejet|laserjet|ecotank|pixma|workforce)\b/, "imprimantes"],
+  [/\b(sac|sacoche|bag|backpack|sleeve|housse|support|mouse|souris|clavier|keyboard|cable|chargeur|adaptateur|dock|hub|webcam|casque|headset)\b/, "accessoires"],
   [/\b(moniteur|monitor|ecran)\b/, "ecrans-moniteurs"],
+  [/\b(poweredge|proliant|thinksystem|serveur)\b/, "serveurs"],
+  [/\b(onduleur|ups)\b/, "onduleurs"],
+  [/\b(switch|routeur|router|access point|point d acces|repeteur)\b/, "reseau"],
+  [/\b(thinkcentre|optiplex|prodesk|elitedesk|proone|aio|tower|imac|all in one|vostro 3\d{3} (mt|sff))\b/, "ordinateurs-de-bureau"],
+  [/\b(laptop|notebook|portable|thinkpad|ideapad|latitude|probook|elitebook|vivobook|zenbook|expertbook|macbook|zbook|victus)\b/, "ordinateurs-portables"],
 ]
 const BY_PLACE: [RegExp, string][] = [
   [/ecran|moniteur|monitor/, "ecrans-moniteurs"],
