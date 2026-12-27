@@ -1,4 +1,4 @@
-# Ekwip : état du site au 25 décembre 2026
+# Ekwip : état du site au 27 décembre 2026
 
 Branche `agent/ekwip-next`, à partir de `05eb970`. Rien n’a été appliqué en production : ni variable, ni script SQL, ni e-mail.
 
@@ -29,6 +29,7 @@ Dans cet ordre.
 
    Une ligne `clients` renvoie au script 001b et une ligne `banners` au 006. Une ligne `families` ou `categories` vient du 007 : n’en reprendre que la création de table et de colonnes. Ne pas rejouer 002 ni 007 sur une base qui contient le catalogue : 002 ajoute des données de démonstration, 007 réécrit les noms et les adresses des catégories.
 4. **Appliquer la migration 008** : coller `scripts/008-images-et-limites.sql` dans la console Neon, ou `DATABASE_URL=… pnpm db:migrate`. Elle peut être relancée sans effet et reste compatible avec l’ancien site. Sans elle, le site fonctionne, mais les logos, visuels de catégorie et bannières envoyés depuis l’administration sont refusés, et la limitation des tentatives se fait par instance au lieu d’être partagée.
+   Appliquer ensuite, dans l’ordre, `009-caracteristiques`, `010-offres-fournisseurs` et `011-fiches`. `pnpm db:migrate` enchaîne les quatre. Sans la 009, les filtres fonctionnent mais la fiche produit de l’administration ne propose pas les nouveaux champs. Sans les 010 et 011, seuls les deux nouveaux écrans sont indisponibles.
 5. **Prévisualisation** : se connecter à `/admin`, ouvrir une fiche produit, envoyer un contact et une petite commande, puis les retrouver dans l’administration. La prévisualisation écrit dans la base que désigne sa variable `DATABASE_URL` : supprimer ou annuler ces essais.
 6. Fusionner, puis soumettre `https://ekwip.ma/sitemap.xml` dans la Search Console.
 
@@ -51,6 +52,12 @@ Dans cet ordre.
 
 **Rento dans la boutique.** Les produits qui peuvent se louer portent « Aussi en location Rento » dans les listes. La fiche et le panier proposent « Demander un loyer », qui ouvre le formulaire Contact avec les produits et les quantités. Un filtre les réunit (`/boutique?location=1`), et `/rento` y renvoie. Aucun loyer n’est affiché.
 
+**Filtres.** Chaque catégorie propose ses caractéristiques (processeur, mémoire, stockage, écran…), lues dans les désignations par `lib/catalogue/specs.ts`. Plusieurs valeurs par caractéristique, nombres à jour, filtres actifs à retirer un par un. Une valeur saisie dans l’administration l’emporte ; une désignation contradictoire reste sans valeur. Une liste filtrée n’est pas indexée. Dans Attributs, « Proposer comme filtre » masque ou ajoute un filtre.
+
+**Mise à jour fournisseurs.** `/admin/catalogue/fournisseurs` compare les listes de prix Joutech (prioritaire) et Disway à la boutique, par référence constructeur. Rien ne change avant « Appliquer ». Écarts d’au moins 20 % (réglable), prix saisis à la main, doublons, absents et nouveautés attendent un accord. Chaque application est journalisée et la dernière peut être annulée ; un produit modifié depuis est laissé tel quel. Prix de vente = achat × coefficient, modifiable, avec exception par catégorie et arrondi facultatif. Un prix peut être verrouillé. Les fichiers sont lus dans le navigateur et ne sont pas conservés.
+
+**Fiches des fabricants.** `/admin/catalogue/fiches` cherche les photos et les caractéristiques dans Open Icecat, par marque et référence. Rien n’est publié sans accord, les saisies manuelles sont conservées et les écarts avec la désignation sont signalés. La licence interdit d’utiliser ces contenus pour entraîner une IA ou produire des textes automatiquement ; `robots.txt` écarte ces robots des fiches dès que l’accès est configuré.
+
 **Page Rento (projet à valider).** La page explique avant de demander : cinq étapes, achat et location comparés, points écrits au contrat, vie du contrat, puis simulateur, liste de besoins et questions. Règle : un contrat par période ; changer de matériel, à l’échéance ou avant, passe par un nouveau contrat ; pas d’option d’achat. Références suivies : Fleet et Cleaq. Aucun loyer n’est annoncé.
 
 **Code.** 131 erreurs de types ramenées à zéro et contrôle rétabli dans le build. Suppression du code sans usage, du blog fictif et des anciens documents d’état ; l’historique Git les conserve. Commandes et organisation : `README.md`.
@@ -62,6 +69,9 @@ Dans cet ordre.
 - **Promesses retirées**, faute de source : délais de livraison, garanties, retrait sur place, carte à la livraison. Règlements proposés : à la livraison ou par virement.
 - **Produits proposés en location** : règle de `lib/catalogue/rento.ts`, à partir du nom du produit et du prix. Ordinateurs et stations, téléphones et tablettes, écrans, imprimantes, à partir de 1 000 DH HT : 365 des 723 produits du fichier importé. Consommables, accessoires, réseau, serveurs, onduleurs, téléviseurs et vidéoprojecteurs n’en font pas partie. Le seuil et les familles sont des hypothèses.
 - **Loyers** : la base contient cinq produits `rent` avec un loyer mensuel, qui ressemblent à des données d’essai. Ils ne sont pas publiés.
+- **Mise à jour fournisseurs** : un produit absent des listes peut passer « indisponible », c’est-à-dire visible sur devis seulement. Un nouveau produit est créé en brouillon avec un stock de 10. Sans prix remisé, le prix de liste sert de prix d’achat. Quand Joutech n’indique pas de prix, celui de Disway est utilisé.
+- **Photos et textes de Joutech et de Disway** : leurs sites interdisent de les reproduire sans accord écrit. Ils ne sont pas repris. Les photos viennent d’Open Icecat, puis des marques ou d’un accord des distributeurs.
+- **Classement** : `scripts/012-categories.sql` propose de déplacer 279 produits et de créer 9 catégories (tablettes, encres et toners, scanners, claviers et souris, sacs…). À relire puis à appliquer à la main après la migration 009 ; `012-categories-annuler.sql` l’annule. Les filtres et la règle Rento sont prêts pour ce classement.
 - **Référence fournisseur** : utilisable dans la recherche, jamais affichée.
 - **Blog** : articles et auteurs fictifs retirés, `/blog` renvoie vers `/expertises`.
 - **Un seul compte d’administration**, défini par les variables Vercel. Changer `SESSION_SECRET` ferme toutes les sessions.
@@ -80,8 +90,9 @@ Dans cet ordre.
 
 ## À prévoir
 
-- Photos : aucun des 723 produits du fichier importé n’en a. La boutique affiche une icône de catégorie en attendant. L’ajout se fait produit par produit dans l’administration.
-- Classement : au moins 11 accessoires se trouvent dans « Ordinateurs portables ». La modification groupée permet de les déplacer.
+- Photos : aucun des 723 produits du fichier importé n’en a. Ouvrir un compte Open Icecat gratuit et ajouter `ICECAT_USERNAME`, `ICECAT_API_TOKEN` et `ICECAT_CONTENT_TOKEN` dans Vercel. Essai sur 60 références : une photo pour 25, soit environ 300 produits (de 215 à 390). Logitech, Samsung, Huawei, Microsoft et la plupart des Dell n’y sont pas accessibles.
+- Premier fichier réel de chaque fournisseur à contrôler, surtout les colonnes de Disway.
+- Doublons à fusionner : EK-BTQ-0194/0708, 0200/0719, 0203/0212, 0631/0657, 0377/0378.
 - E-mail au client quand le statut de sa commande change.
 - `.github/workflows/vercel-monitor.yml` demande le cache pnpm avant d’installer pnpm et échoue sans doute toutes les 15 minutes. Laissé tel quel : le corriger ou le supprimer.
 - Sans la migration 008, l’usage unique du lien de l’espace client est contrôlé par instance seulement.
