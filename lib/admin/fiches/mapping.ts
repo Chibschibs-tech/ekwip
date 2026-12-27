@@ -133,10 +133,10 @@ export function toAttributes(sheet: Sheet): Attributes {
   return Object.fromEntries(Object.entries(values).filter((entry): entry is [string, string] => Boolean(entry[1])))
 }
 
-function system(value: string | undefined): string | undefined {
+export function system(value: string | undefined): string | undefined {
   if (!value) return
-  const windows = /^windows (1[01]) (pro|home|famille)\b/i.exec(value)
-  if (windows) return `Windows ${windows[1]} ${/^pro$/i.test(windows[2]) ? "Pro" : "Famille"}`
+  const windows = /^windows (1[01]) (pro(?:fessionnel)?|home|famille)\b/i.exec(value)
+  if (windows) return `Windows ${windows[1]} ${/^pro/i.test(windows[2]) ? "Pro" : "Famille"}`
   if (/freedos|^sans|^non$|^aucun/i.test(value)) return "Sans système (FreeDOS)"
   if (/ubuntu/i.test(value)) return "Ubuntu"
 }

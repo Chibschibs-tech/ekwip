@@ -65,6 +65,15 @@ test("Désignation et fiche : la désignation l’emporte et le produit est sign
   for (const key of ["attr-ram", "attr-storage", "attr-processor", "attr-gpu"]) assert.equal(other.attributes[key], undefined, key)
   assert.doesNotMatch(JSON.stringify(toTechnicalSheet(laptop, other.groups)), /16 Go|512 Go|1334U/)
   assert.deepEqual(check("Portable 15 pouces").unread, ["la mémoire", "le stockage", "le processeur"])
+
+  // Système et taille d’écran : même règle, avec une tolérance d’arrondi.
+  const free = check('Portable, Core i5-1334U, 16 Go RAM DDR5, 512 Go SSD, Écran 14" FHD, FreeDos')
+  assert.deepEqual(free.conflicts.map(item => [item.name, item.designation, item.source]), [["Taille d’écran", "14 pouces", "15,6 pouces"], ["Système", "Sans système (FreeDOS)", "Windows 11 Pro"]])
+  assert.doesNotMatch(JSON.stringify([free.attributes, toTechnicalSheet(laptop, free.groups)]), /Windows|15,6|1920|IPS/)
+  assert.deepEqual(check("Portable (15,6 pouces), Core i5-1334U, 16 Go RAM DDR5, 512 Go SSD, Windows 11 Professionnel").conflicts, [])
+  const monitor = sheet({ category: [222, "Écrans plats de PC"], groups: { 5: ["Écran", { 944: ["Taille de l'écran", "60,5 cm (23.8\")"] }] } })
+  assert.deepEqual(compare({ name: "Écran", description: 'Écran 24", 100 Hz' }, monitor, toAttributes(monitor)).conflicts, [])
+  assert.equal(compare({ name: "Écran", description: 'Écran 27", 100 Hz' }, monitor, toAttributes(monitor)).conflicts[0].name, "Taille d’écran")
 })
 
 test("Fiche technique : thèmes utiles, sans garantie étrangère ni emballage", () => {

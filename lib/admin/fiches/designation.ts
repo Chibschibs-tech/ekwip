@@ -1,9 +1,9 @@
 import { splitSupplierReference } from "../../catalogue/text"
-import { capacity, kindOf, processor, type Attributes } from "./mapping"
+import { capacity, kindOf, processor, system, type Attributes } from "./mapping"
 import type { Sheet } from "./parse"
 
 /**
- * Compare la fiche du fabricant à la désignation du distributeur pour la mémoire, le stockage et le processeur.
+ * Compare la fiche du fabricant à la désignation du distributeur : mémoire, stockage, processeur, système et taille d’écran.
  * Une même gamme se décline par pays : en cas d’écart, la désignation l’emporte et le produit est signalé.
  */
 export type Conflict = { name: string; designation: string; source: string }
@@ -25,12 +25,16 @@ export function readDesignation(name: string, description: string | null) {
   const chip = /\bCore\W{0,3}(?:(?:Processor|Processeur)\s*)?(i[3579])\s?-?\s?([a-z]?\d{3,5}[a-z]{0,2}\d?)\b/i.exec(text) ?? /\b(i[3579])\s?-\s?(\d{4,5}[a-z]{0,2}\d?)\b/i.exec(text)
     ?? /\b(Ultra [3579])\s?(?:Processor\s*)?-?\s?(\d{3}[a-z]{0,2})\b/i.exec(text) ?? /\bCore\W{0,3}([3579])\s?-?\s?(\d{3}[a-z]{0,2})\b/i.exec(text)
   const ryzen = /\bRyzen\W{0,3}(?:AI\s*)?(\d)\s*(?:PRO\s*)?(\d{3,4}[a-z]{0,2})\b/i.exec(text)
+  const os = /\bfree\s?dos\b/i.exec(text)?.[0] ?? /\bubuntu\b/i.exec(text)?.[0] ?? /\bwindows\s?1[01]\s?(?:pro|home|famille)/i.exec(text)?.[0].replace(/windows\s?(1[01])\s?/i, "Windows $1 ")
+  const inches = /\b([1-3]\d(?:[.,]\d{1,2})?)\s?(?:''|"|”|″|(?:pouces|inch)\b)/i.exec(text)?.[1]
   return {
     ram: ram ? capacity(ram + " Go") : undefined,
     // Deux disques ou plus : la capacité totale n’est pas comparable.
     storage: disks.length === 1 ? disks[0] : undefined,
     processor: chip ? processor("Intel Core " + chip[1]) : ryzen ? "AMD Ryzen " + ryzen[1] : undefined,
     model: (chip ?? ryzen)?.[2].toUpperCase(),
+    system: system(os?.replace(/free\s?dos/i, "FreeDOS")),
+    screen: inches?.replace(".", ",").replace(/,0$/, ""),
   }
 }
 
@@ -38,7 +42,8 @@ export function compare(product: { name: string; description: string | null }, s
   const conflicts: Conflict[] = []
   const groups = new Set<number>()
   const kept = { ...attributes }
-  if (kindOf(sheet.category) !== "computer") return { attributes: kept, conflicts, groups, unread: [] as string[] }
+  const kind = kindOf(sheet.category)
+  if (kind !== "computer" && kind !== "monitor") return { attributes: kept, conflicts, groups, unread: [] as string[] }
   const said = readDesignation(product.name, product.description)
   const differ = (id: string, name: string, designation: string, source: string, hidden: number[]) => {
     conflicts.push({ name, designation, source })
@@ -46,6 +51,16 @@ export function compare(product: { name: string; description: string | null }, s
     // La valeur de la désignation est lue par lib/catalogue/specs.ts : celle d’Icecat n’est pas enregistrée.
     delete kept[id]
   }
+  // « 24 pouces » pour 23,8 est un arrondi, pas un écart.
+  const screen = attributes["attr-screen"]?.replace(" pouces", "")
+  const size = (text: string) => Number(text.replace(",", "."))
+  if (said.screen && screen && Math.abs(size(said.screen) - size(screen)) > 0.5) {
+    differ("attr-screen", "Taille d’écran", said.screen + " pouces", screen + " pouces", [5])
+    for (const key of ["attr-resolution", "attr-refresh", "attr-panel"]) delete kept[key]
+  }
+  if (kind === "monitor") return { attributes: kept, conflicts, groups, unread: said.screen && screen ? [] : ["la taille d’écran"] }
+  const os = attributes["attr-os"]
+  if (said.system && os && said.system !== os) differ("attr-os", "Système", said.system, os, [90])
   const ram = attributes["attr-ram"]
   if (said.ram && ram && said.ram !== ram) differ("attr-ram", "Mémoire RAM", said.ram, ram, [3])
   const storage = attributes["attr-storage"]

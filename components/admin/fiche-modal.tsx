@@ -55,7 +55,7 @@ function Detail({ detail, ready, onClose, onChange, onDetail }: { detail: SheetD
       <div>
         <p className="font-display text-lg font-bold leading-snug">{detail.name}</p>
         <p className="mt-1 text-[13px] text-steel">{[detail.sku, detail.brand, detail.reference && "réf. fabricant " + detail.reference].filter(Boolean).join(" · ")}</p>
-        <p className="mt-2 max-h-32 overflow-y-auto text-sm text-[#39516a] [overflow-wrap:anywhere]">{detail.designation}</p>
+        <p className="mt-2 text-sm text-[#39516a] [overflow-wrap:anywhere]">{detail.designation}</p>
         {detail.title && detail.state !== "absent" && <p className="mt-2 text-sm"><span className="text-steel">Fiche Icecat {detail.sourceId} : </span><b className="font-display">{detail.title}</b></p>}
       </div>
 
