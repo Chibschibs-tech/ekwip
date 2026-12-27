@@ -19,7 +19,7 @@ export function technicalSheet(attributes: { id: string; name: string; value: st
   const functions = facts.find(item => item.id === "attr-print-functions")
   const said = new Set(attributes.flatMap(item => splitValues(item.value)).map(value => plain(value).toLowerCase()))
   const others: string[] = []
-  for (const line of lines.flatMap(line => parts(line, subjects(line, known).length))) {
+  for (const line of lines.flatMap(line => parts(line, subjects(line, known)))) {
     // « 144 Hz » ou « Garantie 1 an » : la fiche le dit déjà.
     if (known.some(id => remainder(line, id, values) === "") || said.has(plain(line).toLowerCase())) continue
     if (functions && JOBS.test(plain(line))) { functions.detail = [functions.detail, line.toLowerCase()].filter(Boolean).join(", "); continue }
@@ -29,18 +29,21 @@ export function technicalSheet(attributes: { id: string; name: string; value: st
     const fact = more.length || aside ? undefined : facts.find(item => item.id === id)
     const rest = fact ? remainder(line, id, values) : ""
     if (fact && !fact.detail && rest.length <= (id === "attr-processor" ? 170 : 90)) fact.detail = rest
+    // « up to 4.5 GHz », « 8 cores », « 8 Threads » : trois lignes pour un même processeur.
+    else if (fact?.detail && id === "attr-processor" && fact.detail.length + rest.length <= 170) fact.detail += ", " + rest
     else others.push(line)
   }
   return { facts, others }
 }
 
 /** Sépare les sujets réunis par des barres obliques (« 16GB DDR5/ 512GB SSD »), hors parenthèses et sans couper « 5600 MT/s ». */
-function parts(line: string, subjects: number) {
-  if (!subjects || !line.includes("/")) return [line]
+function parts(line: string, found: string[]) {
+  // « 10C / 16T, P-core 2.4 / 4.9GHz » décrit un seul processeur.
+  if (!line.includes("/") || found.every(id => id === "attr-processor")) return [line]
   let depth = 0
   const visible = [...line].map(char => { if (char === ")") depth--; const shown = depth === 0; if (char === "(") depth++; return shown ? char : "_" }).join("")
   if (depth !== 0) return [line]
-  const cut = subjects > 1 ? /(?<!\b(?:MT|cd|Go|\w))\/(?!\w\b)/g : /(?<=\s)\/|\/(?=\s)|(?<=[a-z™®])\/(?=[A-Z][a-zé]{3})/g
+  const cut = found.length > 1 ? /(?<!\b(?:MT|cd|Go|\w))\/(?!\w\b)/g : /(?<=\s)\/|\/(?=\s)|(?<=[a-z™®])\/(?=[A-Z][a-zé]{3})/g
   const cuts = [-1, ...[...visible.matchAll(cut)].map(match => match.index), line.length]
   return cuts.slice(1).map((end, index) => line.slice(cuts[index] + 1, end).trim()).filter(Boolean)
 }
@@ -74,7 +77,7 @@ const SAID: Record<string, (values: Map<string, string>) => RegExp[] | RegExp> =
 }
 /** Ce qui rattache une ligne à un sujet, même quand la valeur y est écrite autrement (« 2x 16 Go DDR5 »). */
 const ABOUT: Record<string, RegExp> = {
-  "attr-processor": /^(?:processeur )?(?:intel |amd )?(?:core\b|ultra ?[579]|i[3579]\b|ryzen\b|celeron\b|xeon\b)/i,
+  "attr-processor": /^(?:processeur )?(?:intel |amd )?(?:core\b|ultra ?[579]|i[3579]\b|ryzen\b|celeron\b|xeon\b)|^(?!.*(?:wi-?fi|802\.11|DDR)).*(?:\bGHz\b|\b(?:cores?|coeurs|cœurs|threads)\b)/i,
   "attr-ram": /\b(?:LP)?DDR[345]|\bRAM\b/i, "attr-storage": /SSD\b|\bNVMe\b|\bHDD\b|\bdisque dur\b/i,
   "attr-gpu": /\bgeforce\b|\b[RG]TX\b|\bcarte graphique\b|^(?:intel )?(?:UHD|iris|arc)\b|\bintel (?:UHD|iris|arc|graphics)\b|\bradeon\b/i,
   "attr-os": /\b(?:windows|win) ?1[01]\b|\bubunt[ou]\b|\bfree ?dos\b/i, "attr-warranty": /\bga?rantie\b/i,

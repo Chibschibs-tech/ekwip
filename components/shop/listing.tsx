@@ -105,7 +105,8 @@ export function Listing({ path, result, categories = [], currentCategory, brand,
                     <li key={item.key}>
                       <Link href={path + item.query} scroll={false} rel="nofollow" aria-label={`Retirer le filtre ${item.name} : ${item.label}`} className="group/puce flex min-h-[44px] items-center">
                         <span className="flex items-center gap-1.5 rounded-lg bg-[#dceaf6] py-1.5 pl-3 pr-2 text-[14px] text-navy group-hover/puce:bg-[#c5dcef]">
-                          <span><span className="text-steel">{item.name} :</span> <b className="font-bold">{item.label}</b></span><X className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          {/* Sur téléphone, la valeur suffit, sauf « Oui » et « Non ». */}
+                          <span><span className={"text-steel " + (/^(?:Oui|Non)$/.test(item.label) ? "" : "max-sm:hidden")}>{item.name} : </span><b className="font-bold">{item.label}</b></span><X className="h-4 w-4 shrink-0" aria-hidden="true" />
                         </span>
                       </Link>
                     </li>

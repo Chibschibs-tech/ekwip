@@ -246,15 +246,18 @@ test("Attributs de l’administration : ajoutés, masqués ou limités à des ca
 
 test("Fiche technique : caractéristiques d’abord, sans répétition", () => {
   const attributes = [["attr-usage", "Usage", "Professionnel"], ["attr-processor", "Processeur", "Intel Core i5"], ["attr-ram", "Mémoire RAM", "16 Go"], ["attr-storage", "Stockage", "512 Go SSD"], ["attr-screen", "Taille d’écran", "14 pouces"], ["attr-gpu", "Carte graphique", "Intégrée"], ["attr-os", "Système", "Ubuntu"], ["attr-warranty", "Garantie", "3 ans"], ["attr-resolution", "Définition", "WUXGA"], ["attr-panel", "Type de dalle", "IPS"], ["attr-refresh", "Fréquence", "60 Hz"]].map(([id, name, value]) => ({ id, name, value }))
-  const { facts, others } = technicalSheet(attributes, ["16GB DDR5 5600 MT/s (2 x 8 Go)/ 512GB SSD M.2 2230", "14\"", "FHD+", "IPS", "60Hz", "antireflet", "webcam FHD /Intel® Arc™/ Wi-Fi 6E", "Ubuntu 24.04 LTS", "Garantie 3ans", "HDMI 2.1 (4K / 60 Hz)"], "Core i5-1335U")
+  const { facts, others } = technicalSheet(attributes, ["16GB DDR5 5600 MT/s (2 x 8 Go)/ 512GB SSD M.2 2230", "14\"", "FHD+", "IPS", "60Hz", "up to 4.6 GHz", "10 cores", "antireflet", "webcam FHD /Intel® Arc™/ Wi-Fi 6E", "Ubuntu 24.04 LTS", "Garantie 3ans", "HDMI 2.1 (4K / 60 Hz)"], "Core i5-1335U")
   const detail = Object.fromEntries(facts.map(fact => [fact.id, fact.detail]))
   assert.equal(facts[1].value, "Intel Core i5-1335U")
+  assert.equal(detail["attr-processor"], "up to 4.6 GHz, 10 cores")
   assert.equal(detail["attr-ram"], "DDR5 5600 MT/s (2 x 8 Go)")
   assert.equal(detail["attr-storage"], "M.2 2230")
   assert.equal(detail["attr-gpu"], "Intel Arc")
   assert.equal(detail["attr-os"], "24.04 LTS")
   assert.equal(detail["attr-resolution"], "1920 × 1200")
   assert.deepEqual(others, ["antireflet", "webcam FHD", "Wi-Fi 6E", "HDMI 2.1 (4K / 60 Hz)"])
+  const cores = "10C (6P + 4E) / 16T, P-core 2.4 / 4.9GHz, 24 Mo"
+  assert.equal(technicalSheet(attributes, [cores]).facts[1].detail, cores)
   assert.deepEqual(technicalSheet([], ["USB 2.0", "Noir"]), { facts: [], others: ["USB 2.0", "Noir"] })
 })
 
