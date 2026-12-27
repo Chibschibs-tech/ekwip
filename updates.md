@@ -47,7 +47,9 @@ Dans cet ordre.
 
 **Boutique.** Pages rendues par le serveur, adresse canonique propre à chaque fiche, recherche, filtres, marques, panier, commande et liste de besoins revus d’abord pour le téléphone. Les désignations coupées par l’import sont remises en forme à l’affichage, sans modifier la base. Une modification dans l’administration est publiée aussitôt.
 
-**Vitrine.** Direction artistique, positionnement et menu inchangés. Images adaptées au téléphone, simulateur Rento corrigé (son dernier champ passait sous « Réinitialiser ») et relié à une demande préremplie, mentions légales complétées, page `/conditions-de-commande`.
+**Vitrine.** Direction artistique et positionnement inchangés. « Boutique » entre au menu, et une section de l’accueil y mène, avec un accès direct à quatre familles. Images adaptées au téléphone, simulateur Rento corrigé (son dernier champ passait sous « Réinitialiser ») et relié à une demande préremplie, mentions légales complétées, page `/conditions-de-commande`.
+
+**Rento dans la boutique.** Les produits qui peuvent se louer portent « Aussi en location Rento » dans les listes. La fiche et le panier proposent « Demander un loyer », qui ouvre le formulaire Contact avec les produits et les quantités. Un filtre les réunit (`/boutique?location=1`), et `/rento` y renvoie. Aucun loyer n’est affiché.
 
 **Code.** 131 erreurs de types ramenées à zéro et contrôle rétabli dans le build. Suppression du code sans usage, du blog fictif et des anciens documents d’état ; l’historique Git les conserve. Commandes et organisation : `README.md`.
 
@@ -56,10 +58,12 @@ Dans cet ordre.
 - **Stock.** Tous les produits importés ont un stock de 10 par défaut. Le site n’affiche donc plus de quantité et accepte une commande supérieure ; « Nous confirmons la disponibilité et le délai » la remplace. Un stock à zéro bloque la commande.
 - **Livraison.** 50 DH, offerte dès 1 000 DH HT : règle reprise de l’ancien code, dans `lib/commerce.ts`.
 - **Promesses retirées**, faute de source : délais de livraison, garanties, retrait sur place, carte à la livraison. Règlements proposés : à la livraison ou par virement.
+- **Produits proposés en location** : règle de `lib/catalogue/rento.ts`, à partir du nom du produit et du prix. Ordinateurs et stations, téléphones et tablettes, écrans, imprimantes, à partir de 1 000 DH HT : 365 des 723 produits du fichier importé. Consommables, accessoires, réseau, serveurs, onduleurs, téléviseurs et vidéoprojecteurs n’en font pas partie. Le seuil et les familles sont des hypothèses.
+- **Loyers** : la base contient cinq produits `rent` avec un loyer mensuel, qui ressemblent à des données d’essai. Ils ne sont pas publiés.
 - **Référence fournisseur** : utilisable dans la recherche, jamais affichée.
 - **Blog** : articles et auteurs fictifs retirés, `/blog` renvoie vers `/expertises`.
 - **Un seul compte d’administration**, défini par les variables Vercel. Changer `SESSION_SECRET` ferme toutes les sessions.
-- **« Marques »** ajouté au menu de la boutique, pas à celui de la vitrine.
+- **« Marques »** est au menu de la boutique, pas à celui de la vitrine.
 - L’accusé de commande reprend les articles et le total.
 
 ## Questions ouvertes
@@ -82,7 +86,7 @@ Dans cet ordre.
 
 ## Repères
 
-- Vitrine : les entrées publiées figurent dans `vitrine/navigation.mjs`. `/equipements` compare achat et location. Rento reste sur le site, sans autre domaine ; c’est la seule entrée matériel du menu de la vitrine. Ne pas réappliquer d’anciennes versions de l’accueil ou de Rento.
+- Vitrine : les entrées publiées figurent dans `vitrine/navigation.mjs`. `/equipements` compare achat et location. Rento reste sur le site, sans autre domaine ; le menu de la vitrine mène aussi à la boutique. Ne pas réappliquer d’anciennes versions de l’accueil ou de Rento.
 - Images et polices : les sources de `vitrine/assets` sont en base64 pour le transport texte. Next les restaure dans `public/vitrine` au démarrage ou à la compilation. Polices sous licence OFL.
 - Commandes : le numéro suit `ORD-année-rang`. Un second envoi du même panier ne crée pas de doublon. Le reçu ne valide ni règlement ni livraison.
 

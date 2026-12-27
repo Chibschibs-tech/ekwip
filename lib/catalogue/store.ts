@@ -2,6 +2,7 @@ import "server-only"
 import { unstable_cache } from "next/cache"
 import { sql } from "../db"
 import { describeProduct, highlights, searchable, splitSupplierReference } from "./text"
+import { rentoFamily } from "./rento"
 
 export type Ref = { name: string; slug: string }
 export type Category = Ref & { id: string; description: string | null; image: string | null; order: number; count: number }
@@ -17,6 +18,8 @@ export type ProductSummary = {
   compareAt: number | null
   image: string | null
   orderable: boolean
+  /** Peut aussi se louer avec Rento : voir lib/catalogue/rento.ts. */
+  rentable: boolean
   featured: boolean
   highlights: string[]
   category: Ref | null
@@ -145,6 +148,7 @@ async function load(): Promise<Catalogue> {
         id: p.id, slug: p.slug, name: text.name, sku: p.sku, price,
         compareAt: compareAt && compareAt > price ? compareAt : null,
         image, orderable: Number(p.stock_quantity) > 0, featured: p.is_featured === true,
+        rentable: rentoFamily({ name: p.name, category: category?.name ?? null, price }) !== null,
         highlights: computer ? highlights(p.name, p.description) : [],
         category: category ? { name: category.name, slug: category.slug } : null,
         brand: brand ? { name: brand.name, slug: brand.slug } : null,

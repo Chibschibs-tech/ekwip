@@ -3,6 +3,7 @@ import { test } from "node:test"
 import { parseCsv } from "../components/admin/sheet"
 import { parseAmount, readSheetRow } from "../lib/admin/products"
 import { banner, brand, product } from "../lib/admin/schemas"
+import { rentoFamily, rentoRequest } from "../lib/catalogue/rento"
 import { readFilters, searchCatalogue, toQuery } from "../lib/catalogue/search"
 import { publicImage, type Catalogue, type ProductDetail } from "../lib/catalogue/store"
 import { describeProduct, highlights, searchable, splitDesignation } from "../lib/catalogue/text"
@@ -94,4 +95,36 @@ test("Administration : les contenus dangereux sont refusés", () => {
   for (const bad of [{ price: 0 }, { price: "abc" }, { images: ["data:image/svg+xml;base64,AAAA"] }, { images: ["javascript:alert(1)"] }, { stockQuantity: -1 }]) assert.equal(product.safeParse({ ...base, ...bad }).success, false)
   assert.equal(banner.safeParse({ title: "A", image: "/a.jpg", link: "javascript:alert(1)" }).success, false)
   assert.equal(brand.safeParse({ name: "A", website: "http://exemple.com" }).success, false)
+})
+
+test("Location Rento : proposée selon le produit réel, pas selon sa seule catégorie", () => {
+  const family = (name: string, category: string, price = 3000) => rentoFamily({ name, category, price })
+  assert.equal(family("HP 250 G10 intel core i5-1334U", "Ordinateurs portables"), 0)
+  assert.equal(family("SAMSUNG Smartphone A56 6", "Multimédia"), 1)
+  assert.equal(family("SAMSUNG TAB A9+ 5G 11\"", "Multimédia"), 1)
+  assert.equal(family("Lenovo ThinkVision S27i-30 27'' Moniteur", "Ordinateurs de bureau"), 2)
+  assert.equal(family("EPSON ECOTANK L3250 A4 à réservoir d’encre multifonction", "Imprimantes"), 3)
+  assert.equal(family("HP multifonction Jet d’encre HP DeskJet Plus Ink Advantage 6075", "Imprimantes"), 3)
+  for (const [name, category] of [["EPSON 103 ECOTANK BLACK INK BOTTLE", "Imprimantes"], ["CANON TONER BLACK CRG 057", "Imprimantes"],
+    ["HP SCANNER SCANJET PRO 3000 S4", "Imprimantes"], ["EPSON EB-FH52 3LCD", "Imprimantes"], ["DELL ECOLOOP URBAN BACKPACK", "Ordinateurs portables"],
+    ["DELL Pro Dock - WD25", "Ordinateurs portables"], ["PALIT VGA GTX1660TI", "Écrans et moniteurs"], ["LEADER 55'' LED 4K UHD TV", "Multimédia"],
+    ["CISCO Switch 24 ports", "Réseau"], ["DELL PowerEdge T150", "Serveurs"]]) assert.equal(family(name, category), null, name)
+  assert.equal(family("HP Laser 107a", "Imprimantes", 900), null)
+})
+
+test("Location Rento : demande préremplie, longueur bornée", () => {
+  const items = Array.from({ length: 30 }, (_, i) => ({ name: "Produit " + i + " " + "x".repeat(200), sku: "EK-" + i, quantity: 2 }))
+  const query = new URLSearchParams(rentoRequest(items).split("?")[1])
+  assert.equal(query.get("sujet"), "rento")
+  assert.equal(query.getAll("materiel").length, 13)
+  assert.equal(query.getAll("materiel")[12], "36 autres équipements de mon panier")
+  assert.ok(rentoRequest(items).length < 2500)
+})
+
+test("Filtre location : conservé dans l’adresse et appliqué", () => {
+  const some = { ...catalogue, entries: [entry("Portable", "HP", 5000, { rentable: true }), entry("Câble", "HP", 90, { rentable: false })] } as Catalogue
+  const filters = readFilters({ location: "1" })
+  assert.equal(toQuery(filters), "?location=1")
+  assert.deepEqual(searchCatalogue(some, filters).products.map(p => p.name), ["Portable"])
+  assert.equal(searchCatalogue(some, readFilters({})).rentable, 1)
 })

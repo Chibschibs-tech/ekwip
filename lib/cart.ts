@@ -1,6 +1,7 @@
 import "server-only"
 import { sql } from "./db"
 import { publicImage } from "./catalogue/store"
+import { rentoFamily } from "./catalogue/rento"
 import { describeProduct } from "./catalogue/text"
 import { computeTotals, lineTotal, type CartLine, type PricedCart } from "./commerce"
 
@@ -28,6 +29,7 @@ export async function priceCart(items: CartItem[]): Promise<PricedCart> {
       id, slug: row.slug, sku: row.sku, name: describeProduct(row.name, row.description).name,
       image: publicImage(row.image, media) ?? publicImage(row.thumbnail, media), category: row.category ?? null,
       quantity, price, total: lineTotal(price, quantity), orderable: Number(row.stock_quantity) > 0,
+      rentable: rentoFamily({ name: row.name, category: row.category ?? null, price }) !== null,
     })
   }
   return { lines, missing: ids.filter(id => !found.has(id)), totals: computeTotals(lines.filter(line => line.orderable)) }

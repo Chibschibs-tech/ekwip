@@ -36,6 +36,7 @@ export function ProductCard({ product, priority = false, heading: Heading = "h2"
           {product.compareAt && <p className="text-[13px] text-steel"><span className="sr-only">Prix précédent : </span><s>{formatPrice(product.compareAt)} HT</s></p>}
           <p className="titre text-xl tabular-nums text-navy">{formatPrice(product.price)} <span className="font-sans text-sm font-normal text-steel">HT</span></p>
           <p className="text-[13px] tabular-nums text-steel">{formatPrice(withVat(product.price))} TTC</p>
+          {product.rentable && <p className="mt-1.5 text-[13px] font-bold text-blue">Aussi en location Rento</p>}
           <AddToCart product={cartItem(product)} label={product.orderable ? "Ajouter au panier" : "Ajouter à ma liste"} className="relative z-10 mt-3 min-h-[44px] w-full px-3 py-2 text-sm" />
         </div>
       </div>

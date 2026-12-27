@@ -11,12 +11,13 @@ type Result = ReturnType<typeof searchCatalogue>
 export function Listing({ path, filters, result, categories, currentCategory, showBrands = true, showSearch = true }: {
   path: string; filters: Filters; result: Result; categories?: Category[]; currentCategory?: string; showBrands?: boolean; showSearch?: boolean
 }) {
-  const { products, total, page, pages, brands, hasPromotions } = result
+  const { products, total, page, pages, brands, hasPromotions, rentable } = result
   const filtered = isFiltered(filters)
   // La marque choisie reste dans la liste même si les autres filtres n’en trouvent plus.
   const brandOptions = filters.brand && !brands.some(b => b.slug === filters.brand)
     ? [...brands, { name: filters.brand, slug: filters.brand, count: 0 }] : brands
   const advanced = filters.brand || filters.min !== null || filters.max !== null || filters.promo
+  const rentoOnly = toQuery(filters, { rento: !filters.rento })
 
   return (
     <section aria-labelledby="resultats" className="cadre py-8 lg:py-12">
@@ -65,6 +66,7 @@ export function Listing({ path, filters, result, categories, currentCategory, sh
                   <input type="checkbox" name="promo" value="1" defaultChecked={filters.promo} className="h-5 w-5 accent-[#13385c]" /> En promotion
                 </label>
               )}
+              {filters.rento && <input type="hidden" name="location" value="1" />}
               <button type="submit" className="bouton bouton-contour min-h-[46px] py-2">Appliquer</button>
             </div>
         </FilterPanel>
@@ -74,7 +76,16 @@ export function Listing({ path, filters, result, categories, currentCategory, sh
         <h2 id="resultats" className="text-lg" aria-live="polite">
           {total === 0 ? "Aucun produit" : `${total} produit${total > 1 ? "s" : ""}`}{filters.q && <> pour « {filters.q} »</>}
         </h2>
-        {filtered && <Link href={path} className="lien text-[15px]">Effacer les filtres</Link>}
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          {rentable > 0 && (
+            <Link href={path + rentoOnly} scroll={false} aria-current={filters.rento ? "true" : undefined}
+              className="group flex min-h-[44px] items-center gap-2.5 text-[15px] text-navy">
+              <span aria-hidden="true" className="relative h-6 w-10 rounded-full bg-[#b6c6d5] transition-colors after:absolute after:left-[3px] after:top-[3px] after:h-[18px] after:w-[18px] after:rounded-full after:bg-white after:transition-transform group-aria-[current=true]:bg-blue group-aria-[current=true]:after:translate-x-4" />
+              Aussi en location Rento
+            </Link>
+          )}
+          {filtered && <Link href={path} className="lien text-[15px]">Effacer les filtres</Link>}
+        </div>
       </div>
 
       {products.length > 0 ? (

@@ -313,3 +313,8 @@ html:has(#vitrine){scroll-padding-top:90px;-webkit-text-size-adjust:100%}
 @media(max-width:640px),(min-width:881px) and (max-width:1120px){#vitrine #brief .pair{grid-template-columns:minmax(0,1fr)}}
 #vitrine .chooser .example{font-size:clamp(22px,1.85vw,30px);letter-spacing:-.038em;line-height:1.22}#vitrine .chooser .example+p{margin-top:17px;font-size:inherit;max-width:none}
 #vitrine .ledger .btn{margin-top:22px;width:100%}
+#vitrine .shop{align-items:center}#vitrine .doors{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#vitrine .doors a{display:grid;grid-template-columns:1fr auto;align-items:end;gap:26px 12px;padding:22px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(115deg,#f0f5fa,#fbfcfe 64%);color:var(--navy);transition:border-color .2s}
+#vitrine .doors a:hover{border-color:var(--blue)}#vitrine .doors a>svg:first-child{grid-column:1/-1;color:var(--blue)}#vitrine .doors b{font-size:clamp(16px,1.25vw,20px);line-height:1.25;letter-spacing:-.02em}
+@media(max-width:760px){#vitrine .doors{gap:10px;margin-top:28px}#vitrine .doors a{padding:16px;gap:16px 8px}}
+@media(max-width:360px){#vitrine .doors a{grid-template-columns:1fr}#vitrine .doors a>svg:last-child{display:none}}

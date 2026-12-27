@@ -23,6 +23,7 @@ export type CartLine = {
   price: number
   total: number
   orderable: boolean
+  rentable: boolean
 }
 export type Totals = { subtotal: number; vat: number; shipping: number; total: number }
 export type PricedCart = { lines: CartLine[]; missing: string[]; totals: Totals }

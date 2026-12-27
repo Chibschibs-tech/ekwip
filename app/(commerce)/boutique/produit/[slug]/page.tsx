@@ -5,6 +5,7 @@ import { ProductPurchase } from "@/components/shop/add-to-cart"
 import { Breadcrumb } from "@/components/shop/breadcrumb"
 import { Gallery } from "@/components/shop/gallery"
 import { cartItem, discount, ProductCard } from "@/components/shop/product-card"
+import { RentoOffer } from "@/components/shop/rento-offer"
 import { getCatalogue, toSummary, type ProductDetail } from "@/lib/catalogue/store"
 import { formatPrice, FREE_SHIPPING_FROM, SHIPPING_FEE, withVat } from "@/lib/commerce"
 import { jsonLd, organization, site, whatsapp } from "@/lib/site"
@@ -83,6 +84,8 @@ export default async function ProductPage(props: Props) {
             </div>
 
             <div className="mt-6"><ProductPurchase product={cartItem(toSummary(product))} orderable={product.orderable} /></div>
+
+            {product.rentable && <RentoOffer items={[{ name: product.name, sku: product.sku, quantity: 1 }]} className="mt-6" />}
 
             <dl className="mt-7 divide-y divide-line rounded-2xl border border-line text-[15px]">
               <div className="p-4"><dt className="titre">Disponibilité</dt><dd className="mt-0.5 text-steel">Nous confirmons le stock et le délai avant toute expédition.</dd></div>

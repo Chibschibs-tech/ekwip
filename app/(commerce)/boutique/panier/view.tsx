@@ -4,6 +4,7 @@ import { ShoppingCart } from "lucide-react"
 import Link from "next/link"
 import { CartLines, TotalsTable } from "@/components/shop/cart-lines"
 import { useHydrated, usePricedCart } from "@/components/shop/cart-store"
+import { RentoOffer } from "@/components/shop/rento-offer"
 
 export function CartView() {
   const hydrated = useHydrated()
@@ -21,11 +22,16 @@ export function CartView() {
     )
   }
 
+  const rentable = view.lines.filter(line => line.rentable)
+
   return (
     <div className="cadre py-7 lg:py-12">
       <h1 className="text-3xl lg:text-5xl">Panier</h1>
       <div className="mt-6 grid gap-7 lg:mt-9 lg:grid-cols-[1fr_380px] lg:gap-10">
-        <section aria-label="Articles" className="panneau"><CartLines view={view} items={items} /></section>
+        <div>
+          <section aria-label="Articles" className="panneau"><CartLines view={view} items={items} /></section>
+          {rentable.length > 0 && <RentoOffer items={rentable} className="mt-5" />}
+        </div>
         <section aria-labelledby="total" className="panneau bg-mist lg:sticky lg:top-[106px] lg:self-start">
           <h2 id="total" className="mb-4 text-xl">Récapitulatif</h2>
           <TotalsTable totals={view.totals} pending={!confirmed && !failed} />

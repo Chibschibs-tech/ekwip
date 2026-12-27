@@ -130,7 +130,7 @@ export function usePricedCart() {
   const confirmed = check.key === key ? check.cart : null
   const view = useMemo<PricedCart>(() => {
     if (confirmed) return confirmed
-    const lines = items.map(({ quantity, price, ...item }) => ({ ...item, quantity, price, total: lineTotal(price, quantity), orderable: true }))
+    const lines = items.map(({ quantity, price, ...item }) => ({ ...item, quantity, price, total: lineTotal(price, quantity), orderable: true, rentable: false }))
     return { lines, missing: [], totals: computeTotals(lines) }
   }, [confirmed, items])
 

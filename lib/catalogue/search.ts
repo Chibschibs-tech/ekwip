@@ -5,7 +5,7 @@ export const PAGE_SIZE = 24
 export const SORTS = { selection: "Notre sélection", nom: "Nom, de A à Z", "prix-croissant": "Prix croissant", "prix-decroissant": "Prix décroissant" } as const
 export type Sort = keyof typeof SORTS
 
-export type Filters = { q: string; brand: string; min: number | null; max: number | null; promo: boolean; sort: Sort; page: number }
+export type Filters = { q: string; brand: string; min: number | null; max: number | null; promo: boolean; rento: boolean; sort: Sort; page: number }
 type Params = Record<string, string | string[] | undefined>
 
 const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) ?? ""
@@ -23,6 +23,7 @@ export function readFilters(params: Params): Filters {
     min: amount(one(params.min)),
     max: amount(one(params.max)),
     promo: one(params.promo) === "1" || one(params.filter) === "promotions",
+    rento: one(params.location) === "1",
     sort: Object.hasOwn(SORTS, sort) ? sort as Sort : "selection",
     page: Math.max(1, Math.min(9999, Math.trunc(Number(one(params.page))) || 1)),
   }
@@ -36,13 +37,14 @@ export function toQuery(filters: Filters, changes: Partial<Filters> = {}): strin
   if (f.min !== null) query.set("min", String(f.min))
   if (f.max !== null) query.set("max", String(f.max))
   if (f.promo) query.set("promo", "1")
+  if (f.rento) query.set("location", "1")
   if (f.sort !== "selection") query.set("tri", f.sort)
   if (f.page > 1) query.set("page", String(f.page))
   const text = query.toString()
   return text ? "?" + text : ""
 }
 
-export const isFiltered = (f: Filters) => Boolean(f.q || f.brand || f.promo || f.min !== null || f.max !== null)
+export const isFiltered = (f: Filters) => Boolean(f.q || f.brand || f.promo || f.rento || f.min !== null || f.max !== null)
 
 export function searchCatalogue(catalogue: Catalogue, filters: Filters, scope: { category?: string; brand?: string } = {}) {
   const terms = searchable(filters.q).split(" ").filter(Boolean)
@@ -52,6 +54,7 @@ export function searchCatalogue(catalogue: Catalogue, filters: Filters, scope: {
   const matches = inScope.filter(({ detail, index }) =>
     terms.every(term => index.includes(term)) &&
     (!filters.promo || detail.compareAt !== null) &&
+    (!filters.rento || detail.rentable) &&
     (filters.min === null || detail.price >= filters.min) &&
     (filters.max === null || detail.price <= filters.max))
 
@@ -82,5 +85,6 @@ export function searchCatalogue(catalogue: Catalogue, filters: Filters, scope: {
     products: products.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
     brands: [...brands.values()].sort((a, b) => a.name.localeCompare(b.name, "fr")),
     hasPromotions: inScope.some(({ detail }) => detail.compareAt !== null),
+    rentable: inScope.filter(({ detail }) => detail.rentable).length,
   }
 }

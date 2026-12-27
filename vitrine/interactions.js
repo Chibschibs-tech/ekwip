@@ -139,10 +139,11 @@ if($('#kit')){
 }
 if($('#brief')&&$('#topic').value==='rento'){
  const q=new URLSearchParams(location.search);
- const selected=['Ordinateurs et stations de travail','Mobiles et tablettes','Écrans et périphériques','Impression','Encaissement SoftPOS'].map((s,i)=>{
+ const named=q.getAll('materiel').slice(0,13).map(s=>s.replace(/\s+/g,' ').trim().slice(0,160)).filter(Boolean).map(s=>'- '+s);
+ const selected=named.length?named:['Ordinateurs et stations de travail','Mobiles et tablettes','Écrans et périphériques','Impression','Encaissement SoftPOS'].map((s,i)=>{
   const n=Number(q.get('q'+i));return Number.isInteger(n)&&n>0&&n<=9999?s+' : '+n:''
  }).filter(Boolean);
- if(selected.length&&!$('#message').value)$('#message').value='Je souhaite une étude de location pour le parc suivant :\n'+selected.join('\n')+'\n\nVille(s) de livraison : \nDurée souhaitée : '+(/^(6|12|24|36)$/.test(q.get('duree'))?q.get('duree')+' mois':'')+'\nServices à prévoir : ';
+ if(selected.length&&!$('#message').value)$('#message').value=(named.length?'Je souhaite une étude de location pour le matériel suivant :\n':'Je souhaite une étude de location pour le parc suivant :\n')+selected.join('\n')+'\n\nVille(s) de livraison : \nDurée souhaitée : '+(/^(6|12|24|36)$/.test(q.get('duree'))?q.get('duree')+' mois':'')+'\nServices à prévoir : ';
 }
 if($('#calc')){
  const form=$('#calc');
