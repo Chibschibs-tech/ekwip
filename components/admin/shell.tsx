@@ -1,6 +1,6 @@
 "use client"
 
-import { BarChart3, FileSpreadsheet, FolderTree, Image as ImageIcon, Inbox, LogOut, Menu, Package, ShoppingCart, SlidersHorizontal, Tag, Users, X } from "lucide-react"
+import { BarChart3, FileCheck2, FileSpreadsheet, FolderTree, Image as ImageIcon, Inbox, LogOut, Menu, Package, ShoppingCart, SlidersHorizontal, Tag, Users, X } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useState, type ReactNode } from "react"
@@ -16,6 +16,7 @@ const sections = [
   { title: "Catalogue", links: [
     { name: "Produits", href: "/admin/catalogue/products", icon: Package },
     { name: "Import et export", href: "/admin/catalogue/products/import-export", icon: FileSpreadsheet },
+    { name: "Compléter les fiches", href: "/admin/catalogue/fiches", icon: FileCheck2 },
     { name: "Catégories", href: "/admin/catalogue/categories", icon: FolderTree },
     { name: "Marques", href: "/admin/catalogue/marques", icon: Tag },
     { name: "Attributs", href: "/admin/catalogue/attributs", icon: SlidersHorizontal },

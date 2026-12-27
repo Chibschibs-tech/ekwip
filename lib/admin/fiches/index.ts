@@ -2,7 +2,7 @@ import "server-only"
 import { createHash } from "node:crypto"
 import type { TechnicalGroup } from "../../catalogue/fiche"
 import { publicImage } from "../../catalogue/store"
-import { splitSupplierReference } from "../../catalogue/text"
+import { describeProduct, splitSupplierReference } from "../../catalogue/text"
 import { sql, type Row } from "../../db"
 import { HttpError } from "../../http"
 import { compare, type Conflict } from "./designation"
@@ -14,6 +14,11 @@ import { lookups } from "./references"
 
 export type State = "new" | "absent" | "proposed" | "published" | "refused"
 export type Absence = Reason | "no_reference" | "error"
+/** Même ordre partout : PostgreSQL ne garde pas celui des clés. */
+const ordered = (attributes: unknown) => Object.keys(NAMES).flatMap(key => {
+  const value = (attributes as Attributes | null)?.[key]
+  return value ? [{ key, value }] : []
+})
 export type Proposal = { attributes: Attributes; conflicts: Conflict[]; unread: string[]; groups: TechnicalGroup[]; category: string }
 
 /** Adresse publique d’une photo de fabricant. Elle ne change jamais de contenu : son identifiant est unique. */
@@ -44,12 +49,12 @@ export async function listSheets() {
       const own = images.get(row.id) ?? []
       const waiting = own.filter(photo => !photo.published)
       return {
-        id: row.id as string, name: row.name as string, sku: row.sku as string, slug: row.slug as string, categoryId: (row.category_id ?? "") as string,
+        id: row.id as string, name: describeProduct(row.name, row.description).name, sku: row.sku as string, slug: row.slug as string, categoryId: (row.category_id ?? "") as string,
         category: (row.category ?? "Sans catégorie") as string, brand: (row.brand ?? null) as string | null,
         reference: splitSupplierReference(row.description).reference ?? null,
         state: (row.state ?? "new") as State, reason: (row.reason ?? null) as Absence | null,
         title: (row.source_title ?? null) as string | null, found: row.found_code ? `${row.found_brand} ${row.found_code}` : null,
-        attributes: (row.attributes ?? {}) as Attributes, conflicts: (row.conflicts ?? []) as Conflict[], details: Number(row.details ?? 0),
+        values: ordered(row.attributes).map(item => item.value), conflicts: (row.conflicts ?? []) as Conflict[], details: Number(row.details ?? 0),
         photos: (row.state === "proposed" ? waiting : own.filter(photo => photo.published)).map(photo => photo.id as string),
         online: row.published_at !== null && row.published_at !== undefined, checkedAt: row.checked_at as string | null,
       }
@@ -74,15 +79,15 @@ export async function readDetail(id: string) {
   const applied = (row.applied ?? {}) as Attributes
   const proposal = row.proposal as Proposal | null
   return {
-    id: row.id as string, name: row.name as string, sku: row.sku as string,
+    id: row.id as string, name: describeProduct(row.name, row.description).name, sku: row.sku as string,
     designation: splitSupplierReference(row.description).text, reference: splitSupplierReference(row.description).reference ?? null,
     brand: (row.brand ?? null) as string | null, state: (row.state ?? "new") as State, reason: (row.reason ?? null) as Absence | null,
     search: { brand: (row.search_brand ?? "") as string, code: (row.search_code ?? "") as string },
     title: (row.source_title ?? null) as string | null, found: row.found_code ? `${row.found_brand} ${row.found_code}` : null, sourceId: (row.source_id ?? null) as string | null,
     online: Boolean(row.published_at), handPhotos: byHand(row.images).length,
     conflicts: proposal?.conflicts ?? [], unread: proposal?.unread ?? [], groups: proposal?.groups ?? [],
-    attributes: Object.entries(proposal?.attributes ?? {}).map(([key, value]) => ({
-      key, name: NAMES[key] ?? key, value,
+    attributes: ordered(proposal?.attributes).map(({ key, value }) => ({
+      key, name: NAMES[key], value,
       // Valeur présente dans la fiche produit et que cet écran n’a pas écrite.
       byHand: current[key] && current[key] !== applied[key] ? current[key] : null,
     })),
