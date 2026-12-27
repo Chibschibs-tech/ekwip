@@ -215,7 +215,7 @@ test("Adresses : lisibles, stables et compatibles avec les anciens liens", () =>
 
 test("Filtres actifs : chacun se retire seul", () => {
   const items = activeFilters(search({ q: "laptop", ram: "16-go,32-go", marque: "hp", min: "1000", max: "8000", location: "1" }))
-  assert.deepEqual(items.map(item => item.label), ["« laptop »", "HP", "16 Go", "32 Go", "de 1\u202f000 à 8\u202f000 DH", "Aussi en location"])
+  assert.deepEqual(items.map(item => item.label), ["« laptop »", "HP", "16 Go", "32 Go", "de 1\u202f000 à 8\u202f000 DH", "Aussi en location Rento"])
   assert.equal(items[2].query, "?q=laptop&marque=hp&ram=32-go&min=1000&max=8000&location=1")
   assert.equal(items[4].query, "?q=laptop&marque=hp&ram=16-go,32-go&location=1")
 })

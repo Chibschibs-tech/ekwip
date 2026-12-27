@@ -12,7 +12,7 @@ export const notices = {
   ['Éditeur et contact', `EKWIP SAS, 30 boulevard Rahal El Meskini, étage 2, appartement 5, Casablanca, Maroc.<br>${mail} · <a href="tel:+212660703622">+212 6 60 70 36 22</a>`],
   ['Identification', 'ICE : 003557447000077<br>Registre de commerce : 643273<br>Identifiant fiscal : 66075538<br>Taxe professionnelle : 34211525'],
   ['Hébergement', 'Ce site est hébergé sur la plateforme <a href="https://vercel.com/legal">Vercel</a>.'],
-  ['Offres et disponibilités', 'Le devis précise le matériel, les services, les prix, les modalités de règlement et les délais convenus. Les commandes de la boutique suivent les <a href="/conditions-de-commande">conditions de commande</a>. Les exemples du simulateur de location ne constituent pas une offre commerciale.'],
+  ['Offres et disponibilités', 'Le devis précise le matériel, les services, les prix, les modalités de règlement et les délais convenus. Les commandes de la boutique suivent les <a href="/conditions-de-commande">conditions de commande</a>. Les exemples du simulateur Rento ne constituent pas une offre commerciale.'],
   ['Contenus et marques', `Les marques et visuels appartiennent à leurs titulaires respectifs. Pour une précision ou une correction, écrivez à ${mail}.`],
   ['Informations personnelles', 'Consulter la <a href="/politique-confidentialite">politique de confidentialité</a>.']
  ]),
@@ -31,7 +31,7 @@ export const notices = {
   ['Livraison', `Pour une commande en ligne livrée au Maroc, la livraison coûte ${SHIPPING_FEE} DH. Elle est offerte à partir de ${FREE_SHIPPING_FROM.toLocaleString('fr-FR')} DH HT d’articles. Le délai est précisé dans la confirmation.`],
   ['Règlement', `Aucun paiement n’est demandé en ligne. Deux modes sont proposés : ${PAYMENT_METHODS.cash_on_delivery.label.toLowerCase()} ou ${PAYMENT_METHODS.bank_transfer.label.toLowerCase()}. Pour un virement, Ekwip vous transmet ses coordonnées bancaires avec la confirmation.`],
   ['Modifier ou annuler', 'Tant que la commande n’est pas confirmée, vous pouvez la modifier ou l’annuler en écrivant à <a href="mailto:sales@ekwip.ma">sales@ekwip.ma</a> avec son numéro.'],
-  ['Achats sur devis et location', 'Un achat sur devis ou une location suit les conditions écrites dans le devis ou le contrat correspondant.'],
+  ['Achats sur devis et location', 'Un achat sur devis ou une location Rento suit les conditions écrites dans le devis ou le contrat correspondant.'],
   ['Questions', `Écrivez à ${mail} ou appelez le <a href="tel:+212660703622">+212 6 60 70 36 22</a>.`]
  ])
 };

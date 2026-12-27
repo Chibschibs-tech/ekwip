@@ -12,7 +12,7 @@ const items = [{ productId: "demo", productName: "Ordinateur", quantity: 12, sku
 const d = contact.parse(payload)
 const ref = "EK-TEST"
 
-test("Location : deux destinataires, réponses et signatures, texte et HTML", () => {
+test("Rento : deux destinataires, réponses et signatures, texte et HTML", () => {
   const { notification, receipt } = messages(d, ref)
   assert.equal(notification.to, "sales@ekwip.ma")
   assert.equal(notification.replyTo, "test@example.com")
@@ -24,7 +24,7 @@ test("Location : deux destinataires, réponses et signatures, texte et HTML", ()
   for (const msg of [notification, receipt]) {
     assert.doesNotMatch(msg.html, /<script>/)
     assert.equal(msg.from, "Ekwip <contact@ekwip.ma>")
-    assert.match(msg.subject, /[Ll]ocation.*EK-TEST/)
+    assert.match(msg.subject, /Rento.*EK-TEST/)
     for (const content of [msg.text, msg.html]) {
       assert.match(content, /\+212 6 60 70 36 22/)
       assert.match(content, /sales@ekwip.ma/)

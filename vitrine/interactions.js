@@ -155,7 +155,7 @@ if($('#calc')){
    $('#buybar').style.width=$('#rentbar').style.width='0%';return
   }
   const {units,months,price,rent,upfront}=Object.fromEntries(new FormData(form));
-  $('#calc-cta').href=paths.contact+'?'+new URLSearchParams({sujet:'rento',q0:units,duree:months});
+  if($('#calc-cta'))$('#calc-cta').href=paths.contact+'?'+new URLSearchParams({sujet:'rento',q0:units,duree:months});
   const amount=v=>units*Math.round(v*100);
   const total=amount(price),fee=amount(rent),start=amount(upfront),first=start+fee;
   $('#purchase').textContent=money(total);$('#monthly').textContent=money(fee);

@@ -1,6 +1,6 @@
 # ekwip.ma
 
-Site d’EKWIP SAS : vitrine de conseil et d’ingénierie digitale, boutique de matériel informatique, location de matériel, espace client et administration.
+Site d’EKWIP SAS : vitrine de conseil et d’ingénierie digitale, boutique de matériel informatique, location Rento, espace client et administration.
 
 `updates.md` décrit l’état du site, les choix en cours et les opérations à prévoir. Le tenir à jour à chaque modification.
 

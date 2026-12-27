@@ -240,6 +240,6 @@ export function activeFilters({ filters, groups }: Pick<Result, "filters" | "gro
     }))),
     ...(min !== null || max !== null ? [{ key: "prix", name: "Prix HT", label: price, query: toQuery(filters, { min: null, max: null }) }] : []),
     ...(promo ? [{ key: "promo", name: "Offre", label: "En promotion", query: toQuery(filters, { promo: false }) }] : []),
-    ...(rento ? [{ key: "rento", name: "Offre", label: "Aussi en location", query: toQuery(filters, { rento: false }) }] : []),
+    ...(rento ? [{ key: "rento", name: "Offre", label: "Aussi en location Rento", query: toQuery(filters, { rento: false }) }] : []),
   ]
 }

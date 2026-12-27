@@ -12,7 +12,7 @@ const special = new Set(["sap", "salesforce", "migration"])
 export function metadataFor(id: Section): Metadata {
   const { title, description } = pageDetails(id)
   const url = origin + (id === "accueil" ? "" : paths[id])
-  const share = id === "rento" ? { ...site.shareImage, url: origin + "/images/partage-location.jpg", alt: "Ekwip Location, matériel informatique au mois" }
+  const share = id === "rento" ? { ...site.shareImage, url: origin + "/images/partage-rento.jpg", alt: "Rento par Ekwip, location informatique" }
     : id === "equipements" ? site.shopImage : site.shareImage
   return {
     title: { absolute: title }, description, keywords: null,

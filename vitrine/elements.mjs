@@ -3,8 +3,6 @@ export const icon=(name,size=18)=>`<svg width="${size}" height="${size}" viewBox
 export const tag=t=>`<div class="tag">${t}</div>`;
 export const link=(id,t,cls='link')=>`<a class="${cls}" href="${href(id)}">${t}</a>`;
 export const btn=(id,t,cls='primary')=>link(id,t,'btn '+cls);
-// Logo Ekwip suivi du nom de l’offre, sur le modèle « Uber Eats ».
-export const lockup=()=>`<span class="lockup"><img src="/images/logo-ekwip.webp" width="115" height="36" alt="Ekwip"><span>Location</span></span>`;
 // La boutique est une autre partie du site : un bouton, en dernier dans le menu.
 export const shopLink=(cls='')=>`<a class="btn shopLink ${cls}" href="/boutique">${icon('bag')}Boutique</a>`;
 export const caseBtn=()=>btn('cas',icon('play',19)+'Voir des exemples','secondary');
