@@ -1,6 +1,7 @@
 import {label} from './navigation.mjs';
 import {view,foot,navigation} from './views.mjs';
 import {pages} from './services.mjs';
+import {shopLink} from './elements.mjs';
 const meta={
  accueil:['Ekwip | Transformation digitale et logiciels métier au Maroc','Conseil en transformation digitale, logiciels de gestion sur mesure, automatisation, commerce en ligne et ingénierie du marketing digital à Casablanca.'],
  marketing:['Ingénierie du marketing digital et achat média au Maroc','Du catalogue aux ventes livrées : Ekwip structure vos campagnes Google Ads et Meta Ads, connecte le CRM et mesure la performance par produit.'],
@@ -30,7 +31,7 @@ export function markup(id) {
  return `<a class="skip" href="#main">Aller au contenu</a>
 <header><div class="wrap bar">
 <a href="/" class="brand" aria-label="Ekwip, accueil"><img src="/images/logo-ekwip.webp" width="115" height="36" alt="Ekwip"></a>
-<nav aria-label="Navigation principale" id="nav">${navigation(id)}</nav><div class="bar-actions"><a class="btn primary headCta" href="/contact"><span>Parler de mon projet</span><span>Mon projet</span></a><button id="hamb" aria-label="Menu" aria-controls="nav" aria-expanded="false"><i></i><i></i></button></div></div></header>
+<nav aria-label="Navigation principale" id="nav">${navigation(id)}</nav><div class="bar-actions"><a class="btn secondary headCta" href="/contact"><span>Parler de mon projet</span><span>Mon projet</span></a>${shopLink()}<button id="hamb" aria-label="Menu" aria-controls="nav" aria-expanded="false"><i></i><i></i></button></div></div></header>
 <main id="main" tabindex="-1">${view(id)}</main>
 <footer><div class="wrap"><div class="foot"><div><a href="/" class="brand" aria-label="Ekwip, accueil"><img src="/images/logo-ekwip.webp" width="115" height="36" alt="Ekwip"></a><p>Conseil et ingénierie digitale<br>Casablanca, Maroc</p></div>
 ${foot()}

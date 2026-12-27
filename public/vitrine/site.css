@@ -318,3 +318,6 @@ html:has(#vitrine){scroll-padding-top:90px;-webkit-text-size-adjust:100%}
 #vitrine .doors a:hover{border-color:var(--blue)}#vitrine .doors a>svg:first-child{grid-column:1/-1;color:var(--blue)}#vitrine .doors b{font-size:clamp(16px,1.25vw,20px);line-height:1.25;letter-spacing:-.02em}
 @media(max-width:760px){#vitrine .doors{gap:10px;margin-top:28px}#vitrine .doors a{padding:16px;gap:16px 8px}}
 @media(max-width:360px){#vitrine .doors a{grid-template-columns:1fr}#vitrine .doors a>svg:last-child{display:none}}
+#vitrine .bar-actions{gap:10px}#vitrine .shopLink{min-height:44px;padding:10px 18px;gap:8px;font-size:14px;background:var(--blue);color:#fff}#vitrine .shopLink:hover{background:var(--navy);transform:translateY(-2px)}#vitrine .shopLink.inMenu{display:none}
+@media(max-width:1160px){#vitrine .headCta span:first-child{display:none}#vitrine .headCta span+span{display:inline}#vitrine .shopLink{padding:10px 15px;font-size:13px}}
+@media(max-width:960px){#vitrine .bar-actions{gap:20px}#vitrine .bar-actions .shopLink{display:none}#vitrine .bar nav>.shopLink{display:flex;justify-content:center;min-height:52px;margin-top:20px;border:0;font-size:17px;color:#fff}#vitrine .bar nav>.shopLink:hover{color:#fff}}

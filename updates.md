@@ -47,7 +47,7 @@ Dans cet ordre.
 
 **Boutique.** Pages rendues par le serveur, adresse canonique propre à chaque fiche, recherche, filtres, marques, panier, commande et liste de besoins revus d’abord pour le téléphone. Les désignations coupées par l’import sont remises en forme à l’affichage, sans modifier la base. Une modification dans l’administration est publiée aussitôt.
 
-**Vitrine.** Direction artistique et positionnement inchangés. « Boutique » entre au menu, et une section de l’accueil y mène, avec un accès direct à quatre familles. Images adaptées au téléphone, simulateur Rento corrigé (son dernier champ passait sous « Réinitialiser ») et relié à une demande préremplie, mentions légales complétées, page `/conditions-de-commande`.
+**Vitrine.** Direction artistique et positionnement inchangés. Un bouton « Boutique », en dernier dans le menu, mène à la boutique ; « Parler de mon projet » passe en bouton clair. Une section de l’accueil y mène aussi, avec un accès direct à quatre familles. `shop.ekwip.ma` renvoie vers `/boutique` dès que le domaine est ajouté au projet Vercel. Images adaptées au téléphone, simulateur Rento corrigé (son dernier champ passait sous « Réinitialiser ») et relié à une demande préremplie, mentions légales complétées, page `/conditions-de-commande`.
 
 **Rento dans la boutique.** Les produits qui peuvent se louer portent « Aussi en location Rento » dans les listes. La fiche et le panier proposent « Demander un loyer », qui ouvre le formulaire Contact avec les produits et les quantités. Un filtre les réunit (`/boutique?location=1`), et `/rento` y renvoie. Aucun loyer n’est affiché.
 

@@ -1,8 +1,10 @@
 import {href,label} from './navigation.mjs';
-export const icon=(name,size=18)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${({down:'<path d="m6 9 6 6 6-6"/>',next:'<path d="m9 6 6 6-6 6"/>',prev:'<path d="m15 6-6 6 6 6"/>',play:'<circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4Z" stroke-width="1.4" fill="currentColor"/>',reset:'<path d="M3 12a9 9 0 1 0 3-7L3 8m0-6v6h6"/>'})[name]}</svg>`;
+export const icon=(name,size=18)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${({down:'<path d="m6 9 6 6 6-6"/>',next:'<path d="m9 6 6 6-6 6"/>',prev:'<path d="m15 6-6 6 6 6"/>',play:'<circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4Z" stroke-width="1.4" fill="currentColor"/>',bag:'<path d="M5 8h14l1 13H4L5 8Z"/><path d="M8.5 10.5V7a3.5 3.5 0 0 1 7 0v3.5"/>',reset:'<path d="M3 12a9 9 0 1 0 3-7L3 8m0-6v6h6"/>'})[name]}</svg>`;
 export const tag=t=>`<div class="tag">${t}</div>`;
 export const link=(id,t,cls='link')=>`<a class="${cls}" href="${href(id)}">${t}</a>`;
 export const btn=(id,t,cls='primary')=>link(id,t,'btn '+cls);
+// La boutique est une autre partie du site : un bouton, en dernier dans le menu.
+export const shopLink=(cls='')=>`<a class="btn shopLink ${cls}" href="/boutique">${icon('bag')}Boutique</a>`;
 export const caseBtn=()=>btn('cas',icon('play',19)+'Voir des exemples','secondary');
 // Chaque visuel existe en deux largeurs : <nom>petit.webp pour les cartes et les téléphones.
 const WIDTHS={chevron:[900,1280],rento:[720,1536],process:[720,1024],demand:[720,1024],modules:[720,1024]};

@@ -1,5 +1,5 @@
 import {label,areas,special} from './navigation.mjs';
-import {tag,link,image,sources,btn,icon,caseBtn,rows,details,banner,crumbs,lead} from './elements.mjs';
+import {tag,link,image,sources,btn,icon,shopLink,caseBtn,rows,details,banner,crumbs,lead} from './elements.mjs';
 import {pages} from './services.mjs';
 import {contact} from './contacts.mjs';
 const topics=[
@@ -114,7 +114,7 @@ export function view(id){
 export function navigation(id){
  const list=keys=>keys.map(k=>link(k,label(k),id===k?'active':'')).join('');
  return `<div class="drop"><button class="drop-trigger ${areas.concat(special).some(a=>a[0]===id)||id==='expertises'?'active':''}" aria-expanded="false" aria-controls="submenu">Expertises ${icon('down',15)}</button><div id="submenu" class="menu" hidden>
- <div>${tag('Conseil et technologie')}${list(['conseil','dev','erp','ia'])}${link('expertises','Toutes les expertises','active')}</div><div>${tag('Vente digitale')}${list(['marketing','commerce'])}</div></div></div>${list(['cas','methode'])}<a href="/boutique">Boutique</a>${list(['rento','equipe'])}`
+ <div>${tag('Conseil et technologie')}${list(['conseil','dev','erp','ia'])}${link('expertises','Toutes les expertises','active')}</div><div>${tag('Vente digitale')}${list(['marketing','commerce'])}</div></div></div>${list(['cas','methode','rento','equipe'])}${shopLink('inMenu')}`
 }
 export const foot=()=>`<div><b>Nos métiers</b>${['conseil','dev','erp','ia','marketing','commerce'].map(k=>link(k,label(k),'')).join('')}</div>
 <div><b>Ekwip</b>${['methode','cas','equipements','rento','equipe'].map(k=>link(k,label(k),'')).join('')}<a href="/boutique">Boutique</a><a href="/portail-client">Espace client</a></div>`;

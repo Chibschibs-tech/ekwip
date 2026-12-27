@@ -39,7 +39,11 @@ const nextConfig = {
     ]
   },
   async redirects() {
+    // shop.ekwip.ma est une adresse courte vers la boutique. Redirection temporaire : elle pourra devenir un vrai site.
+    const shop = { has: [{ type: 'host', value: 'shop.ekwip.ma' }], permanent: false }
     return [
+      { source: '/boutique/:path*', destination: 'https://ekwip.ma/boutique/:path*', ...shop },
+      { source: '/:path*', destination: 'https://ekwip.ma/boutique/:path*', ...shop },
       { source: '/tech', destination: '/expertises', permanent: true },
       { source: '/connect', destination: '/contact?sujet=connect', permanent: false },
       { source: '/catalogue', destination: '/boutique', permanent: true },
