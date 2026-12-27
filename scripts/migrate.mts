@@ -10,7 +10,7 @@ import postgres from "postgres"
 
 const STRUCTURE = ["001-create-schema", "001b-create-clients-table", "003-add-order-type-migration",
   "005-create-blog-posts-table", "006-update-banners-table", "007-families-categories-migration"]
-const SINCE = ["008-images-et-limites"]
+const SINCE = ["008-images-et-limites", "011-fiches"]
 
 const address = process.env.DATABASE_URL
 if (!address) throw new Error("DATABASE_URL n’est pas définie")

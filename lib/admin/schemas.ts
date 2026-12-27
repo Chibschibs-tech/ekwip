@@ -89,3 +89,11 @@ export const importRows = z.object({
   firstRow: z.number().int().positive().default(2),
   options: z.object({ productType, status: productStatus, createBrands: z.boolean() }),
 })
+
+// ---- Fiches des fabricants (lib/admin/fiches)
+export const sheetBatch = z.object({ mode: z.enum(["new", "absent", "old"]), since: z.coerce.date().optional() })
+export const sheetSearch = z.object({ brand: optional(100), code: optional(100) })
+export const sheetDecision = z.object({
+  action: z.enum(["publish", "refuse", "withdraw"]), ids: z.array(z.string().min(1).max(50)).min(1).max(100),
+  photos: z.array(z.string().max(50)).max(10).optional(), attributes: z.array(z.string().max(50)).max(50).optional(),
+})

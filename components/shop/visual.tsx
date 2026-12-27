@@ -25,6 +25,10 @@ export function CategoryIcon({ category, name, className }: { category: string |
   return <Icon aria-hidden="true" strokeWidth={1.8} className={cn("[&_*]:[vector-effect:non-scaling-stroke]", className)} />
 }
 
+const MAKER_PHOTO = /^\/media\/fiche\/[0-9a-f-]{36}\/0$/
+/** Une photo de fabricant existe aussi en 480 px : assez pour une carte ou une vignette, quatre fois plus légère. */
+const sized = (image: string, size: number) => (size <= 480 && MAKER_PHOTO.test(image) ? image.slice(0, -1) + "1" : image)
+
 /** Photo du produit, ou illustration de sa catégorie tant qu’aucune photo n’a été ajoutée. */
 export function ProductVisual({ image, name, category, className, priority = false, size = 480 }: {
   image: string | null; name: string; category: string | null | undefined; className?: string; priority?: boolean; size?: number
@@ -34,7 +38,7 @@ export function ProductVisual({ image, name, category, className, priority = fal
       <span className={cn("flex items-center justify-center overflow-hidden bg-white", className)}>
         {/* Les photos viennent de la base ou d’adresses saisies dans l’administration : pas d’optimisation à la volée. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={image} alt={name} width={size} height={size} loading={priority ? "eager" : "lazy"} decoding="async"
+        <img src={sized(image, size)} alt={name} width={size} height={size} loading={priority ? "eager" : "lazy"} decoding="async"
           fetchPriority={priority ? "high" : undefined} className="h-full w-full object-contain p-[6%]" />
       </span>
     )
