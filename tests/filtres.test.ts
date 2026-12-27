@@ -4,7 +4,7 @@ import { test } from "node:test"
 import { address } from "../lib/catalogue/address"
 import { activeFilters, facetsFrom, indexing, indexSpecs, isFiltered, offered, readFilters, searchCatalogue, toQuery, valueSlug } from "../lib/catalogue/search"
 import { technicalSheet } from "../lib/catalogue/sheet"
-import { ATTRIBUTES, PLANS, rank, readSpecs, specsOf, type AttributeId } from "../lib/catalogue/specs"
+import { ATTRIBUTES, HEIRS, PLANS, rank, readSpecs, specsOf, type AttributeId } from "../lib/catalogue/specs"
 import type { Catalogue, ProductDetail } from "../lib/catalogue/store"
 import { searchable } from "../lib/catalogue/text"
 
@@ -263,11 +263,22 @@ test("Fiche technique : caractéristiques d’abord, sans répétition", () => {
 
 test("Migration 009 : mêmes identifiants, adresses et catégories que le code", async () => {
   const script = await readFile(new URL("../scripts/009-caracteristiques.sql", import.meta.url), "utf8")
+  const proposed = Object.values(HEIRS).flat() // créées seulement par le script 012
   const rows = script.slice(script.indexOf("INSERT INTO attributes")).split("\n").filter(line => line.startsWith("  ('attr-"))
   assert.equal(rows.length, ATTRIBUTES.length)
   for (const [index, { id, name, param }] of ATTRIBUTES.entries()) {
     assert.ok(rows[index].startsWith(`  ('${id}', '${name}', '${param}', 'select', '["`), id)
     const categories = JSON.parse(/'(\[[^']*\])'\),?$/.exec(rows[index])![1])
-    assert.deepEqual(categories, Object.keys(PLANS).filter(category => PLANS[category].includes(id)).sort(), id)
+    assert.deepEqual(categories, Object.keys(PLANS).filter(category => PLANS[category].includes(id) && !proposed.includes(category)).sort(), id)
+  }
+})
+
+test("Classement proposé (012) : chaque nouvelle catégorie reprend les filtres prévus par le code", async () => {
+  const script = await readFile(new URL("../scripts/012-categories.sql", import.meta.url), "utf8")
+  const start = script.indexOf("reprise(")
+  assert.ok(start > 0)
+  const pairs = [...script.slice(start, script.indexOf("ajouts AS", start)).matchAll(/\('(cat-[a-z-]+)',\s*'(cat-[a-z-]+)'\)/g)].map(match => match.slice(1, 3))
+  for (const [origin, ids] of Object.entries(HEIRS)) for (const id of ids) {
+    assert.ok(pairs.some(([a, b]) => (a === origin && b === id) || (b === origin && a === id)), id)
   }
 })
