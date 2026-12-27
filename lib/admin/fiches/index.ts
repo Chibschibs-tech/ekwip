@@ -160,7 +160,7 @@ async function propose(target: Target, signal: AbortSignal): Promise<{ state: St
   if (codes.length && !codes.some(code => code.includes(asked) || asked.includes(code))) conflicts.push({ name: "Référence", designation: attempt.code, source: sheet.codes[0] })
   const hand = byHand(target.images).length > 0
   const proposal: Proposal = { attributes, conflicts, unread, groups: toTechnicalSheet(sheet, hidden), category: sheet.category.name }
-  const fingerprint = createHash("sha256").update(JSON.stringify([sheet.id, proposal, hand, sheet.images.slice(0, MAX_PHOTOS).map(image => image.address.split("?")[0])])).digest("hex")
+  const fingerprint = createHash("sha256").update(JSON.stringify([sheet.id, proposal, sheet.images.slice(0, MAX_PHOTOS).map(image => image.address.split("?")[0])])).digest("hex")
   if (fingerprint === target.fingerprint && target.state && target.state !== "absent") {
     await sql`UPDATE product_sheets SET checked_at = now(), reason = NULL WHERE product_id = ${target.id}`
     return { state: target.state, unchanged: true }

@@ -24,14 +24,14 @@ export function readDesignation(name: string, description: string | null) {
   const disks = [...new Set(DISKS.flatMap(pattern => [...text.matchAll(pattern)]).map(match => capacity(`${match[1]} ${/^t/i.test(match[2]) ? "To" : "Go"}`)!))]
   const chip = /\bCore\W{0,3}(?:(?:Processor|Processeur)\s*)?(i[3579])\s?-?\s?([a-z]?\d{3,5}[a-z]{0,2}\d?)\b/i.exec(text) ?? /\b(i[3579])\s?-\s?(\d{4,5}[a-z]{0,2}\d?)\b/i.exec(text)
     ?? /\b(Ultra [3579])\s?(?:Processor\s*)?-?\s?(\d{3}[a-z]{0,2})\b/i.exec(text) ?? /\bCore\W{0,3}([3579])\s?-?\s?(\d{3}[a-z]{0,2})\b/i.exec(text)
-  const ryzen = /\bRyzen\W{0,3}(?:AI\s*)?(\d)\s*(?:PRO\s*)?(\d{3,4}[a-z]{0,2})\b/i.exec(text)
+  const ryzen = /\bRyzen\W{0,3}((?:AI\s*)?\d)\s*(?:PRO\s*)?(\d{3,4}[a-z]{0,2})\b/i.exec(text)
   const os = /\bfree\s?dos\b/i.exec(text)?.[0] ?? /\bubuntu\b/i.exec(text)?.[0] ?? /\bwindows\s?1[01]\s?(?:pro|home|famille)/i.exec(text)?.[0].replace(/windows\s?(1[01])\s?/i, "Windows $1 ")
   const inches = /\b([1-3]\d(?:[.,]\d{1,2})?)\s?(?:''|"|”|″|(?:pouces|inch)\b)/i.exec(text)?.[1]
   return {
     ram: ram ? capacity(ram + " Go") : undefined,
     // Deux disques ou plus : la capacité totale n’est pas comparable.
     storage: disks.length === 1 ? disks[0] : undefined,
-    processor: chip ? processor("Intel Core " + chip[1]) : ryzen ? "AMD Ryzen " + ryzen[1] : undefined,
+    processor: chip ? processor("Intel Core " + chip[1]) : ryzen ? processor("AMD Ryzen " + ryzen[1].replace(/\s*(\d)$/, " $1").trim()) : undefined,
     model: (chip ?? ryzen)?.[2].toUpperCase(),
     system: system(os?.replace(/free\s?dos/i, "FreeDOS")),
     screen: inches?.replace(".", ",").replace(/,0$/, ""),

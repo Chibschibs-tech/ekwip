@@ -44,8 +44,8 @@ export function processor(text: string): string | undefined {
   const value = text.replace(/[®™©]|\((?:r|tm)\)/gi, "").replace(/\s+/g, " ").trim()
   const match = /^(?:intel )?core (i[3579]|ultra [3579]|[3579])\b/i.exec(value)
   if (match) return "Intel Core " + match[1].toLowerCase().replace("ultra", "Ultra")
-  const ryzen = /^(?:amd )?ryzen (?:ai )?(\d)\b/i.exec(value)
-  if (ryzen) return "AMD Ryzen " + ryzen[1]
+  const ryzen = /^(?:amd )?ryzen (ai )?(\d)\b/i.exec(value)
+  if (ryzen) return `AMD Ryzen ${ryzen[1] ? "AI " : ""}${ryzen[2]}`
   const apple = /^(?:apple )?m(\d)\b/i.exec(value)
   if (apple && /apple/i.test(value)) return "Apple M" + apple[1]
   if (/xeon/i.test(value)) return "Intel Xeon"
@@ -62,7 +62,10 @@ export function capacity(text: string | undefined): string | undefined {
   return `${String(amount).replace(".", ",")} ${tera ? "To" : "Go"}`
 }
 
-const RESOLUTIONS: Record<string, string> = { "1920x1080": "Full HD", "1920x1200": "WUXGA", "2560x1440": "QHD", "3840x2160": "4K" }
+const RESOLUTIONS: Record<string, string> = {
+  "1366x768": "HD", "1280x800": "WXGA", "1600x900": "HD+", "1920x1080": "Full HD", "1920x1200": "WUXGA", "1920x1280": "WUXGA+", "2240x1400": "2,2K",
+  "2560x1440": "QHD", "2560x1600": "WQXGA", "2880x1800": "3K", "3840x2160": "4K",
+}
 const COLORS = /^(noir|blanc|gris|argent|bleu|rouge|vert|rose|or|violet|jaune|orange|marron|beige|graphite)$/i
 
 /** Valeurs proposées pour les filtres de la boutique. Rien n’est déduit d’un champ absent. */
@@ -96,7 +99,7 @@ export function toAttributes(sheet: Sheet): Attributes {
     values["attr-resolution"] = RESOLUTIONS[(v(1585) ?? "").toLowerCase().replace(/pixels?|\s/g, "")]
     const hertz = /^(\d{2,3})\s*hz$/i.exec(v(7450) ?? "")
     if (hertz) values["attr-refresh"] = hertz[1] + " Hz"
-    const panel = /^(ips|va|oled)$/i.exec(v(15285) ?? "")
+    const panel = /^(ips|va|tn|oled)$/i.exec(v(15285) ?? "")
     if (panel) values["attr-panel"] = panel[1].toUpperCase()
   }
   if (kind === "printer") {
@@ -128,7 +131,8 @@ export function toAttributes(sheet: Sheet): Attributes {
   if (kind === "storage") values["attr-capacity"] = capacity(v(5586)) ?? capacity(v(3318)) ?? capacity(v(11381))
   if (kind !== "computer" && kind !== "monitor" && kind !== "ups") values["attr-product-type"] = TYPES.find(([pattern]) => pattern.test(sheet.category.name))?.[1]
   const color = v(1766) ?? ""
-  if (kind !== "consumable" && COLORS.test(color)) values["attr-color"] = color[0].toUpperCase() + color.slice(1).toLowerCase()
+  // Dans les imprimantes, ce filtre décrit la couleur de l’encre, pas celle du boîtier.
+  if (kind !== "consumable" && kind !== "printer" && COLORS.test(color)) values["attr-color"] = color[0].toUpperCase() + color.slice(1).toLowerCase()
 
   return Object.fromEntries(Object.entries(values).filter((entry): entry is [string, string] => Boolean(entry[1])))
 }

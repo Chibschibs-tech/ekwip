@@ -31,7 +31,7 @@ test("Portable : valeurs du vocabulaire commun, rien d’inventé", () => {
   assert.deepEqual(toAttributes(sheet({ groups: {} })), {})
   assert.equal(processor("Intel Core Ultra 7"), "Intel Core Ultra 7")
   assert.equal(processor("Intel® Core™ 5"), "Intel Core 5")
-  assert.equal(processor("AMD Ryzen™ AI 7"), "AMD Ryzen 7")
+  assert.equal(processor("AMD Ryzen™ AI 7"), "AMD Ryzen AI 7")
   assert.equal(processor("NXP ColdFire V5x"), undefined)
   assert.deepEqual(["1000 Go", "1 To", "512 GB", "1,5 To", "beaucoup"].map(capacity), ["1 To", "1 To", "512 Go", "1,5 To", undefined])
 })
@@ -40,11 +40,11 @@ test("Imprimante, écran, onduleur, routeur et consommable", () => {
   const printer = (values: Record<number, [string, string]>) => toAttributes(sheet({ category: [304, "Imprimantes multifonctions"], groups: { 0: ["Détails", values] } }))
   assert.deepEqual(printer({
     78: ["Technologie d'impression", "A jet d'encre thermique"], 39107: ["Système de réservoir d'encre", "Oui"], 11422: ["Impression", "Impression couleur"], 12024: ["Copier", "Copie couleur"],
-    12021: ["Numérisation", "Numérisation couleur"], 12022: ["Télécopier", "Non"], 17727: ["Taille de papier", "A4"], 3239: ["Wifi", "Oui"], 1347: ["Ethernet/LAN", "Non"], 23798: ["Port USB", "Oui"],
+    12021: ["Numérisation", "Numérisation couleur"], 12022: ["Télécopier", "Non"], 17727: ["Taille de papier", "A4"], 3239: ["Wifi", "Oui"], 1347: ["Ethernet/LAN", "Non"], 23798: ["Port USB", "Oui"], 1766: ["Couleur du produit", "Blanc"],
   }), { "attr-print-tech": "Réservoir d’encre", "attr-print-color": "Couleur", "attr-print-functions": "Multifonction", "attr-print-format": "A4", "attr-connect": "Wi-Fi · USB", "attr-product-type": "Imprimante" })
   assert.equal(printer({ 78: ["Technologie d'impression", "A jet d'encre thermique"] })["attr-print-tech"], "Jet d’encre")
   assert.deepEqual(toAttributes(sheet({ category: [222, "Écrans plats de PC"], groups: { 5: ["Écran", { 944: ["Taille de l'écran", "68,6 cm (27\")"], 1585: ["Résolution", "2560 x 1440 pixels"], 7450: ["Taux", "100 Hz"], 15285: ["Type de panneau", "TN"] }] } })),
-    { "attr-screen": "27 pouces", "attr-resolution": "QHD", "attr-refresh": "100 Hz" })
+    { "attr-screen": "27 pouces", "attr-resolution": "QHD", "attr-refresh": "100 Hz", "attr-panel": "TN" })
   assert.deepEqual(toAttributes(sheet({ category: [817, "Alimentations d'énergie non interruptibles"], groups: { 27: ["Puissance", { 1752: ["capacité", "1,6 kVA"] }] } })), { "attr-power": "1600 VA" })
   assert.deepEqual(toAttributes(sheet({ category: [3982, "Routeurs sans fil"], groups: { 12: ["Ports", { 2312: ["Nombre de port ethernet LAN (RJ-45)", "4"] }] } })), { "attr-product-type": "Routeur" })
   assert.deepEqual(toAttributes(sheet({ category: [7408, "Recharges d'encre pour imprimante"], groups: { 0: ["Détails", { 1766: ["Couleur du produit", "Noir"] }] } })), { "attr-product-type": "Bouteille d’encre" })
@@ -54,6 +54,7 @@ test("Désignation et fiche : la désignation l’emporte et le produit est sign
   const read = (text: string) => { const { ram, storage, processor: chip, model } = readDesignation("Nom", text); return [ram, storage, chip, model] }
   assert.deepEqual(read("Portable, Intel® Core™ i5-1334U (12 MB cache), 8GB DDR4/ 512GB M,2 SSD"), ["8 Go", "512 Go", "Intel Core i5", "1334U"])
   assert.deepEqual(read("Portable Ultra 7-155U, 16GB, 2x8GB, DDR5 5600 MHz, PCIe® NVMe™ 1 To, RTX 4060 8GB GDDR6"), ["16 Go", "1 To", "Intel Core Ultra 7", "155U"])
+  assert.deepEqual(read("Portable AMD Ryzen™ AI 7 350, 32 Go LPDDR5x, 1TB SSD"), ["32 Go", "1 To", "AMD Ryzen AI 7", "350"])
   assert.deepEqual(read("Tour AMD Ryzen™ 5 8645HS, 512GB SSD + 1TB HDD"), [undefined, undefined, "AMD Ryzen 5", "8645HS"])
   const laptop = sheet({ groups: LAPTOP })
   const check = (description: string) => compare({ name: "Portable", description }, laptop, toAttributes(laptop))

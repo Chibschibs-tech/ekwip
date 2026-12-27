@@ -336,19 +336,14 @@ WITH plan(sku, de, vers) AS (VALUES
 )
 INSERT INTO category_moves (product_id, from_category, to_category) SELECT id, de, vers FROM deplaces;
 
--- Filtres des catégories créées ici ; ceux des autres, « Smartphones » compris, viennent du script 009. Un filtre sans liste de catégories vaut déjà pour toutes : il n’est pas modifié.
-WITH filtres(id, liste) AS (VALUES
-  ('attr-product-type', '["cat-consumables","cat-input","cat-audio-video","cat-bags","cat-docks","cat-components","cat-projection"]'::jsonb),
-  ('attr-color',        '["cat-tablets","cat-input","cat-audio-video","cat-bags"]'),
-  ('attr-ram',          '["cat-tablets"]'),
-  ('attr-screen',       '["cat-tablets"]'),
-  ('attr-capacity',     '["cat-tablets","cat-components"]'),
-  ('attr-connect',      '["cat-scanners"]'),
-  ('attr-resolution',   '["cat-projection"]')
+-- Une catégorie créée ici reprend les filtres de celle dont ses produits viennent. À appliquer après la migration 009, qui définit ces filtres.
+WITH reprise(nouvelle, origine) AS (VALUES
+  ('cat-tablets', 'cat-multimedia'), ('cat-consumables', 'cat-printers'), ('cat-scanners', 'cat-printers'), ('cat-projection', 'cat-printers'), ('cat-components', 'cat-storage'),
+  ('cat-input', 'cat-accessories'), ('cat-audio-video', 'cat-accessories'), ('cat-bags', 'cat-accessories'), ('cat-docks', 'cat-accessories')
+), ajouts AS (
+  SELECT a.id, jsonb_agg(r.nouvelle) AS liste FROM attributes a JOIN reprise r ON a.categories ? r.origine AND NOT a.categories ? r.nouvelle GROUP BY a.id
 )
-UPDATE attributes a SET updated_at = now(),
-  categories = a.categories || (SELECT jsonb_agg(v) FROM jsonb_array_elements(filtres.liste) v WHERE NOT a.categories @> v)
-FROM filtres WHERE a.id = filtres.id AND jsonb_array_length(a.categories) > 0 AND NOT a.categories @> filtres.liste;
+UPDATE attributes a SET categories = a.categories || ajouts.liste, updated_at = now() FROM ajouts WHERE a.id = ajouts.id;
 
 UPDATE categories c SET product_count = (SELECT count(*) FROM products p WHERE p.category_id = c.id AND p.status = 'active');
 

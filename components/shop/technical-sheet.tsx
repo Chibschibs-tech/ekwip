@@ -1,17 +1,16 @@
 import type { PublishedSheet } from "@/lib/catalogue/fiche"
 
-const OPEN = 2
 const LICENCE = "https://iceclog.com/open-content-license-opl/"
 
-/** Fiche technique du fabricant par thème. Le navigateur gère l’ouverture : aucun script. */
+/** Fiche technique du fabricant par thème, repliée sous l’essentiel. Le navigateur gère l’ouverture : aucun script. */
 export function TechnicalSheet({ sheet }: { sheet: PublishedSheet }) {
   const date = new Date(sheet.publishedAt)
   return (
     <div className="mt-8">
       <h3 className="text-xl">Détail par thème</h3>
       <div className="mt-3 border-y border-line">
-        {sheet.groups.map((group, index) => (
-          <details key={group.name} open={index < OPEN} className="group border-b border-line last:border-b-0">
+        {sheet.groups.map(group => (
+          <details key={group.name} className="group border-b border-line last:border-b-0">
             <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-4 py-3 font-display font-bold hover:text-blue [&::-webkit-details-marker]:hidden">
               {group.name}
               <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 shrink-0 text-steel transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m6 9 6 6 6-6" /></svg>
