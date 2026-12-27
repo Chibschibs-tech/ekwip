@@ -51,7 +51,7 @@ Dans cet ordre.
 
 **Rento dans la boutique.** Les produits qui peuvent se louer portent « Aussi en location Rento » dans les listes. La fiche et le panier proposent « Demander un loyer », qui ouvre le formulaire Contact avec les produits et les quantités. Un filtre les réunit (`/boutique?location=1`), et `/rento` y renvoie. Aucun loyer n’est affiché.
 
-**Page Rento (projet à valider).** La page explique avant de demander : cinq étapes, achat et location comparés, points écrits au contrat, changements en cours de contrat, puis simulateur, liste de besoins et questions. Elle ne promet ni changement « à tout moment », ni option d’achat, ni loyer.
+**Page Rento (projet à valider).** La page explique avant de demander : cinq étapes, achat et location comparés, points écrits au contrat, vie du contrat, puis simulateur, liste de besoins et questions. Règle : un contrat par période ; changer de matériel, à l’échéance ou avant, passe par un nouveau contrat ; pas d’option d’achat. Références suivies : Fleet et Cleaq. Aucun loyer n’est annoncé.
 
 **Code.** 131 erreurs de types ramenées à zéro et contrôle rétabli dans le build. Suppression du code sans usage, du blog fictif et des anciens documents d’état ; l’historique Git les conserve. Commandes et organisation : `README.md`.
 
