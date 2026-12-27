@@ -74,7 +74,7 @@ function Detail({ detail, ready, onClose, onChange, onDetail }: { detail: SheetD
         <section>
           <h3 className="text-base">Photos</h3>
           {detail.handPhotos > 0 ? <p className="mt-1 text-steel">Ce produit a déjà {detail.handPhotos > 1 ? `${detail.handPhotos} photos ajoutées` : "une photo ajoutée"} à la main. {detail.handPhotos > 1 ? "Elles sont conservées" : "Elle est conservée"}.</p>
-            : detail.photos.length === 0 ? <p className="mt-1 text-steel">Le fabricant n’a pas publié de photo pour cette référence.</p> : (
+            : detail.photos.length === 0 ? <p className="mt-1 text-steel">{detail.missed ? "Les photos existent, mais n’ont pas pu être téléchargées. Relancez la recherche ci-dessous." : "Le fabricant n’a pas publié de photo pour cette référence."}</p> : (
               <ul className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {detail.photos.map((photo, index) => (
                   <li key={photo.id}>

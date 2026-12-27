@@ -19,7 +19,7 @@ const ordered = (attributes: unknown) => Object.keys(NAMES).flatMap(key => {
   const value = (attributes as Attributes | null)?.[key]
   return value ? [{ key, value }] : []
 })
-export type Proposal = { attributes: Attributes; conflicts: Conflict[]; unread: string[]; groups: TechnicalGroup[]; category: string }
+export type Proposal = { attributes: Attributes; conflicts: Conflict[]; unread: string[]; groups: TechnicalGroup[]; category: string; missed?: number }
 
 /** Adresse publique d’une photo de fabricant. Elle ne change jamais de contenu : son identifiant est unique. */
 export const photoAddress = (id: string) => `/media/fiche/${id}/0`
@@ -85,7 +85,7 @@ export async function readDetail(id: string) {
     search: { brand: (row.search_brand ?? "") as string, code: (row.search_code ?? "") as string },
     title: (row.source_title ?? null) as string | null, found: row.found_code ? `${row.found_brand} ${row.found_code}` : null, sourceId: (row.source_id ?? null) as string | null,
     online: Boolean(row.published_at), handPhotos: byHand(row.images).length,
-    conflicts: proposal?.conflicts ?? [], unread: proposal?.unread ?? [], groups: proposal?.groups ?? [],
+    conflicts: proposal?.conflicts ?? [], unread: proposal?.unread ?? [], missed: proposal?.missed ?? 0, groups: proposal?.groups ?? [],
     attributes: ordered(proposal?.attributes).map(({ key, value }) => ({
       key, name: NAMES[key], value,
       // Valeur présente dans la fiche produit et que cet écran n’a pas écrite.
@@ -121,8 +121,10 @@ async function lookUp(target: Target, signal: AbortSignal) {
 
 async function downloadPhotos(sheet: Sheet, signal: AbortSignal) {
   const photos: (Photo & { sourceId: string; url: string; updated: string | null })[] = []
+  let missed = 0
   for (const image of sheet.images.slice(0, MAX_PHOTOS + 2)) {
     if (photos.length >= MAX_PHOTOS) break
+    const before = photos.length
     for (const address of [image.address, image.fallback]) {
       if (!address) continue
       const photo = await requestImage(address, signal).then(preparePhoto).catch(error => {
@@ -134,8 +136,9 @@ async function downloadPhotos(sheet: Sheet, signal: AbortSignal) {
       photos.push({ ...photo, sourceId: image.id, url: address.split("?")[0], updated: image.updated })
       break
     }
+    if (photos.length === before) missed++
   }
-  return photos
+  return { photos, missed: photos.length < MAX_PHOTOS ? missed : 0 }
 }
 
 /** Cherche la fiche d’un produit et enregistre une proposition. Rien n’est publié ici. */
@@ -163,7 +166,7 @@ async function propose(target: Target, signal: AbortSignal): Promise<{ state: St
     return { state: target.state, unchanged: true }
   }
 
-  const photos = hand ? [] : await downloadPhotos(sheet, signal)
+  const { photos, missed } = hand ? { photos: [], missed: 0 } : await downloadPhotos(sheet, signal)
   const rows = photos.map((photo, position) => ({
     id: crypto.randomUUID(), position, data: photo.data.toString("base64"), small: photo.small.toString("base64"),
     width: photo.width, height: photo.height, source_id: photo.sourceId, source_url: photo.url, source_updated: photo.updated,
@@ -173,7 +176,8 @@ async function propose(target: Target, signal: AbortSignal): Promise<{ state: St
     WITH old AS (DELETE FROM product_images WHERE product_id = ${target.id} AND NOT published),
     sheet AS (
       INSERT INTO product_sheets (product_id, state, reason, brand, code, source_id, source_title, fingerprint, proposal, checked_at)
-      VALUES (${target.id}, 'proposed', NULL, ${attempt.brand}, ${attempt.code}, ${sheet.id}, ${sheet.title}, ${fingerprint}, ${JSON.stringify(proposal)}::jsonb, now())
+      VALUES (${target.id}, 'proposed', NULL, ${attempt.brand}, ${attempt.code}, ${sheet.id}, ${sheet.title},
+        ${missed ? null : fingerprint}, ${JSON.stringify({ ...proposal, missed })}::jsonb, now())
       ON CONFLICT (product_id) DO UPDATE SET state = 'proposed', reason = NULL, brand = EXCLUDED.brand, code = EXCLUDED.code, source_id = EXCLUDED.source_id,
         source_title = EXCLUDED.source_title, fingerprint = EXCLUDED.fingerprint, proposal = EXCLUDED.proposal, checked_at = now())
     INSERT INTO product_images (id, product_id, position, data, small, width, height, source, source_id, source_url, source_updated)
@@ -214,30 +218,29 @@ async function locked<T>(work: () => Promise<T>): Promise<T> {
   try { return await work() } finally { await sql`DELETE FROM rate_limits WHERE key = ${LOCK} AND count = ${token}` }
 }
 
+const PER_PRODUCT = 30_000
 const checkVariables = () => {
   const missing = missingVariables()
   if (missing.length) throw new HttpError(503, `Accès Icecat incomplet : ${missing.join(", ")} à renseigner dans Vercel.`)
 }
 
 /** Traite quelques produits puis rend la main : le navigateur rappelle jusqu’à la fin, et une coupure ne perd rien. */
-export function runBatch(mode: Mode, since = new Date(), { budget = 20_000, deadline = 50_000, limit = 10 } = {}) {
+export function runBatch(mode: Mode, since = new Date(), { budget = 20_000, limit = 10 } = {}) {
   checkVariables()
   return locked(async () => {
     const start = Date.now()
-    const signal = AbortSignal.timeout(deadline)
     const { rows, remaining } = await targets(mode, since, limit)
     const result = { done: 0, proposed: 0, absent: 0, unchanged: 0, failed: 0, remaining: 0 }
     for (const target of rows) {
       if (Date.now() - start > budget) break
       try {
-        const { state, unchanged } = await propose(target, signal)
+        const { state, unchanged } = await propose(target, AbortSignal.timeout(PER_PRODUCT))
         if (unchanged) result.unchanged++
         else if (state === "proposed") result.proposed++
         else result.absent++
       } catch (error) {
         if (!(error instanceof IcecatError)) throw error
         if (error.fatal) throw new HttpError(502, error.message)
-        if (signal.aborted) break // repris au lot suivant
         result.failed++
         await sql`
           INSERT INTO product_sheets (product_id, state, reason, checked_at) VALUES (${target.id}, 'absent', 'error', now())
@@ -245,6 +248,8 @@ export function runBatch(mode: Mode, since = new Date(), { budget = 20_000, dead
       }
       result.done++
     }
+    // Rien n’a répondu : inutile de marquer tout le catalogue en échec.
+    if (result.failed && result.failed === result.done && remaining > result.done) throw new HttpError(502, "Icecat ne répond pas pour le moment.")
     // Le début de la recherche, à l’heure du serveur, est renvoyé à chaque lot : un produit n’est pas repris deux fois.
     return { ...result, since: since.toISOString(), remaining: Math.max(0, remaining - result.done) }
   })
@@ -259,7 +264,7 @@ export async function searchOne(id: string, search: { brand: string | null; code
     ON CONFLICT (product_id) DO UPDATE SET search_brand = EXCLUDED.search_brand, search_code = EXCLUDED.search_code`
   const target = { ...row, search_brand: search.brand, search_code: search.code, fingerprint: null } as unknown as Target
   try {
-    return await locked(() => propose(target, AbortSignal.timeout(50_000)))
+    return await locked(() => propose(target, AbortSignal.timeout(PER_PRODUCT)))
   } catch (error) {
     if (error instanceof IcecatError) throw new HttpError(502, error.message + ".")
     throw error

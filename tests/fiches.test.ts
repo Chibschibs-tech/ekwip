@@ -145,7 +145,7 @@ const local = url && ["localhost", "127.0.0.1"].includes(new URL(url).hostname)
 const options = { skip: local ? false : "TEST_DATABASE_URL absente ou non locale" }
 let fake: Awaited<ReturnType<typeof startFakeIcecat>>
 let outage = 0
-const IDS = ["fiche-portable", "fiche-ecart", "fiche-main", "fiche-absente", "fiche-reservee", "fiche-logo", "fiche-panne"]
+const IDS = ["fiche-portable", "fiche-ecart", "fiche-main", "fiche-absente", "fiche-reservee", "fiche-logo", "fiche-panne", "fiche-sans-image"]
 
 before(async () => {
   if (!local) return
@@ -162,6 +162,7 @@ before(async () => {
       case "F-PORTABLE": case "F-ECART": case "F-MAIN": return { body: answer({ brand: "HP", code: code!, groups: LAPTOP, images: [image(origin + "/img/gallery/texte.png", { No: "0" }), image(origin + "/img/ailleurs.png", { No: "0" }), ...pictures] }) }
       case "F-LOGO": return { body: answer({ brand: "HP", code, groups: LAPTOP, images: [image(origin + "/img/brand/logo.png", { Type: "BrandLogo", No: "999" })] }) }
       case "F-RESERVEE": return refusal(404, 14)
+      case "F-SANS-IMAGE": return { body: answer({ brand: "HP", code, groups: LAPTOP, images: [image(origin + "/img/gallery/texte.png")] }) }
       case "F-PANNE": return outage-- > 0 ? { status: 503, body: "panne" } : { body: answer({ brand: "HP", code, groups: LAPTOP }) }
     }
     return refusal(404, 8, "Le produit demand&eacute; n’est pas pr&eacute;sent")
@@ -260,6 +261,9 @@ test("Recherche, publication, seconde recherche et retrait", options, async () =
   assert.equal((await search("fiche-absente")).state, "absent")
   await search("fiche-reservee")
   await search("fiche-logo")
+  assert.equal((await readDetail("fiche-logo")).missed, 0)
+  await search("fiche-sans-image")
+  assert.deepEqual([(await readDetail("fiche-sans-image")).missed, (await sql`SELECT fingerprint FROM product_sheets WHERE product_id = 'fiche-sans-image'`)[0].fingerprint], [1, null], "une photo manquée sera redemandée")
   const { products } = await listSheets()
   const state = (id: string) => { const item = products.find(entry => entry.id === id)!; return [item.state, item.reason, item.photos.length] }
   assert.deepEqual(state("fiche-absente"), ["absent", "missing", 0])
@@ -282,12 +286,20 @@ test("Lots : reprise après une panne, puis plus rien à faire", options, async 
     const second = await runBatch("new", new Date(first.since))
     assert.deepEqual([second.done, second.remaining, fake.calls.length], [0, 0, calls], "relancer ne demande rien à Icecat")
 
+    await sql`DELETE FROM product_sheets WHERE product_id IN ('fiche-panne', 'fiche-logo')`
+    outage = 99
+    await sql`UPDATE product_sheets SET state = 'refused' WHERE product_id LIKE 'fiche-%'`
+    const partial = await runBatch("new", new Date())
+    assert.deepEqual([partial.done, partial.failed, partial.remaining], [2, 1, 0], "une panne n’arrête pas les autres produits")
+    outage = 0
+
     await sql`INSERT INTO rate_limits (key, count, reset_at) VALUES ('fiches:recherche', 1, now() + interval '1 minute')`
     await assert.rejects(runBatch("new"), /déjà en cours/)
     await sql`DELETE FROM rate_limits WHERE key = 'fiches:recherche'`
 
+    await sql`UPDATE product_sheets SET state = 'absent', checked_at = now() - interval '1 day' WHERE product_id IN ('fiche-absente', 'fiche-reservee')`
     const absent = await runBatch("absent")
-    assert.deepEqual([absent.done, absent.absent], [2, 2])
+    assert.deepEqual([absent.absent, absent.remaining], [2, 0])
   } finally {
     await sql`DELETE FROM product_sheets WHERE product_id = ANY(${others}) AND reason = 'test'`
   }
