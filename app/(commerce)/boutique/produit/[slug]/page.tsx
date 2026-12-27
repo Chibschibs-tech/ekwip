@@ -6,6 +6,7 @@ import { Breadcrumb } from "@/components/shop/breadcrumb"
 import { Gallery } from "@/components/shop/gallery"
 import { cartItem, discount, ProductCard } from "@/components/shop/product-card"
 import { RentoOffer } from "@/components/shop/rento-offer"
+import { technicalSheet } from "@/lib/catalogue/sheet"
 import { getCatalogue, toSummary, type ProductDetail } from "@/lib/catalogue/store"
 import { formatPrice, FREE_SHIPPING_FROM, SHIPPING_FEE, withVat } from "@/lib/commerce"
 import { jsonLd, organization, site, whatsapp } from "@/lib/site"
@@ -45,8 +46,7 @@ export default async function ProductPage(props: Props) {
   const url = site.origin + "/boutique/produit/" + product.slug
   const price = withVat(product.price)
   const reduction = discount(product)
-  const details = [...product.attributes.map(item => ({ label: item.name, value: item.value })),
-    ...product.specs.map(value => ({ label: "", value }))]
+  const { facts, others } = technicalSheet(product.attributes, product.specs, product.highlights[0])
   const related = product.category
     ? catalogue.entries.map(entry => entry.detail)
         .filter(other => other.id !== product.id && other.category?.slug === product.category!.slug)
@@ -97,7 +97,7 @@ export default async function ProductPage(props: Props) {
           </div>
         </div>
 
-        {(details.length > 0 || product.paragraphs.length > 0) && (
+        {(facts.length > 0 || others.length > 0 || product.paragraphs.length > 0) && (
           <section aria-labelledby="fiche" className="mt-12 grid gap-5 border-t border-line pt-9 lg:mt-16 lg:grid-cols-[38%_1fr] lg:pt-12">
             <div>
               <h2 id="fiche" className="text-2xl lg:text-3xl">Fiche technique</h2>
@@ -105,11 +105,23 @@ export default async function ProductPage(props: Props) {
             </div>
             <div>
               {product.paragraphs.map((text, index) => <p key={index} className="mb-4">{text}</p>)}
-              {details.length > 0 && (
-                <ul className="divide-y divide-line border-y border-line">
-                  {details.map((item, index) => <li key={index} className="flex flex-wrap gap-x-3 py-3">
-                    {item.label && <b className="font-display">{item.label}</b>}<span className="[overflow-wrap:anywhere]">{item.value}</span></li>)}
-                </ul>
+              {facts.length > 0 && (
+                <dl className="divide-y divide-line border-y border-line">
+                  {facts.map(fact => (
+                    <div key={fact.id} className="grid gap-x-6 py-3 sm:grid-cols-[210px_1fr]">
+                      <dt className="text-steel">{fact.name}</dt>
+                      <dd className="[overflow-wrap:anywhere]"><b className="font-display">{fact.value}</b>{fact.detail && <span className="block text-[15px] text-steel">{fact.detail}</span>}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              {others.length > 0 && (
+                <>
+                  {facts.length > 0 && <h3 className="mt-8 text-lg">Autres informations</h3>}
+                  <ul className={"text-[15px] " + (facts.length > 0 ? "mt-2 " : "") + (others.length > 5 ? "sm:columns-2 sm:gap-x-10" : "")}>
+                    {others.map((line, index) => <li key={index} className="break-inside-avoid border-b border-line py-2.5 [overflow-wrap:anywhere]">{line}</li>)}
+                  </ul>
+                </>
               )}
             </div>
           </section>

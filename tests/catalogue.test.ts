@@ -4,9 +4,10 @@ import { parseCsv } from "../components/admin/sheet"
 import { parseAmount, readSheetRow } from "../lib/admin/products"
 import { banner, brand, product } from "../lib/admin/schemas"
 import { rentoFamily, rentoRequest } from "../lib/catalogue/rento"
-import { readFilters, searchCatalogue, toQuery } from "../lib/catalogue/search"
+import { facetsFrom, readFilters, searchCatalogue, toQuery } from "../lib/catalogue/search"
+import { highlights, readSpecs } from "../lib/catalogue/specs"
 import { publicImage, type Catalogue, type ProductDetail } from "../lib/catalogue/store"
-import { describeProduct, highlights, searchable, splitDesignation } from "../lib/catalogue/text"
+import { describeProduct, searchable, splitDesignation } from "../lib/catalogue/text"
 import { computeTotals, formatPrice, withVat } from "../lib/commerce"
 
 const LAPTOP = "HP Laptop 15-fd0482nk : Intel® Core™ i7-1355U (jusqu’à 5,00 GHz, 10 cœurs), 16 Go RAM DDR4-3200 MHz (2 x 8 Go), 1 To SSD PCIe® NVMe™ M.2, 15,6 pouces FHD\n\nRéférence fournisseur: B4LL2EA"
@@ -36,8 +37,13 @@ test("Découpe : parenthèses, décimales et parenthèse oubliée", () => {
 })
 
 test("Points clés : seulement ce qui figure dans la désignation", () => {
-  assert.deepEqual(highlights("HP Laptop", LAPTOP), ["Core i7-1355U", "16 Go de RAM", "1 To SSD", "15,6 pouces"])
-  assert.deepEqual(highlights("Souris sans fil", ""), [])
+  const shown = (name: string, description = "", stored = {}) => {
+    const product = { name, description, category: "cat-laptops" }
+    return highlights(product, { ...readSpecs(product), ...stored } as Record<string, string>)
+  }
+  assert.deepEqual(shown("HP Laptop", LAPTOP), ["Core i7-1355U", "16 Go de RAM", "1 To SSD", "15,6 pouces"])
+  assert.deepEqual(shown("HP Laptop", LAPTOP, { "attr-processor": "Intel Core i5", "attr-ram": "32 Go" }), ["Intel Core i5", "32 Go de RAM", "1 To SSD", "15,6 pouces"])
+  assert.deepEqual(shown("Souris sans fil"), [])
 })
 
 test("Images : photo intégrée servie par /media, visuels provisoires et adresses douteuses ignorés", () => {
@@ -47,17 +53,17 @@ test("Images : photo intégrée servie par /media, visuels provisoires et adress
 })
 
 const entry = (name: string, brandName: string, price: number, extra: Partial<ProductDetail> = {}) => ({
-  updatedAt: new Date(0), index: searchable(name, brandName),
+  updatedAt: new Date(0), index: searchable(name, brandName), facets: {},
   detail: { id: name, slug: name, name, sku: name, price, compareAt: null, image: null, orderable: true, featured: false, highlights: [], specs: [], paragraphs: [], images: [], attributes: [],
     category: { name: "Écrans", slug: "ecrans" }, brand: { name: brandName, slug: brandName.toLowerCase() }, ...extra } as ProductDetail,
 })
-const catalogue = { entries: [entry("Écran 27 pouces", "Dell", 2000), entry("Imprimante", "HP", 900), entry("Écran 24 pouces", "HP", 1200, { compareAt: 1500 })], bySlug: new Map(), categories: [], brands: [] } as Catalogue
+const catalogue = { entries: [entry("Écran 27 pouces", "Dell", 2000), entry("Imprimante", "HP", 900), entry("Écran 24 pouces", "HP", 1200, { compareAt: 1500 })], bySlug: new Map(), facets: facetsFrom(), categories: [], brands: [] } as Catalogue
 
 test("Recherche sans accent, filtres, tri et décompte par marque", () => {
   const search = (query: Record<string, string>) => searchCatalogue(catalogue, readFilters(query))
   assert.equal(search({ q: "ECRAN pouces" }).total, 2)
   assert.deepEqual(search({ q: "écran", marque: "hp" }).products.map(p => p.name), ["Écran 24 pouces"])
-  assert.equal(search({ q: "écran", marque: "hp" }).brands.length, 2)
+  assert.equal(search({ q: "écran", marque: "hp" }).groups[0].values.length, 2)
   assert.deepEqual(search({ tri: "prix-croissant" }).products.map(p => p.price), [900, 1200, 2000])
   assert.equal(search({ min: "1000", max: "1500" }).total, 1)
   assert.equal(search({ filter: "promotions" }).total, 1)
