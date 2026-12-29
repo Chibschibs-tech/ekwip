@@ -2,6 +2,8 @@
 
 **En ligne depuis le 27 décembre 2026 (`main`, `cfad94a`) :** la nouvelle boutique, le bouton « Boutique » du menu et ce dont la boutique dépend.
 
+**En ligne depuis le 29 décembre 2026 (`main`, `196348a`) :** « Mot de passe oublié » dans l’administration.
+
 **Seulement sur cette branche :** la page Ekwip Location et son nom, la section Boutique de l’accueil.
 
 **Mise en service du 28 et du 29 décembre 2026, faite par Ekwip :** variables d’administration ajoutées en Production, script unique (003, 006, 008 à 011) appliqué à la base en ligne, mot de passe Neon renouvelé, site redéployé. Contrôlé ensuite : 728 produits, page de connexion ouverte. `shop.ekwip.ma` est ajouté à Vercel et son CNAME est créé chez Genious, qui gère les DNS d’ekwip.ma.
