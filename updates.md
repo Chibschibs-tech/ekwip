@@ -1,15 +1,17 @@
-# Ekwip : état du site au 27 décembre 2026
+# Ekwip : état du site au 29 décembre 2026
 
 **En ligne depuis le 27 décembre 2026 (`main`, `cfad94a`) :** la nouvelle boutique, le bouton « Boutique » du menu et ce dont la boutique dépend.
 
-**Seulement sur cette branche :** la page Ekwip Location et son nom, la section Boutique de l’accueil. Aucune variable et aucun script SQL n’ont été appliqués en production.
+**Seulement sur cette branche :** la page Ekwip Location et son nom, la section Boutique de l’accueil.
+
+**Mise en service du 28 et du 29 décembre 2026, faite par Ekwip :** variables d’administration ajoutées en Production, script unique (003, 006, 008 à 011) appliqué à la base en ligne, mot de passe Neon renouvelé, site redéployé. Contrôlé ensuite : 728 produits, page de connexion ouverte. `shop.ekwip.ma` est ajouté à Vercel et son CNAME est créé chez Genious, qui gère les DNS d’ekwip.ma.
 
 ## Avant de fusionner
 
 Dans cet ordre.
 
-1. **Accès.** Renouveler le mot de passe Neon (Vercel, Environment Variables, « Rotate Neon Secrets »), puis redéployer aussitôt. La clé Resend publiée par erreur n’existe plus. Passer le dépôt en privé demande le compte propriétaire ; Vercel ne déploie alors que les commits d’un membre de l’équipe.
-2. **Variables Vercel**, en Production et en Preview, avant la fusion. Lancer `pnpm admin:password` sur un poste et copier les trois valeurs affichées.
+1. **Accès.** Fait le 29 décembre pour le mot de passe Neon ; la clé Resend publiée par erreur n’existe plus. Passer le dépôt en privé demande le compte propriétaire ; Vercel ne déploie alors que les commits d’un membre de l’équipe.
+2. **Variables Vercel** : en place en Production. `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH` et `SESSION_SECRET` manquent en Preview, où l’administration et l’espace client restent donc fermés. Lancer `pnpm admin:password` sur un poste et copier les trois valeurs affichées.
 
    | Variable | Sans elle |
    | --- | --- |
@@ -19,10 +21,8 @@ Dans cet ordre.
    | `RESEND_API_KEY` | Demandes enregistrées sans e-mail, espace client indisponible |
    | `NEXT_PUBLIC_SITE_URL` (facultatif) | `https://ekwip.ma` par défaut |
 
-3. **Structure de la base, relevée le 27 décembre 2026.** La base en ligne n’a ni les champs de bannière du script 006, ni les champs de location du 003, ni la table `blog_posts` (005, sans usage). Le script unique remis à Ekwip reprend 003, 006 et 008 à 011 en une seule commande : la page Query de Vercel refuse plusieurs commandes. Essayé sur une copie de même structure.
-
-4. **Appliquer la migration 008** : coller `scripts/008-images-et-limites.sql` dans la console Neon, ou `DATABASE_URL=… pnpm db:migrate`. Elle peut être relancée sans effet et reste compatible avec l’ancien site. Sans elle, le site fonctionne, mais les logos, visuels de catégorie et bannières envoyés depuis l’administration sont refusés, et la limitation des tentatives se fait par instance au lieu d’être partagée.
-   Appliquer ensuite, dans l’ordre, `009-caracteristiques`, `010-offres-fournisseurs` et `011-fiches`. `pnpm db:migrate` enchaîne les quatre. Sans la 009, les filtres fonctionnent mais la fiche produit de l’administration ne propose pas les nouveaux champs. Sans les 010 et 011, seuls les écrans fournisseurs, photos et fiches sont indisponibles.
+3. **Base en ligne** : 003, 006 et 008 à 011 appliqués. La table `blog_posts` (005) n’existe pas et ne sert pas. La page Query de Vercel refuse plusieurs commandes à la fois : regrouper les prochains scripts dans un seul bloc `DO`.
+4. **Autre base** (locale ou nouvelle) : `DATABASE_URL=… pnpm db:migrate` enchaîne les scripts et peut être relancé sans effet.
 5. **Prévisualisation** : se connecter à `/admin`, ouvrir une fiche produit, envoyer un contact et une petite commande, puis les retrouver dans l’administration. La prévisualisation écrit dans la base que désigne sa variable `DATABASE_URL` : supprimer ou annuler ces essais.
 6. Fusionner, puis soumettre `https://ekwip.ma/sitemap.xml` dans la Search Console.
 
@@ -41,7 +41,7 @@ Dans cet ordre.
 
 **Boutique.** Pages rendues par le serveur, adresse canonique propre à chaque fiche, recherche, filtres, marques, panier, commande et liste de besoins revus d’abord pour le téléphone. Les désignations coupées par l’import sont remises en forme à l’affichage, sans modifier la base. Une modification dans l’administration est publiée aussitôt.
 
-**Vitrine.** Direction artistique et positionnement inchangés. Un bouton « Boutique », en dernier dans le menu, mène à la boutique ; « Parler de mon projet » passe en bouton clair. Une section de l’accueil y mène aussi, avec un accès direct à quatre familles. `shop.ekwip.ma` renvoie vers `/boutique` dès que le domaine est ajouté au projet Vercel. Images adaptées au téléphone, simulateur de location corrigé (son dernier champ passait sous « Réinitialiser ») et relié à une demande préremplie, mentions légales complétées, page `/conditions-de-commande`.
+**Vitrine.** Direction artistique et positionnement inchangés. Un bouton « Boutique », en dernier dans le menu, mène à la boutique ; « Parler de mon projet » passe en bouton clair. Une section de l’accueil y mène aussi, avec un accès direct à quatre familles. `shop.ekwip.ma` renvoie vers `/boutique`. Images adaptées au téléphone, simulateur de location corrigé (son dernier champ passait sous « Réinitialiser ») et relié à une demande préremplie, mentions légales complétées, page `/conditions-de-commande`.
 
 **Location dans la boutique.** Les produits qui peuvent se louer portent « Aussi en location » dans les listes. La fiche et le panier proposent « Demander un loyer », qui ouvre le formulaire Contact avec les produits et les quantités. Un filtre les réunit (`/boutique?location=1`), et `/location` y renvoie. Aucun loyer n’est affiché.
 
