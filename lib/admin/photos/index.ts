@@ -44,11 +44,12 @@ export type PhotoProduct = Awaited<ReturnType<typeof listPhotoProducts>>["produc
 export type PhotoBatch = { ids: string[]; replace: boolean; origin: Origin; photos: { name: string; data: string }[] }
 
 /** Enregistre et publie les photos d’un article. Des photos déjà présentes ne sont remplacées que sur demande. */
-export async function savePhotos({ ids, replace, origin, photos }: PhotoBatch) {
-  const ready = (await Promise.all(photos.map(async ({ name, data }) => {
-    const photo = await preparePhoto(Buffer.from(data.slice(data.indexOf(",") + 1), "base64"))
-    return { name, photo }
-  })))
+export const savePhotos = ({ photos, ...batch }: PhotoBatch) =>
+  storePhotos({ ...batch, files: photos.map(({ name, data }) => ({ name, data: Buffer.from(data.slice(data.indexOf(",") + 1), "base64") })) })
+
+/** name : nom du fichier envoyé, ou adresse de la photo chez la marque. Il est gardé avec chaque photo. */
+export async function storePhotos({ ids, replace, origin, files }: Omit<PhotoBatch, "photos"> & { files: { name: string; data: Buffer }[] }) {
+  const ready = await Promise.all(files.map(async ({ name, data }) => ({ name, photo: await preparePhoto(data) })))
   const refused = ready.filter(item => !item.photo).map(item => item.name)
   const kept = ready.flatMap(({ name, photo }) => (photo ? [{ name, photo }] : []))
   if (!kept.length) throw new HttpError(400, "Photo refusée : 200 pixels au moins, en JPG, PNG ou WebP.")

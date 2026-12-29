@@ -104,3 +104,5 @@ export const photoBatch = z.object({
   ids: z.array(z.string().min(1).max(50)).min(1).max(10), replace: z.boolean(), origin: z.enum(["marque", "distributeur", "ekwip"]),
   photos: z.array(z.object({ name: z.string().max(255), data: z.string().max(600_000).regex(/^data:image\/(webp|jpeg|png);base64,/) })).min(1).max(4),
 })
+// Les adresses des photos ne viennent jamais du navigateur : seulement la liste des articles.
+export const brandPhotoBatch = z.object({ skus: z.array(z.string().min(1).max(100)).min(1).max(5), replace: z.boolean() })
