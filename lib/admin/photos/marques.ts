@@ -13,7 +13,8 @@ export type Found = { source: string; page: string; skus: string[]; photos: stri
 export const FOUND = found as Found[]
 
 /** Seuls ces serveurs de marques sont appelés. Une nouvelle marque s’ajoute ici. */
-const HOSTS = new Set(["www.eaton.com", "static.tp-link.com", "psrefstuff.lenovo.com", "i8.amplience.net", "resource.logitech.com", "www.hp.com", "images.samsung.com"])
+const HOSTS = new Set(["www.eaton.com", "static.tp-link.com", "psrefstuff.lenovo.com", "i8.amplience.net", "resource.logitech.com", "images.samsung.com",
+  "hp.widen.net", "ssl-product-images.www8-hp.com", "cdn.media.amplience.net"])
 export function officialAddress(value: string, base?: URL): URL | null {
   try {
     const url = new URL(value, base)
