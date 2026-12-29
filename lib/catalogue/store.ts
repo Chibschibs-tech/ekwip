@@ -2,7 +2,7 @@ import "server-only"
 import { unstable_cache } from "next/cache"
 import { sql } from "../db"
 import { rentoFamily } from "./rento"
-import { facetsFrom, indexSpecs, offered, type Facet } from "./search"
+import { facetsFrom, indexSpecs, offered, photosFirst, type Facet } from "./search"
 import { highlights, labelFor, specsOf } from "./specs"
 import { describeProduct, searchable, splitSupplierReference } from "./text"
 
@@ -129,7 +129,7 @@ async function load(): Promise<Catalogue> {
   const perCategory = new Map<string, number>()
   const perBrand = new Map<string, number>()
 
-  const entries = products.map((p): Entry => {
+  const entries = photosFirst(products.map((p): Entry => {
     const category = categoryById.get(p.category_id)
     const brand = brandById.get(p.brand_id)
     if (category) perCategory.set(category.id, (perCategory.get(category.id) ?? 0) + 1)
@@ -169,7 +169,7 @@ async function load(): Promise<Catalogue> {
         attributes: characteristics,
       },
     }
-  })
+  }))
 
   const stamp = (row: { updated_at: string }) => new Date(row.updated_at).getTime().toString(36)
   return {

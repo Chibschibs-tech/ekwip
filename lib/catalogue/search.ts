@@ -119,6 +119,21 @@ export function indexing(url: string, { filters, page, total }: Pick<Result, "fi
 
 // ---- Recherche --------------------------------------------------------------
 
+/**
+ * Ordre de « Notre sélection » : dans chaque catégorie, les produits sans photo passent après les autres.
+ * Les catégories, les produits mis en avant et l’ordre des noms ne bougent pas.
+ */
+export function photosFirst(entries: Entry[]): Entry[] {
+  const places = new Map<string, number>()
+  const place = ({ detail }: Entry) => {
+    const group = `${detail.featured} ${detail.category?.slug ?? ""}`
+    if (!places.has(group)) places.set(group, places.size)
+    return places.get(group)!
+  }
+  entries.forEach(place)
+  return [...entries].sort((a, b) => place(a) - place(b) || Number(!a.detail.image) - Number(!b.detail.image))
+}
+
 export type FilterValue = { slug: string; label: string; count: number; selected: boolean }
 export type FilterGroup = { id: string; param: string; name: string; values: FilterValue[] }
 export type Result = ReturnType<typeof searchCatalogue>

@@ -3,6 +3,7 @@ import { test } from "node:test"
 import type { PublicBanner } from "../lib/admin/taxonomy"
 import { banner } from "../lib/admin/schemas"
 import { ALL_PRODUCTS, listAddress } from "../lib/catalogue/address"
+import { photosFirst, readFilters, searchCatalogue } from "../lib/catalogue/search"
 import type { Catalogue, ProductDetail } from "../lib/catalogue/store"
 import { linkedProduct, railsFrom, slidesFrom, varied } from "../lib/catalogue/storefront"
 
@@ -71,4 +72,15 @@ test("Sans critère, la liste de la boutique garde sa propre adresse", () => {
   assert.equal(listAddress("/boutique", ""), ALL_PRODUCTS)
   assert.equal(listAddress("/boutique", "?q=hp"), "/boutique?q=hp")
   assert.equal(listAddress("/boutique/imprimantes", ""), "/boutique/imprimantes")
+})
+
+test("Listes : les produits sans photo en fin de catégorie, sans mélanger les catégories", () => {
+  const photo = { image: "/photo" }, screens = { category: { name: "Écrans", slug: "ecrans" } }
+  const shop = catalogue([product("vedette", { featured: true }), product("1"), product("2", photo), product("3"), product("4", photo), product("5", screens), product("6", { ...screens, ...photo })])
+  const sorted = { ...shop, entries: photosFirst(shop.entries) }
+  assert.deepEqual(sorted.entries.map(entry => entry.detail.id), ["vedette", "2", "4", "1", "3", "6", "5"])
+  const ids = (params: Record<string, string>, scope = {}) => searchCatalogue(sorted, readFilters(params), scope).products.map(item => item.id)
+  assert.deepEqual(ids({}, { category: "ecrans" }), ["6", "5"])
+  // Un tri demandé par le visiteur reste exact, photo ou non.
+  assert.deepEqual(ids({ tri: "nom" }, { category: "ecrans" }), ["5", "6"])
 })
