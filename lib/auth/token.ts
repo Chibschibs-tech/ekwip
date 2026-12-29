@@ -6,7 +6,7 @@ export function secret(): string | null {
   return value.length >= 32 ? value : null
 }
 
-export type Purpose = "admin" | "client" | "client-link" | "rate-limit"
+export type Purpose = "admin" | "client" | "admin-reset" | "client-link" | "rate-limit"
 
 function mac(purpose: Purpose, body: string, key: string) {
   // Une clé par usage : un lien envoyé par e-mail ne peut pas servir de session, et inversement.

@@ -37,6 +37,8 @@ Dans cet ordre.
 
 **Espace client.** L’ancien portail acceptait n’importe quelle adresse et montrait des données fictives. Le client reçoit un lien par e-mail, valable 20 minutes et une seule fois, qui ouvre une session de 3 jours sur ses seules commandes et demandes. Il peut commander à nouveau. Une adresse inconnue reçoit la même réponse à l’écran, sans e-mail.
 
+**Mot de passe oublié.** `/admin/login/oubli` envoie un lien à l’adresse `ADMIN_EMAIL`, et à elle seule. Il est valable 30 minutes et ne sert qu’une fois ; la réponse à l’écran est la même pour une autre adresse. Le nouveau mot de passe est gardé, haché, dans la table `admin_users` du script 001 : aucune migration, aucun redéploiement. Les sessions ouvertes sont fermées et un e-mail confirme le changement. Modifier `ADMIN_PASSWORD_HASH` dans l’hébergement reprend toujours la main : c’est l’accès de secours.
+
 **Administration.** Tableau de bord, demandes, commandes, clients, produits, catégories, marques, attributs et bannières lisent et écrivent la vraie base, sur ordinateur et sur téléphone. Les demandes de contact, de location et de devis se suivent dans `/admin/demandes`. Modification groupée, import et export Excel. Les écrans sans données réelles (stocks, analyses, réglages) sont retirés.
 
 **Boutique.** Pages rendues par le serveur, adresse canonique propre à chaque fiche, recherche, filtres, marques, panier, commande et liste de besoins revus d’abord pour le téléphone. Les désignations coupées par l’import sont remises en forme à l’affichage, sans modifier la base. Une modification dans l’administration est publiée aussitôt.
