@@ -14,7 +14,7 @@ export const FOUND = found as Found[]
 
 /** Seuls ces serveurs de marques sont appelés. Une nouvelle marque s’ajoute ici. */
 const HOSTS = new Set(["www.eaton.com", "dynamicmedia.eaton.com", "static.tp-link.com", "psrefstuff.lenovo.com", "i8.amplience.net", "resource.logitech.com", "images.samsung.com",
-  "hp.widen.net", "ssl-product-images.www8-hp.com", "cdn.media.amplience.net"])
+  "hp.widen.net", "ssl-product-images.www8-hp.com", "cdn.media.amplience.net", "i.dell.com", "dlcdnwebimgs.asus.com"])
 export function officialAddress(value: string, base?: URL): URL | null {
   try {
     const url = new URL(value, base)
