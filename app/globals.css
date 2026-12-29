@@ -36,3 +36,34 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Slides de la boutique. Les mesures suivent la largeur de la slide, pas celle de l’écran : l’aperçu de l’administration est fidèle. */
+.slide { container-type: inline-size; width: 100%; display: flex; }
+.slide-corps { position: relative; display: flex; width: 100%; flex-direction: column; overflow: hidden; background: #13385c; color: #fff; }
+.slide-image { position: relative; flex: 1 0 clamp(190px, 56cqw, 320px); min-height: 0; overflow: hidden; background: linear-gradient(120deg, #f4f8fc, #cfdfed); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7cqw), 50% 100%, 0 calc(100% - 7cqw)); }
+.slide-image img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.slide-objet img { object-fit: contain; padding: 3% 12% 10%; }
+.slide-produit { background: #fff; }
+.slide-produit img { object-fit: contain; padding: 3% 8% 9%; }
+.slide-pli, .slide-panneau { display: none; }
+.slide-texte { padding: 14px max(5.25cqw, 20px) 30px; }
+.slide-texte h2 { font-size: clamp(27px, 7.4cqw, 36px); }
+.slide-detail { margin-top: 10px; max-width: 46ch; color: #d3e2ef; }
+.slide-prix { margin-top: 16px; }
+@container (min-width: 900px) {
+  .slide-corps { height: clamp(400px, 33cqw, 520px); justify-content: center; }
+  .slide-image { position: absolute; inset: 0 0 0 38%; height: auto; clip-path: none; }
+  .slide-objet img { padding: 3% 6% 3% 20%; }
+  .slide-produit img { padding: 3% 8% 3% 24%; }
+  .slide-pli, .slide-panneau { position: absolute; inset: 0 auto 0 0; display: block; width: 52%; clip-path: polygon(0 0, calc(100% - 10cqw) 0, 100% 50%, calc(100% - 10cqw) 100%, 0 100%); }
+  .slide-panneau { background: #13385c; }
+  .slide-pli { width: 54.6%; background: linear-gradient(180deg, #a3c0db 50%, #7ea2c4 50%, #466b90); }
+  .slide-texte { position: relative; width: 45%; padding: 0 0 0 max(5.25cqw, calc((100cqw - 1360px) / 2)); }
+  .slide-texte h2 { font-size: clamp(34px, 3.5cqw, 52px); }
+  .slide-detail { margin-top: 16px; font-size: 17px; }
+}
+@media (min-width: 1024px) {
+  [data-lecture="true"] .slide-temps { animation: slide-temps 7s linear forwards; }
+  .group\/une:hover .slide-temps, .group\/une:focus-within .slide-temps { animation-play-state: paused; }
+}
+@keyframes slide-temps { from { transform: scaleX(0); } }

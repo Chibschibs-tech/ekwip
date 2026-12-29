@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { linkedProduct } from "../catalogue/storefront"
 
 const text = (max: number) => z.string().trim().max(max)
 const required = (max: number) => text(max).min(1)
@@ -64,10 +65,10 @@ export const attribute = z.object({
 
 const date = z.union([z.literal(""), z.coerce.date()]).nullish().transform(value => (value ? new Date(value).toISOString() : null))
 export const banner = z.object({
-  title: required(255), description: optional(1000), image, mobileImage: optionalImage, isMobileEnabled: z.boolean().default(false),
+  title: required(255), description: optional(1000), image: z.union([z.literal(""), image]).default(""), mobileImage: optionalImage, isMobileEnabled: z.boolean().default(false),
   link, buttonText: optional(100), position: z.enum(["hero", "sidebar", "footer", "boutique"]).default("boutique"),
   order, startDate: date, endDate: date, isActive: z.boolean().default(true),
-})
+}).refine(value => value.image || linkedProduct(value.link), { path: ["image"], message: "Ajoutez une image ou choisissez un produit" })
 
 export const client = z.object({
   companyName: required(255), contactName: optional(255), email: z.string().trim().toLowerCase().max(255).pipe(z.email()),

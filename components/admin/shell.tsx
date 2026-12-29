@@ -22,7 +22,7 @@ const sections = [
     { name: "Catégories", href: "/admin/catalogue/categories", icon: FolderTree },
     { name: "Marques", href: "/admin/catalogue/marques", icon: Tag },
     { name: "Attributs", href: "/admin/catalogue/attributs", icon: SlidersHorizontal },
-    { name: "Bannières", href: "/admin/content/banners", icon: ImageIcon },
+    { name: "Slides de la boutique", href: "/admin/content/banners", icon: ImageIcon },
   ] },
 ]
 const all = sections.flatMap(section => section.links)

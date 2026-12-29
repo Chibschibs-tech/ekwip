@@ -29,13 +29,17 @@ export function QuantityField({ value, onChange, label, className }: { value: nu
 }
 
 /** Bouton des grilles : confirme sur place, sans fenêtre ni changement de page. */
-export function AddToCart({ product, quantity = 1, className, label = "Ajouter au panier" }: { product: NewItem; quantity?: number; className?: string; label?: string }) {
+export function AddToCart({ product, quantity = 1, className, label = "Ajouter au panier", compact = false }: {
+  product: NewItem; quantity?: number; className?: string; label?: string
+  /** Bouton carré, avec l’icône seule. */
+  compact?: boolean
+}) {
   const [added, setAdded] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => () => clearTimeout(timer.current), [])
   return (
     <>
-      <button type="button" className={cn("bouton bouton-plein", className)} aria-label={`${label} : ${product.name}`}
+      <button type="button" className={cn("bouton bouton-plein", compact && "h-11 min-h-0 w-11 p-0", className)} aria-label={`${label} : ${product.name}`} title={compact ? label : undefined}
         onClick={() => {
           cart.add(product, quantity)
           setAdded(true)
@@ -43,7 +47,7 @@ export function AddToCart({ product, quantity = 1, className, label = "Ajouter a
           timer.current = setTimeout(() => setAdded(false), 2500)
         }}>
         {added ? <Check className="h-5 w-5" aria-hidden="true" /> : <ShoppingCart className="h-5 w-5" aria-hidden="true" />}
-        {added ? "Ajouté" : label}
+        {!compact && (added ? "Ajouté" : label)}
       </button>
       <span role="status" className="sr-only">{added ? `${product.name} ajouté au panier` : ""}</span>
     </>

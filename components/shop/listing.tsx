@@ -1,5 +1,6 @@
-import { ChevronLeft, ChevronRight, Search, X } from "lucide-react"
+import { ChevronLeft, ChevronRight, X } from "lucide-react"
 import Link from "next/link"
+import { listAddress } from "@/lib/catalogue/address"
 import { activeFilters, isFiltered, SORTS, toQuery, type FilterGroup as Group, type FilterValue, type Result } from "@/lib/catalogue/search"
 import { RESOLUTION_HINTS } from "@/lib/catalogue/specs"
 import type { Category } from "@/lib/catalogue/store"
@@ -7,42 +8,27 @@ import { FilterCheck, FilterField, FilterForm, FilterSelect } from "./filter-for
 import { FilterGroup, FilterPanel, MoreValues } from "./filter-panel"
 import { ProductCard } from "./product-card"
 
-export function Listing({ path, result, categories = [], currentCategory, brand, showTabs = true, showSearch = true }: {
+export function Listing({ path, result, categories = [], currentCategory, brand }: {
   path: string; result: Result; categories?: Category[]; currentCategory?: string
   /** Page d’une marque : les liens vers les catégories la conservent. */
   brand?: string
-  showTabs?: boolean; showSearch?: boolean
 }) {
   const { filters, products, total, page, pages, groups, promotions, rentable, perCategory } = result
   const filtered = isFiltered(filters)
   const active = activeFilters(result)
-  const clear = filtered && <Link href={path} scroll={false} className="lien inline-flex min-h-[44px] items-center text-[15px]">Effacer les filtres</Link>
+  const to = (query: string) => listAddress(path, query)
+  const clear = filtered && <Link href={to("")} scroll={false} className="lien inline-flex min-h-[44px] items-center text-[15px]">Effacer les filtres</Link>
   // Une adresse filtrée n’a pas d’intérêt pour un moteur de recherche.
   const rel = filtered ? "nofollow" : undefined
   const price = Number(filters.min !== null) + Number(filters.max !== null) + Number(filters.promo)
   const brandIndex = groups.findIndex(group => group.id === "brand")
 
   return (
-    <section aria-labelledby="resultats" className="cadre py-8 lg:py-12">
+    <section aria-labelledby="resultats" className="cadre pb-10 lg:pb-14">
       <noscript><style>{".sans-js{display:block!important;position:static!important}.avec-js{display:none!important}"}</style></noscript>
-      {showTabs && categories.length > 0 && (
-        <nav aria-label="Catégories" className="-mx-[5.25vw] mb-6 overflow-x-auto px-[5.25vw] pb-2 [scrollbar-width:thin] lg:mx-0 lg:px-0">
-          <ul className="flex w-max gap-2 lg:w-auto lg:flex-wrap">
-            {[{ name: "Tout", slug: "", count: 0 }, ...categories].map(category => (
-              <li key={category.slug}>
-                <Link href={category.slug ? "/boutique/" + category.slug : "/boutique"} aria-current={(currentCategory ?? "") === category.slug ? "page" : undefined}
-                  className="block rounded-lg border border-line bg-white px-3.5 py-2.5 font-display text-sm font-bold text-navy transition-colors hover:border-blue aria-[current=page]:border-navy aria-[current=page]:bg-navy aria-[current=page]:text-white">
-                  {category.name}{category.count > 0 && <span className="ml-1.5 font-sans text-xs font-normal opacity-75">{category.count}</span>}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
-
       <FilterForm action={path}>
-        {showSearch && <div className="mb-4 lg:mb-8"><SearchRow value={filters.q} /></div>}
-        <div className="lg:grid lg:grid-cols-[264px_minmax(0,1fr)] lg:gap-9">
+        {filters.q && <input type="hidden" name="q" value={filters.q} />}
+        <div className="lg:grid lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-10">
           <FilterPanel total={total} active={active.length} clear={clear}>
             {!currentCategory && categories.length > 0 && (
               <FilterGroup name="Catégorie" initiallyOpen>
@@ -82,28 +68,27 @@ export function Listing({ path, result, categories = [], currentCategory, brand,
           <div className="transition-opacity group-data-[pending=true]/liste:opacity-50">
             <div className="mb-4 mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 lg:mt-0">
               <h2 id="resultats" className="text-lg" aria-live="polite">
-                {total === 0 ? "Aucun produit" : `${total} produit${total > 1 ? "s" : ""}`}{filters.q && <> pour « {filters.q} »</>}
+                {total === 0 ? "Aucun produit" : `${total} produit${total > 1 ? "s" : ""}`}{filters.q && path !== "/boutique" && <> pour « {filters.q} »</>}
               </h2>
-              <label className="flex items-center gap-2.5 text-[15px] text-steel"><span className="max-sm:sr-only">Trier par</span>
+              {(rentable > 0 || filters.rento) && (
+                <Link href={to(toQuery(filters, { rento: !filters.rento }))} scroll={false} rel="nofollow" aria-current={filters.rento ? "true" : undefined}
+                  className="group flex min-h-[44px] w-fit max-lg:order-last max-lg:w-full items-center gap-2.5 text-[15px] text-navy">
+                  <span aria-hidden="true" className="relative h-6 w-10 rounded-full bg-[#b6c6d5] transition-colors after:absolute after:left-[3px] after:top-[3px] after:h-[18px] after:w-[18px] after:rounded-full after:bg-white after:transition-transform group-aria-[current=true]:bg-blue group-aria-[current=true]:after:translate-x-4" />
+                  Aussi en location Rento <Count value={rentable} />
+                </Link>
+              )}
+              <label className="flex items-center gap-2.5 text-[15px] text-steel lg:ml-auto"><span className="max-sm:sr-only">Trier par</span>
                 <FilterSelect name="tri" value={filters.sort} className="champ !w-auto text-[15px]">
                   {Object.entries(SORTS).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
                 </FilterSelect>
               </label>
             </div>
-            {(rentable > 0 || filters.rento) && (
-              <Link href={path + toQuery(filters, { rento: !filters.rento })} scroll={false} rel="nofollow" aria-current={filters.rento ? "true" : undefined}
-                className="group mb-3 flex min-h-[44px] w-fit items-center gap-2.5 text-[15px] text-navy">
-                <span aria-hidden="true" className="relative h-6 w-10 rounded-full bg-[#b6c6d5] transition-colors after:absolute after:left-[3px] after:top-[3px] after:h-[18px] after:w-[18px] after:rounded-full after:bg-white after:transition-transform group-aria-[current=true]:bg-blue group-aria-[current=true]:after:translate-x-4" />
-                Aussi en location Rento <Count value={rentable} />
-              </Link>
-            )}
-
             {active.length > 0 && (
               <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-1">
                 <ul aria-label="Filtres actifs" className="flex flex-wrap gap-x-2">
                   {active.map(item => (
                     <li key={item.key}>
-                      <Link href={path + item.query} scroll={false} rel="nofollow" aria-label={`Retirer le filtre ${item.name} : ${item.label}`} className="group/puce flex min-h-[44px] items-center">
+                      <Link href={to(item.query)} scroll={false} rel="nofollow" aria-label={`Retirer le filtre ${item.name} : ${item.label}`} className="group/puce flex min-h-[44px] items-center">
                         <span className="flex items-center gap-1.5 rounded-lg bg-[#dceaf6] py-1.5 pl-3 pr-2 text-[14px] text-navy group-hover/puce:bg-[#c5dcef]">
                           {/* Sur téléphone, la valeur suffit, sauf « Oui » et « Non ». */}
                           <span><span className={"text-steel " + (/^(?:Oui|Non)$/.test(item.label) ? "" : "max-sm:hidden")}>{item.name} : </span><b className="font-bold">{item.label}</b></span><X className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -117,7 +102,7 @@ export function Listing({ path, result, categories = [], currentCategory, brand,
             )}
 
             {products.length > 0 ? (
-              <ul className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 sm:gap-5 xl:grid-cols-3">
+              <ul className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 sm:gap-4 xl:grid-cols-3">
                 {products.map((product, index) => <li key={product.id} className="grid"><ProductCard product={product} priority={index < 2} heading="h3" /></li>)}
               </ul>
             ) : (
@@ -130,12 +115,12 @@ export function Listing({ path, result, categories = [], currentCategory, brand,
 
             {pages > 1 && (
               <nav aria-label="Pages de résultats" className="mt-10 flex items-center justify-center gap-1.5 font-display text-[15px] font-bold">
-                {page > 1 && <Link href={path + toQuery(filters, { page: page - 1 })} rel={rel ?? "prev"} className="grid h-11 min-w-11 place-items-center rounded-lg border border-line text-navy hover:border-blue" aria-label="Page précédente"><ChevronLeft className="h-5 w-5" aria-hidden="true" /></Link>}
+                {page > 1 && <Link href={to(toQuery(filters, { page: page - 1 }))} rel={rel ?? "prev"} className="grid h-11 min-w-11 place-items-center rounded-lg border border-line text-navy hover:border-blue" aria-label="Page précédente"><ChevronLeft className="h-5 w-5" aria-hidden="true" /></Link>}
                 {pageNumbers(page, pages).map((number, index) => number === null
                   ? <span key={"e" + index} className="px-1 text-steel" aria-hidden="true">…</span>
-                  : <Link key={number} href={path + toQuery(filters, { page: number })} rel={rel} aria-label={"Page " + number} aria-current={number === page ? "page" : undefined}
+                  : <Link key={number} href={to(toQuery(filters, { page: number }))} rel={rel} aria-label={"Page " + number} aria-current={number === page ? "page" : undefined}
                       className="grid h-11 min-w-11 place-items-center rounded-lg border border-line text-navy hover:border-blue aria-[current=page]:border-navy aria-[current=page]:bg-navy aria-[current=page]:text-white">{number}</Link>)}
-                {page < pages && <Link href={path + toQuery(filters, { page: page + 1 })} rel={rel ?? "next"} className="grid h-11 min-w-11 place-items-center rounded-lg border border-line text-navy hover:border-blue" aria-label="Page suivante"><ChevronRight className="h-5 w-5" aria-hidden="true" /></Link>}
+                {page < pages && <Link href={to(toQuery(filters, { page: page + 1 }))} rel={rel ?? "next"} className="grid h-11 min-w-11 place-items-center rounded-lg border border-line text-navy hover:border-blue" aria-label="Page suivante"><ChevronRight className="h-5 w-5" aria-hidden="true" /></Link>}
               </nav>
             )}
           </div>
@@ -170,18 +155,6 @@ function Value({ group, value }: { group: Group; value: FilterValue }) {
       <span className="min-w-0 flex-1 leading-snug">{value.label}{hint && <span className="ml-1.5 text-[13px] text-steel">{hint}</span>}</span>
       <Count value={value.count} />
     </label>
-  )
-}
-
-export function SearchRow({ value = "" }: { value?: string }) {
-  return (
-    <div role="search" className="flex gap-2">
-      <div className="relative flex-1">
-        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-steel" aria-hidden="true" />
-        <FilterField type="search" name="q" value={value} maxLength={100} placeholder="Modèle, marque, référence" aria-label="Rechercher un produit" enterKeyHint="search" className="champ h-12 pl-11" />
-      </div>
-      <button type="submit" className="bouton bouton-plein px-4 sm:px-6">Rechercher</button>
-    </div>
   )
 }
 

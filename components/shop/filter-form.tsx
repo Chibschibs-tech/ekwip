@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation"
 import { useEffect, useRef, useTransition, type ComponentProps, type FormEvent, type ReactNode } from "react"
-import { address } from "@/lib/catalogue/address"
+import { address, listAddress } from "@/lib/catalogue/address"
 
 /** Formulaire GET classique : il fonctionne sans JavaScript. Avec JavaScript, une case ou une liste s’applique dès le choix. */
 export function FilterForm({ action, label = "Rechercher et filtrer les produits", children }: { action: string; label?: string; children: ReactNode }) {
@@ -12,7 +12,7 @@ export function FilterForm({ action, label = "Rechercher et filtrer les produits
 
   const apply = () => {
     const entries = [...new FormData(form.current!)].filter((entry): entry is [string, string] => typeof entry[1] === "string")
-    start(() => router.push(action + address(entries), { scroll: false }))
+    start(() => router.push(listAddress(action, address(entries)), { scroll: false }))
   }
   const change = (event: FormEvent<HTMLFormElement>) => {
     const target = event.target as HTMLElement

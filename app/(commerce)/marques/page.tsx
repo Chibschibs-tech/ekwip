@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { Breadcrumb } from "@/components/shop/breadcrumb"
+import { Departments, PageHead } from "@/components/shop/page-head"
 import { QuoteBand } from "@/components/shop/listing"
 import { Unavailable } from "@/components/shop/unavailable"
 import { getCatalogue } from "@/lib/catalogue/store"
@@ -21,14 +21,10 @@ export default async function BrandsPage() {
   const brands = catalogue.brands.filter(brand => brand.count > 0)
   return (
     <>
-      <section className="border-b border-line bg-[linear-gradient(108deg,#fbfcfe_8%,#f1f6fb_55%,#e1ecf6)]">
-        <div className="cadre py-6 lg:py-9">
-          <Breadcrumb items={[{ name: "Marques", href: "/marques" }]} />
-          <h1 className="mt-5 text-[32px] lg:text-5xl">Choisir par marque.</h1>
-          <p className="mt-3 max-w-[62ch] text-steel lg:text-lg">Les marques présentes dans notre catalogue en ligne. Pour une autre marque, envoyez-nous la référence recherchée.</p>
-        </div>
-      </section>
-      <section className="cadre py-8 lg:py-12">
+      <Departments categories={catalogue.categories} />
+      <PageHead crumbs={[{ name: "Marques", href: "/marques" }]} title="Choisir par marque"
+        text="Les marques présentes dans notre catalogue en ligne. Pour une autre marque, envoyez-nous la référence recherchée." />
+      <section className="cadre pb-10 lg:pb-14">
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4">
           {brands.map(brand => (
             <li key={brand.id} className="grid">

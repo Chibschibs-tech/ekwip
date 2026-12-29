@@ -4,7 +4,12 @@
  */
 const FIRST = ["q", "marque"], LAST = ["min", "max", "promo", "location", "tri", "page"]
 /** Noms déjà pris, y compris par d’anciens liens : aucune caractéristique ne peut les utiliser. */
-export const RESERVED = new Set([...FIRST, ...LAST, "search", "filter"])
+export const RESERVED = new Set([...FIRST, ...LAST, "search", "filter", "voir"])
+
+/** Tout le catalogue. « /boutique » seul montre la page d’accueil de la boutique. */
+export const ALL_PRODUCTS = "/boutique?voir=tout"
+/** Adresse d’une liste : sans aucun critère, la liste de la boutique reste une liste. */
+export const listAddress = (path: string, query: string) => (path === "/boutique" && !query ? ALL_PRODUCTS : path + query)
 
 const position = (key: string) => FIRST.includes(key) ? FIRST.indexOf(key) - FIRST.length : LAST.indexOf(key) + 1
 

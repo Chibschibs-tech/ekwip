@@ -110,17 +110,16 @@ export async function deleteBanner(id: string) {
   if (!(await sql`DELETE FROM banners WHERE id = ${id} RETURNING id`).length) throw missing("Bannière")
 }
 
-export type PublicBanner = { id: string; title: string; description: string | null; image: string; mobileImage: string | null; link: string | null; buttonText: string | null }
-/** Bannières de la boutique visibles aujourd’hui. */
+export type PublicBanner = { id: string; title: string; description: string | null; image: string | null; mobileImage: string | null; link: string | null; buttonText: string | null; endDate: string | null }
+/** Slides de la boutique visibles aujourd’hui. Sans image, une slide montre le produit de son lien. */
 export async function shopBanners(): Promise<PublicBanner[]> {
   const rows = await sql`SELECT id, title, description, left(image, 500) AS image, left(mobile_image, 500) AS mobile_image,
-      is_mobile_enabled, link, button_text, updated_at FROM banners
+      is_mobile_enabled, link, button_text, end_date, updated_at FROM banners
     WHERE position = 'boutique' AND is_active = true AND (start_date IS NULL OR start_date <= now()) AND (end_date IS NULL OR end_date >= now())
-    ORDER BY sort_order ASC, created_at DESC LIMIT 3`
-  return rows.flatMap(b => {
+    ORDER BY sort_order ASC, created_at DESC LIMIT 12`
+  return rows.map(b => {
     const media = (index: number) => `/media/banniere/${encodeURIComponent(b.id)}/${index}?v=${new Date(b.updated_at).getTime().toString(36)}`
-    const image = publicImage(b.image, media(0))
-    return image ? { id: b.id, title: b.title, description: b.description, image, link: b.link, buttonText: b.button_text,
-      mobileImage: b.is_mobile_enabled ? publicImage(b.mobile_image, media(1)) : null } : []
+    return { id: b.id, title: b.title, description: b.description, image: publicImage(b.image, media(0)), link: b.link, buttonText: b.button_text,
+      mobileImage: b.is_mobile_enabled ? publicImage(b.mobile_image, media(1)) : null, endDate: b.end_date ? new Date(b.end_date).toISOString() : null }
   })
 }

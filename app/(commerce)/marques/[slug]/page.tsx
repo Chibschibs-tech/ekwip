@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
-import { Breadcrumb } from "@/components/shop/breadcrumb"
+import { Departments, PageHead } from "@/components/shop/page-head"
 import { Listing, QuoteBand } from "@/components/shop/listing"
 import { Unavailable } from "@/components/shop/unavailable"
 import { WhatsAppFloat } from "@/components/shop/whatsapp"
@@ -43,14 +43,10 @@ export default async function BrandPage(props: Props) {
   const path = "/marques/" + brand.slug
   return (
     <>
-      <section className="border-b border-line bg-[linear-gradient(108deg,#fbfcfe_8%,#f1f6fb_55%,#e1ecf6)]">
-        <div className="cadre py-6 lg:py-9">
-          <Breadcrumb items={[{ name: "Marques", href: "/marques" }, { name: brand.name, href: path }]} />
-          <h1 className="mt-5 text-[32px] lg:text-5xl">{brand.name}</h1>
-          <p className="mt-3 max-w-[62ch] text-steel lg:text-lg">Les produits {brand.name} de notre catalogue, à commander en ligne ou à regrouper dans un devis.</p>
-        </div>
-      </section>
-      <Listing path={path} result={result} categories={catalogue.categories} brand={brand.slug} showTabs={false} />
+      <Departments categories={catalogue.categories} />
+      <PageHead crumbs={[{ name: "Marques", href: "/marques" }, { name: brand.name, href: path }]} title={brand.name}
+        text={`Les produits ${brand.name} de notre catalogue, à commander en ligne ou à regrouper dans un devis.`} />
+      <Listing path={path} result={result} categories={catalogue.categories} brand={brand.slug} />
       <QuoteBand />
       <WhatsAppFloat />
     </>

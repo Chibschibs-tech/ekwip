@@ -3,6 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ProductPurchase } from "@/components/shop/add-to-cart"
 import { Breadcrumb } from "@/components/shop/breadcrumb"
+import { Departments } from "@/components/shop/page-head"
 import { Gallery } from "@/components/shop/gallery"
 import { cartItem, discount, ProductCard } from "@/components/shop/product-card"
 import { RentoOffer } from "@/components/shop/rento-offer"
@@ -58,7 +59,8 @@ export default async function ProductPage(props: Props) {
 
   return (
     <>
-      <div className="cadre py-6 lg:py-9">
+      <Departments categories={catalogue.categories} current={product.category?.slug} />
+      <div className="cadre py-5 lg:py-7">
         <Breadcrumb items={[{ name: "Boutique", href: "/boutique" },
           ...(product.category ? [{ name: product.category.name, href: "/boutique/" + product.category.slug }] : []),
           { name: product.name, href: "/boutique/produit/" + product.slug }]} />

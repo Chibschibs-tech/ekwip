@@ -1,29 +1,43 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { Breadcrumb } from "@/components/shop/breadcrumb"
-import { FilterForm } from "@/components/shop/filter-form"
-import { Listing, QuoteBand, SearchRow } from "@/components/shop/listing"
+import { Hero } from "@/components/shop/hero"
+import { Listing, QuoteBand } from "@/components/shop/listing"
+import { Departments, PageHead } from "@/components/shop/page-head"
+import { ProductCard } from "@/components/shop/product-card"
 import { Unavailable } from "@/components/shop/unavailable"
 import { CategoryIcon } from "@/components/shop/visual"
 import { WhatsAppFloat } from "@/components/shop/whatsapp"
 import { shopBanners, type PublicBanner } from "@/lib/admin/taxonomy"
-import { indexing, readFilters, searchCatalogue, toQuery } from "@/lib/catalogue/search"
-import { getCatalogue } from "@/lib/catalogue/store"
-import { site } from "@/lib/site"
+import { ALL_PRODUCTS } from "@/lib/catalogue/address"
+import { indexing, isFiltered, readFilters, searchCatalogue, toQuery } from "@/lib/catalogue/search"
+import { getCatalogue, toSummary, type Catalogue } from "@/lib/catalogue/store"
+import { railsFrom, slidesFrom, type Rail } from "@/lib/catalogue/storefront"
+import { formatPrice, FREE_SHIPPING_FROM } from "@/lib/commerce"
+import { jsonLd, site } from "@/lib/site"
 
-type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> }
+type Params = Record<string, string | string[] | undefined>
+type Props = { searchParams: Promise<Params> }
 
 const title = "Boutique : matériel informatique professionnel au Maroc"
 const description = "Ordinateurs, imprimantes, écrans, réseau, serveurs et accessoires pour les entreprises au Maroc. Prix HT et TTC, commande en ligne ou devis."
+
+/** « /boutique » présente la boutique. Une recherche, un filtre, une page ou « voir=tout » affiche la liste. */
+function read(catalogue: Catalogue, params: Params) {
+  const result = searchCatalogue(catalogue, readFilters(params, catalogue.facets))
+  const landing = params.voir !== "tout" && toQuery(result.filters) === "" && result.page === 1
+  return { result, landing }
+}
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const params = await searchParams
   const catalogue = await getCatalogue().catch(() => null)
   if (!catalogue) return { title, description, robots: { index: false } }
-  const result = searchCatalogue(catalogue, readFilters(params, catalogue.facets))
+  const { result, landing } = read(catalogue, params)
+  const list = "Tous les produits de la boutique" + (result.page > 1 ? `, page ${result.page}` : "")
+  const seo = indexing(site.origin + "/boutique", result)
   return {
-    title: title + (result.page > 1 ? `, page ${result.page}` : ""), description,
-    ...indexing(site.origin + "/boutique", result),
+    title: landing ? title : list, description,
+    ...("alternates" in seo && !landing && result.page === 1 ? { alternates: { canonical: site.origin + ALL_PRODUCTS } } : seo),
     openGraph: { type: "website", locale: "fr_MA", siteName: "Ekwip", url: site.origin + "/boutique", title, description, images: [site.shopImage] },
   }
 }
@@ -37,71 +51,107 @@ export default async function BoutiquePage({ searchParams }: Props) {
   ])
   if (!catalogue) return <Unavailable />
 
-  const categories = catalogue.categories.filter(category => category.count > 0)
-  const result = searchCatalogue(catalogue, readFilters(params, catalogue.facets))
-  const landing = toQuery(result.filters) === "" && result.page === 1
+  const { result, landing } = read(catalogue, params)
+  if (landing) return <Storefront catalogue={catalogue} banners={banners} />
 
+  const { q } = result.filters
   return (
     <>
-      <section className="border-b border-line bg-[linear-gradient(108deg,#fbfcfe_8%,#f1f6fb_55%,#e1ecf6)]">
-        <div className="cadre py-6 lg:py-9">
-          <Breadcrumb items={[{ name: "Boutique", href: "/boutique" }]} />
-          <h1 className="mt-5 text-[32px] lg:text-5xl">Le matériel de vos équipes.</h1>
-          <p className="mt-3 max-w-[62ch] text-steel lg:text-lg">Commandez en ligne ou transformez votre panier en demande de devis. Nous confirmons la disponibilité et le délai avant toute expédition.</p>
-          {landing && <div className="mt-6 max-w-2xl"><FilterForm action="/boutique" label="Rechercher dans la boutique"><SearchRow /></FilterForm></div>}
-        </div>
-      </section>
-
-      {landing && (
-        <>
-          {banners.length > 0 && <Banners banners={banners} />}
-          <section aria-labelledby="familles" className="cadre pt-8 lg:pt-12">
-            <h2 id="familles" className="text-2xl">Parcourir par famille</h2>
-            <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-4">
-              {categories.map(category => (
-                <li key={category.id} className="grid">
-                  <Link href={"/boutique/" + category.slug} className="flex items-center gap-3 rounded-2xl border border-line bg-[linear-gradient(115deg,#f0f5fa,#fbfcfe_64%)] p-3.5 transition-colors hover:border-blue sm:gap-4 sm:p-5">
-                    <CategoryIcon category={category.name} className="h-8 w-8 shrink-0 text-blue sm:h-10 sm:w-10" />
-                    <span className="min-w-0">
-                      <span className="titre block text-[15px] sm:text-lg">{category.name}</span>
-                      <span className="text-[13px] text-steel">{category.count} produit{category.count > 1 ? "s" : ""}</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </>
-      )}
-      <Listing path="/boutique" result={result} categories={categories} showTabs={!landing} showSearch={!landing} />
+      <Departments categories={catalogue.categories} />
+      <PageHead crumbs={[{ name: "Boutique", href: "/boutique" }, { name: q ? "Recherche" : "Tous les produits", href: ALL_PRODUCTS }]}
+        title={q ? `Résultats pour « ${q} »` : isFiltered(result.filters) ? "Produits filtrés" : "Tous les produits"} />
+      <Listing path="/boutique" result={result} categories={catalogue.categories.filter(category => category.count > 0)} />
       <QuoteBand />
       <WhatsAppFloat />
     </>
   )
 }
 
-function Banners({ banners }: { banners: PublicBanner[] }) {
+function Storefront({ catalogue, banners }: { catalogue: Catalogue; banners: PublicBanner[] }) {
+  const categories = catalogue.categories.filter(category => category.count > 0)
+  const brands = catalogue.brands.filter(brand => brand.count > 0).sort((a, b) => b.count - a.count).slice(0, 8)
+  const [first, ...others] = railsFrom(catalogue)
+  const facts = ["Prix HT et TTC affichés", `Livraison offerte dès ${formatPrice(FREE_SHIPPING_FROM).replace(/,00/, "")} HT`, "Règlement à la livraison ou par virement", "Disponibilité confirmée avant l’expédition"]
   return (
-    <section aria-label="À la une" className="cadre pt-8">
-      <ul className={`grid gap-4 ${banners.length > 1 ? "lg:grid-cols-2" : ""} ${banners.length > 2 ? "lg:[&>li:first-child]:row-span-2" : ""}`}>
-        {banners.map(banner => {
-          const content = (
-            <>
-              <picture>
-                {banner.mobileImage && <source media="(max-width: 1023px)" srcSet={banner.mobileImage} />}
-                <img src={banner.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
-              </picture>
-              <span className="absolute inset-0 bg-[linear-gradient(0deg,#0b2035d9,#0b203526_75%)]" />
-              <span className="relative mt-auto block">
-                <span className="titre block text-2xl lg:text-3xl">{banner.title}</span>
-                {banner.description && <span className="mt-2 block max-w-[52ch] text-[15px]">{banner.description}</span>}
-                {banner.link && <span className="mt-3 inline-block font-display font-bold underline underline-offset-4">{banner.buttonText || "Découvrir"}</span>}
-              </span>
-            </>
-          )
-          const box = "relative flex h-full min-h-[210px] overflow-hidden rounded-2xl bg-navy p-5 text-white lg:p-7"
-          return <li key={banner.id} className="grid">{banner.link ? <Link href={banner.link} className={box}>{content}</Link> : <div className={box}>{content}</div>}</li>
-        })}
+    <>
+      <h1 className="sr-only">Boutique Ekwip, matériel informatique professionnel</h1>
+      <Hero slides={slidesFrom(banners, catalogue, { rentalName: "Rento" })} />
+
+      <section aria-label="Commander chez Ekwip" className="cadre">
+        <ul className="grid grid-cols-2 gap-x-6 gap-y-2.5 py-5 text-[14px] leading-snug text-steel lg:flex lg:justify-between lg:py-6 lg:text-[15px]">
+          {facts.map(fact => <li key={fact}>{fact}</li>)}
+        </ul>
+      </section>
+
+      <section aria-labelledby="familles" className="cadre pt-3 lg:pt-5">
+        <h2 id="familles" className="text-2xl lg:text-[30px]">Choisir une famille</h2>
+        {/* Une grille d’index : les filets séparent, il n’y a pas de carte. */}
+        <ul className="mt-5 grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-4 lg:mt-6 lg:grid-cols-6">
+          {categories.map(category => (
+            <li key={category.id} className="grid">
+              <Link href={"/boutique/" + category.slug} className="group flex min-h-[116px] flex-col bg-white p-3 transition-colors hover:bg-mist sm:p-4 lg:min-h-[148px] lg:p-5">
+                <CategoryIcon category={category.name} className="h-8 w-8 text-blue lg:h-10 lg:w-10" />
+                <span className="titre mt-auto block text-[14px] group-hover:text-blue sm:text-[15px] lg:text-[17px]">{category.name}</span>
+                <span className="mt-0.5 text-[13px] text-steel">{category.count}<span className="max-sm:sr-only"> produit{category.count > 1 ? "s" : ""}</span></span>
+              </Link>
+            </li>
+          ))}
+          <li className="grid">
+            <Link href={ALL_PRODUCTS} className="flex min-h-[116px] flex-col bg-navy p-3 text-white transition-colors hover:bg-[#205b8e] sm:p-4 lg:min-h-[148px] lg:p-5">
+              <span className="titre mt-auto block text-[14px] sm:text-[15px] lg:text-[17px]">Tous les produits</span>
+              <span className="mt-0.5 text-[13px] text-[#c2d6e8]">{catalogue.entries.length}<span className="max-sm:sr-only"> produits</span></span>
+            </Link>
+          </li>
+        </ul>
+      </section>
+
+      {first && <ProductRail rail={first} />}
+
+      {brands.length > 3 && (
+        <section aria-labelledby="marques" className="mt-12 border-y border-line bg-mist lg:mt-16">
+          <div className="cadre py-7 lg:py-9">
+            <div className="flex items-baseline justify-between gap-4"><h2 id="marques" className="text-2xl lg:text-[30px]">Choisir une marque</h2><Link href="/marques" className="lien shrink-0 text-[15px]">Voir toutes les marques</Link></div>
+            <ul className="mt-4 grid grid-cols-2 gap-x-6 sm:grid-cols-4 lg:mt-5 lg:grid-cols-8">
+              {brands.map(brand => (
+                <li key={brand.id}>
+                  <Link href={"/marques/" + brand.slug} className="group flex min-h-[64px] flex-col justify-center">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {brand.logo ? <img src={brand.logo} alt={brand.name} loading="lazy" className="h-8 w-auto max-w-full self-start object-contain object-left" />
+                      : <span className="titre text-[21px] text-navy group-hover:text-blue">{brandName(brand.name)}</span>}
+                    <span className="text-[13px] text-steel">{brand.count} produit{brand.count > 1 ? "s" : ""}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      {others.map(rail => <ProductRail key={rail.id} rail={rail} />)}
+
+      <p className="cadre py-12 text-center lg:py-16"><Link href={ALL_PRODUCTS} className="bouton bouton-contour px-7">Voir les {catalogue.entries.length} produits</Link></p>
+      <QuoteBand />
+      <WhatsAppFloat />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@type": "BreadcrumbList", itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Accueil", item: site.origin }, { "@type": "ListItem", position: 2, name: "Boutique", item: site.origin + "/boutique" }] }) }} />
+    </>
+  )
+}
+
+/** Le fichier importé écrit certaines marques en capitales. Les sigles (HP, ASUS, AOC…) les gardent. */
+const brandName = (name: string) => (/^[A-Z][A-Z-]{4,}$/.test(name) && !name.includes("-") ? name[0] + name.slice(1).toLowerCase() : name)
+
+function ProductRail({ rail }: { rail: Rail }) {
+  return (
+    <section aria-labelledby={"rangee-" + rail.id} className="cadre pt-11 lg:pt-14">
+      <div className="flex items-baseline justify-between gap-4">
+        <h2 id={"rangee-" + rail.id} className="text-2xl lg:text-[30px]">{rail.title}</h2>
+        {rail.link && <Link href={rail.link} className="lien shrink-0 text-[15px]">{rail.more}</Link>}
+      </div>
+      <ul className="-mx-[5.25vw] mt-5 flex snap-x gap-3 overflow-x-auto scroll-px-[5.25vw] px-[5.25vw] pb-3 [scrollbar-width:thin] lg:mx-0 lg:mt-6 lg:grid lg:grid-cols-4 lg:gap-4 xl:grid-cols-5 lg:overflow-visible lg:px-0 lg:pb-0">
+        {rail.products.map((product, index) => (
+          <li key={product.id} className={"grid w-[232px] shrink-0 snap-start lg:w-auto " + (index === 4 ? "lg:max-xl:hidden" : "")}><ProductCard tile product={toSummary(product)} heading="h3" /></li>
+        ))}
       </ul>
     </section>
   )
