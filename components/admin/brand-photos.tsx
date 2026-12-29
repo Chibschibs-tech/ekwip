@@ -24,7 +24,9 @@ export function BrandPhotos({ onDone }: { onDone: () => void }) {
   const waiting = items.filter(item => !item.existing)
   if (!waiting.length) return items.length ? <p className="panneau mb-6">Les photos trouvées chez les marques sont publiées : {articles(items.length)}.</p> : null
 
-  const shown = waiting.filter(item => !brand || item.source === brand)
+  // Une marque entièrement publiée quitte la liste : on revient alors à toutes les marques.
+  const current = waiting.some(item => item.source === brand) ? brand : ""
+  const shown = waiting.filter(item => !current || item.source === current)
   const isOn = (item: BrandPhoto) => chosen[item.sku] ?? true
   const ready = shown.filter(isOn)
   const busy = progress !== ""
@@ -46,7 +48,7 @@ export function BrandPhotos({ onDone }: { onDone: () => void }) {
       }
     }
     setProgress("")
-    notice([done ? `${articles(done)} avec ${done > 1 ? "leurs" : "ses"} photos dans la boutique.` : "Aucune photo publiée.", problems.length ? `Sans réponse de la marque : ${problems.slice(0, 5).join(", ")}${problems.length > 5 ? ` et ${problems.length - 5} autres` : ""}.` : ""].filter(Boolean).join(" "), problems.length > 0)
+    notice([done ? `${articles(done)} avec ${done > 1 ? "leurs" : "ses"} photos dans la boutique.` : "Aucune photo publiée.", problems.length ? `Photo non récupérée : ${problems.slice(0, 5).join(", ")}${problems.length > 5 ? ` et ${problems.length - 5} autres` : ""}.` : ""].filter(Boolean).join(" "), problems.length > 0)
     reload()
     onDone()
   }
@@ -56,7 +58,7 @@ export function BrandPhotos({ onDone }: { onDone: () => void }) {
       <h2 id="chez-les-marques" className="text-xl">Photos trouvées chez les marques</h2>
       <p className="mt-1 max-w-[80ch] text-steel">Relevées sur le site de la marque, à la page de la référence. Décochez ce qui ne correspond pas, puis publiez. L’adresse d’origine est gardée avec chaque photo.</p>
       <div className="mt-4 flex flex-wrap items-end gap-3">
-        <SelectField label="Marque" value={brand} onChange={event => setBrand(event.target.value)} disabled={busy} className="w-full sm:w-64">
+        <SelectField label="Marque" value={current} onChange={event => setBrand(event.target.value)} disabled={busy} className="w-full sm:w-64">
           <option value="">Toutes ({waiting.length})</option>
           {brands.filter(item => item.left).map(item => <option key={item.name} value={item.name}>{item.name} ({item.left})</option>)}
         </SelectField>

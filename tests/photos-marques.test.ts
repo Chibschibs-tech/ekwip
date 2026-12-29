@@ -24,6 +24,8 @@ test("Photos des marques : aucune autre adresse n’est appelée", async () => {
   const calls: string[] = []
   assert.equal(await readPhotoAt("https://www.eaton.com/a", async url => { calls.push(url.href); return new Response(null, { status: 302, headers: { location: "http://169.254.169.254/" } }) }), null)
   assert.deepEqual(calls, ["https://www.eaton.com/a"], "une redirection vers un autre serveur est refusée")
+  const moved = async (url: URL) => (url.hostname === "www.eaton.com" ? new Response(null, { status: 302, headers: { location: "https://dynamicmedia.eaton.com/b" } }) : new Response("photo"))
+  assert.equal((await readPhotoAt("https://www.eaton.com/a", moved))?.toString(), "photo", "Eaton renvoie vers son second serveur")
   assert.equal(await readPhotoAt("https://www.eaton.com/a", reply("trop", { headers: { "content-length": "99999999" } })), null)
   assert.equal(await readPhotoAt("https://www.eaton.com/a", reply(null, { status: 404 })), null)
 })
