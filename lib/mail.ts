@@ -82,6 +82,10 @@ export function passwordChangedMessage(to: string): Mail {
     ...render("Votre mot de passe a été changé", "administration", paragraphs) }
 }
 
+/** Message interne, pour le compte d’administration seulement. */
+export const adminMessage = (to: string, title: string, label: string, paragraphs: string[]): Mail =>
+  ({ from: sender, to, replyTo: team, subject: title, ...render(title, label, paragraphs) })
+
 type Transport = (message: Mail, key: string) =>
   Promise<{ data?: { id: string } | null; error?: { statusCode?: number | null } | null }>
 
