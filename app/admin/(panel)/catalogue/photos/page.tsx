@@ -4,6 +4,7 @@ import { ArrowLeft, FolderOpen, Trash2, Upload } from "lucide-react"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { adminFetch, messageOf, useAdminData } from "@/components/admin/api"
 import { shrinkImage } from "@/components/admin/image-field"
+import { BrandPhotos } from "@/components/admin/brand-photos"
 import { useNotice } from "@/components/admin/notice"
 import { writeSheet } from "@/components/admin/sheet"
 import { Badge, Loading, PageTitle, SelectField, slim } from "@/components/admin/ui"
@@ -49,7 +50,8 @@ export default function PhotosPage() {
   const { data, error, reload } = useAdminData<Data>("photos")
   return (
     <>
-      <PageTitle title="Ajouter des photos" intro="Déposez les photos téléchargées chez la marque : chacune est rangée sous le bon article grâce à la référence écrite dans le nom du fichier ou du dossier. Rien n’est publié avant votre accord." />
+      <PageTitle title="Ajouter des photos" intro="Publiez les photos déjà trouvées chez les marques, ou déposez vos propres fichiers : chacun est rangé sous le bon article grâce à la référence écrite dans son nom. Rien n’est publié avant votre accord." />
+      <BrandPhotos onDone={reload} />
       {data ? <Board data={data} reload={reload} /> : <Loading error={error} retry={reload} />}
     </>
   )

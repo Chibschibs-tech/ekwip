@@ -64,6 +64,8 @@ Dans cet ordre.
 
 **Fiches des fabricants.** `/admin/catalogue/fiches` cherche les photos et les caractéristiques dans Open Icecat, par marque et référence. Rien n’est publié sans accord, les saisies manuelles sont conservées et les écarts avec la désignation sont signalés. La licence interdit d’utiliser ces contenus pour entraîner une IA ou produire des textes automatiquement ; `robots.txt` écarte ces robots des fiches dès que l’accès est configuré.
 
+**Photos trouvées chez les marques.** En haut de `/admin/catalogue/photos` : photos relevées sur le site de chaque marque, à la page de la référence, avec un lien pour vérifier. Après accord, le serveur les télécharge et les range avec leur adresse d’origine. La liste est dans `data/photos-marques.json` ; seuls les serveurs autorisés dans `lib/admin/photos/marques.ts` sont appelés. Au 29 décembre 2026 : 39 articles (Eaton 21 sur 21, TP-Link 17 sur 26, Lenovo 1). Méthode vérifiée aussi pour Lenovo (psref.lenovo.com) et Epson (epson.eu), à terminer. Reste à trouver : HP, Dell, Logitech, Samsung, Canon, ASUS, Aruba et les autres.
+
 **Photos en lot.** `/admin/catalogue/photos` range les photos téléchargées chez la marque d’après la référence du nom de fichier ou de dossier. Provenance obligatoire, quatre photos par article. Demande la migration 011.
 
 **Code.** 131 erreurs de types ramenées à zéro et contrôle rétabli dans le build. Suppression du code sans usage, du blog fictif et des anciens documents d’état ; l’historique Git les conserve. Commandes et organisation : `README.md`.
