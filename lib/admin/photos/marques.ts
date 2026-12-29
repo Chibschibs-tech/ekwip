@@ -16,8 +16,9 @@ export const FOUND = found as Found[]
 const HOSTS = new Set(["www.eaton.com", "dynamicmedia.eaton.com", "static.tp-link.com", "psrefstuff.lenovo.com", "i8.amplience.net", "resource.logitech.com", "images.samsung.com",
   "hp.widen.net", "ssl-product-images.www8-hp.com", "cdn.media.amplience.net", "i.dell.com", "dlcdnwebimgs.asus.com",
   "static.mercusys.com", "resource.logitechg.com", "cdn.shopify.com", "assets2.jabra.com", "www.toshiba-storage.com", "www-oss.lexar.com", "www.silicon-power.com",
-  "images.teamgroupinc.com", "www.verbatim-europe.com", "cdn.sanity.io", "www.lg.com", "storage-asset.msi.com", "content.kaspersky-labs.com", "ekit.huawei.com", "www.hpe.com",
-  "i1.adis.ws", "p1-ofp.static.pub", "p2-ofp.static.pub", "p3-ofp.static.pub", "p4-ofp.static.pub"])
+  "images.teamgroupinc.com", "www.verbatim-europe.com", "cdn.sanity.io", "www.lg.com", "storage-asset.msi.com", "content.kaspersky-labs.com", "ekit.huawei.com",
+  "i1.adis.ws", "p1-ofp.static.pub", "p2-ofp.static.pub", "p3-ofp.static.pub", "p4-ofp.static.pub",
+  "d1fyvoqprbjuee.cloudfront.net", "download.lenovo.com", "portdesigns.com", "global.jbl.com", "download.se.com", "i01.appmifile.com"])
 export function officialAddress(value: string, base?: URL): URL | null {
   try {
     const url = new URL(value, base)
