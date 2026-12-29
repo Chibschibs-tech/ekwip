@@ -13,7 +13,6 @@ export const metadata: Metadata = {
   description: "Ekwip accompagne les entreprises au Maroc : transformation digitale, matériel informatique et location Rento.",
   openGraph: { type: "website", locale: "fr_MA", siteName: "Ekwip", images: [site.shareImage] },
   twitter: { card: "summary_large_image" },
-  icons: { icon: "/icon.svg" },
   formatDetection: { telephone: false },
 }
 export const viewport: Viewport = { themeColor: "#ffffff" }
