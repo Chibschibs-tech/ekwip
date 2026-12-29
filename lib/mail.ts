@@ -12,7 +12,7 @@ const escapeHtml = (s: string) => s.replaceAll("&", "&amp;").replaceAll("<", "&l
 
 // Seules les adresses du site deviennent cliquables, jamais celles qu’un visiteur aurait saisies.
 const linkify = (html: string) => html.replace(/https:\/\/ekwip\.ma\/[\w\-./?=%]*/g,
-  url => `<a style="color:#135780" href="${url}">${url.length > 60 ? "Ouvrir mon espace client" : url.replace("https://", "")}</a>`)
+  url => `<a style="color:#135780" href="${url}">${url.length > 60 ? (url.includes("/admin/") ? "Choisir mon nouveau mot de passe" : "Ouvrir mon espace client") : url.replace("https://", "")}</a>`)
 
 function render(title: string, reference: string, paragraphs: string[]) {
   const text = [title, "Référence : " + reference, ...paragraphs,
@@ -65,6 +65,21 @@ export function accessMessage(to: string, link: string, minutes: number): Mail {
     "Si vous n’avez pas demandé ce lien, ignorez ce message : personne ne peut ouvrir l’espace sans lui."]
   return { from: sender, to, replyTo: team, subject: "Ekwip · Votre lien de connexion",
     ...render("Votre espace client", "accès personnel", paragraphs) }
+}
+
+/** Lien envoyé à l’adresse du compte d’administration, et à elle seule. */
+export function resetMessage(to: string, link: string, minutes: number): Mail {
+  const paragraphs = ["Bonjour,", `Voici le lien pour choisir un nouveau mot de passe d’administration. Il est valable ${minutes} minutes et ne sert qu’une fois :`, link,
+    "Si vous n’avez pas fait cette demande, ignorez ce message : le mot de passe actuel reste en place."]
+  return { from: sender, to, replyTo: team, subject: "Ekwip · Nouveau mot de passe d’administration",
+    ...render("Mot de passe oublié", "administration", paragraphs) }
+}
+
+export function passwordChangedMessage(to: string): Mail {
+  const paragraphs = ["Bonjour,", "Le mot de passe de l’administration Ekwip vient d’être changé. Les sessions déjà ouvertes sont fermées.",
+    "Si ce changement ne vient pas de vous, choisissez tout de suite un autre mot de passe : " + site + "/admin/login/oubli"]
+  return { from: sender, to, replyTo: team, subject: "Ekwip · Mot de passe d’administration changé",
+    ...render("Votre mot de passe a été changé", "administration", paragraphs) }
 }
 
 type Transport = (message: Mail, key: string) =>

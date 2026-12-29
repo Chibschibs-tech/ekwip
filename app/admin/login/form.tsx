@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useState, type FormEvent } from "react"
 import { Field, formText } from "@/components/shop/fields"
 
@@ -31,6 +32,7 @@ export function LoginForm({ next }: { next: string }) {
       <Field label="Mot de passe" name="password" type="password" autoComplete="current-password" maxLength={200} />
       {problem && <p role="alert" className="text-red-800">{problem}</p>}
       <button type="submit" disabled={sending} className="bouton bouton-plein w-full">{sending ? "Connexion…" : "Se connecter"}</button>
+      <p><Link href="/admin/login/oubli" className="lien">Mot de passe oublié ?</Link></p>
     </form>
   )
 }

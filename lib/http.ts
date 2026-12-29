@@ -87,10 +87,10 @@ function cookie(request: Request, name: string) {
  */
 export function adminRoute<P = Record<string, never>>(handler: AdminHandler<P>) {
   const guarded = async (request: Request, context: Context<P>): Promise<Response> => {
-    const session = readAdminSession(cookie(request, ADMIN_COOKIE))
-    if (!session) return failure("Connexion requise.", 401)
-    if (request.method !== "GET" && !sameSite(request)) return failure("Origine non autorisée.", 403)
     try {
+      const session = await readAdminSession(cookie(request, ADMIN_COOKIE))
+      if (!session) return failure("Connexion requise.", 401)
+      if (request.method !== "GET" && !sameSite(request)) return failure("Origine non autorisée.", 403)
       const response = await handler(request, { params: await context.params, session })
       response.headers.set("Cache-Control", "no-store")
       return response

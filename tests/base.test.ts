@@ -115,6 +115,44 @@ test("Limite de fréquence partagée en base", options, async () => {
   assert.deepEqual(results, [true, true, true, false])
 })
 
+test("Mot de passe oublié : l’ancien est refusé, le lien sert une fois, la variable reste prioritaire", options, async () => {
+  const { sql } = await import("../lib/db")
+  const { hashPassword } = await import("../lib/auth/password")
+  const { createResetToken, readAdminSession, readResetToken, resetAdminPassword, signInAdmin } = await import("../lib/auth/admin")
+  const saved = { ...process.env }
+  const email = `admin-${crypto.randomUUID()}@example.com`
+  const old = "ancien mot de passe", fresh = "nouveau mot de passe"
+  try {
+    Object.assign(process.env, { SESSION_SECRET: "secret-de-test-0123456789-abcdefghij", ADMIN_EMAIL: email, ADMIN_PASSWORD_HASH: await hashPassword(old) })
+    // Une ligne ancienne de la table, au même nom, ne donne aucun accès.
+    await sql`INSERT INTO admin_users (id, name, email, password_hash, role) VALUES (${"ancien-" + crypto.randomUUID().slice(0, 8)}, 'Ancien', ${email}, ${await hashPassword("ligne ancienne")}, 'viewer')`
+    assert.equal(await signInAdmin(email, "ligne ancienne"), null)
+    const session = await signInAdmin(email, old)
+    assert.equal((await readAdminSession(session))?.email, email)
+
+    const link = (await createResetToken())!, other = (await createResetToken())!
+    assert.equal(await resetAdminPassword(link, "court"), null)
+    assert.equal(await resetAdminPassword(link + "x", fresh), null)
+    assert.equal(await resetAdminPassword(link, fresh), email)
+    assert.equal(await signInAdmin(email, old), null)
+    assert.ok(await signInAdmin(email, fresh))
+    assert.equal(await readAdminSession(session), null)
+    for (const used of [link, other]) {
+      assert.equal(await readResetToken(used), null)
+      assert.equal(await resetAdminPassword(used, "encore un autre mot"), null)
+    }
+    assert.equal((await sql`SELECT 1 FROM admin_users WHERE email = ${email}`).length, 1)
+
+    // Accès de secours : une nouvelle valeur dans l’hébergement remplace le mot de passe gardé en base.
+    process.env.ADMIN_PASSWORD_HASH = await hashPassword("accès de secours")
+    assert.equal(await signInAdmin(email, fresh), null)
+    assert.ok(await signInAdmin(email, "accès de secours"))
+  } finally {
+    await sql`DELETE FROM admin_users WHERE email = ${email}`
+    process.env = saved
+  }
+})
+
 test("Migration 009 : anciennes valeurs converties, ajouts gardés, sans effet la seconde fois", options, async () => {
   const { readFile } = await import("node:fs/promises")
   const { default: postgres } = await import("postgres")

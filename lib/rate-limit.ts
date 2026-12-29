@@ -44,6 +44,13 @@ export async function allow(action: string, who: string, rule: Rule): Promise<bo
   }
 }
 
+/** Remet un compteur à zéro. */
+export async function forget(action: string, who: string) {
+  const key = action + ":" + pseudonym(who)
+  memory.delete(key)
+  if (!tableMissing) await sql`DELETE FROM rate_limits WHERE key = ${key}`.catch(() => {})
+}
+
 export function clientIp(request: Request): string {
   // Sur Vercel, ces en-têtes sont écrits par la plateforme.
   return request.headers.get("x-real-ip")?.trim() ||

@@ -1,7 +1,7 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { contact, quote, type Demande } from "../lib/demandes"
-import { accessMessage, messages, notify } from "../lib/mail"
+import { accessMessage, messages, notify, resetMessage } from "../lib/mail"
 import { sameSite } from "../lib/origin"
 import { handleSubmission, submit } from "../lib/submissions"
 
@@ -62,6 +62,15 @@ test("Lien client : adressé au seul titulaire, avec une adresse du site", () =>
   assert.equal(mail.to, "client@example.com")
   assert.match(mail.text, /jeton=abc\.def/)
   assert.match(mail.html, /href="https:\/\/ekwip\.ma\/portail-client\/acces\?jeton=abc\.def"/)
+})
+
+test("Mot de passe oublié : adressé au seul compte, avec un lien nommé", () => {
+  const link = "https://ekwip.ma/admin/login/nouveau?jeton=" + "a".repeat(120) + "." + "b".repeat(43)
+  const mail = resetMessage("admin@example.com", link, 30)
+  assert.equal(mail.to, "admin@example.com")
+  assert.ok(mail.text.includes(link))
+  assert.ok(mail.html.includes(`href="${link}">Choisir mon nouveau mot de passe</a>`))
+  assert.match(mail.text, /30 minutes/)
 })
 
 test("Devis : les prix et les noms envoyés par le navigateur sont remplacés", async () => {
