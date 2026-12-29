@@ -64,7 +64,9 @@ const median = (numbers: number[]) => [...numbers].sort((a, b) => a - b)[Math.fl
  */
 export function varied(products: ProductDetail[], count: number): ProductDetail[] {
   const equipment = products.filter(product => product.rentable)
-  const pool = equipment.length >= count ? equipment : products
+  const shown = (list: ProductDetail[]) => list.filter(product => product.image)
+  // En vitrine, un article avec photo passe avant un article sans photo, quelle que soit sa marque.
+  const pool = [shown(equipment), shown(products), equipment].find(list => list.length >= count) ?? products
   const usual = median(pool.map(product => product.price))
   const brands = new Map<string, ProductDetail[]>()
   for (const product of pool) {

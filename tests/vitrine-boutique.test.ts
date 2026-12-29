@@ -57,6 +57,8 @@ test("Rangées : marques alternées, équipements avant accessoires, sans doublo
   assert.deepEqual(varied(list, 2).map(p => p.brand?.slug), ["hp", "dell"])
   assert.deepEqual(varied([], 5), [])
   assert.equal(varied([product("1"), product("2", { image: "/photo" })], 1)[0].id, "2")
+  const dell = { brand: { name: "Dell", slug: "dell" } }
+  assert.deepEqual(varied([product("1"), product("2", { image: "/photo" }), product("3", { image: "/photo" }), product("4", dell)], 2).map(p => p.id), ["2", "3"], "une marque sans photo ne prend pas la place")
 })
 
 test("Accueil de la boutique : promotions affichées seulement s’il y en a", () => {
