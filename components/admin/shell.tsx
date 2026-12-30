@@ -16,7 +16,7 @@ const sections = [
   { title: "Catalogue", links: [
     { name: "Produits", href: "/admin/catalogue/products", icon: Package },
     { name: "Import et export", href: "/admin/catalogue/products/import-export", icon: FileSpreadsheet },
-    { name: "Prix Joutech", href: "/admin/catalogue/prix-joutech", icon: Scale },
+    { name: "Prix et stock Joutech", href: "/admin/catalogue/prix-joutech", icon: Scale },
     { name: "Mise à jour fournisseurs", href: "/admin/catalogue/fournisseurs", icon: Truck },
     { name: "Ajouter des photos", href: "/admin/catalogue/photos", icon: Images },
     { name: "Compléter les fiches", href: "/admin/catalogue/fiches", icon: FileCheck2 },

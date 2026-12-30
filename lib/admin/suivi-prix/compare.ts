@@ -6,11 +6,14 @@ import type { Offer } from "./page"
 export const LARGE_GAP = 30
 
 export type Kind = "hausse" | "baisse"
-export type WatchedProduct = { id: string; name: string; sku: string; reference: string | null; price: number; category: string | null; brand: string | null }
-export type StoredOffer = { key: string; exact: boolean; name: string; url: string; price: number | null; inStock: boolean; previous: number | null; changedAt: string | null }
+/** « rupture » : en vente chez nous, épuisé chez Joutech. « retour » : l’inverse. */
+export type StockChange = "rupture" | "retour"
+export type Field = "prix" | "stock"
+export type WatchedProduct = { id: string; name: string; sku: string; reference: string | null; price: number; stock: number; category: string | null; brand: string | null }
+export type StoredOffer = { key: string; exact: boolean; name: string; url: string; price: number | null; inStock: boolean; previous: number | null; changedAt: string | null; stockChangedAt: string | null }
 export type Line = WatchedProduct & {
   ours: number; theirs: number | null; gap: number; kind: Kind | null; large: boolean; kept: boolean
-  inStock: boolean; url: string; theirName: string; previous: number | null; changedAt: string | null
+  stockChange: StockChange | null; stockKept: boolean; stockChangedAt: string | null; inStock: boolean; url: string; theirName: string; previous: number | null; changedAt: string | null
 }
 
 /** Prix HT enregistré pour que la boutique affiche exactement le prix TTC de Joutech. */
@@ -32,7 +35,7 @@ export function matchOffers(offers: Offer[], known: Set<string>): Matched[] {
 }
 
 /** Une ligne par produit retrouvé chez Joutech, et les produits introuvables. */
-export function compare(products: WatchedProduct[], offers: StoredOffer[], kept: Map<string, number>): { lines: Line[]; missing: WatchedProduct[] } {
+export function compare(products: WatchedProduct[], offers: StoredOffer[], kept: Map<string, number>, stockKept = new Map<string, number>()): { lines: Line[]; missing: WatchedProduct[] } {
   const byKey = new Map<string, StoredOffer>()
   const better = (a: StoredOffer, b: StoredOffer) => Number(b.exact) - Number(a.exact) || Number(b.price !== null) - Number(a.price !== null)
     || Number(b.inStock) - Number(a.inStock) || (a.price ?? 0) - (b.price ?? 0)
@@ -51,6 +54,8 @@ export function compare(products: WatchedProduct[], offers: StoredOffer[], kept:
       kind: theirs === null || theirs === ours ? null : theirs > ours ? "hausse" : "baisse",
       // « Garder notre prix » vaut tant que Joutech affiche le même prix.
       kept: theirs !== null && kept.get(product.id) === theirs,
+      stockChange: offer.inStock === product.stock > 0 ? null : offer.inStock ? "retour" : "rupture",
+      stockKept: stockKept.get(product.id) === Number(offer.inStock), stockChangedAt: offer.stockChangedAt,
       inStock: offer.inStock, url: offer.url, theirName: offer.name, previous: offer.previous, changedAt: offer.changedAt,
     }]
   })
@@ -58,3 +63,4 @@ export function compare(products: WatchedProduct[], offers: StoredOffer[], kept:
 }
 
 export const isWaiting = (line: Line) => line.kind !== null && !line.kept
+export const stockWaiting = (line: Line) => line.stockChange !== null && !line.stockKept

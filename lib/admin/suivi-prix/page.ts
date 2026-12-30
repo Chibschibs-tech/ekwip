@@ -14,7 +14,7 @@ const decode = (value: string) => value.replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, 
   const point = /^#x/i.test(code) ? parseInt(code.slice(2), 16) : Number(code.slice(1))
   return point > 0 && point <= 0x10ffff ? String.fromCodePoint(point) : whole
 })
-const textOf = (html: string) => decode(html.replace(/<[^>]*>/g, " ")).replace(/\s+/g, " ").trim()
+export const textOf = (html: string) => decode(html.replace(/<[^>]*>/g, " ")).replace(/\s+/g, " ").trim()
 
 /** « 1.290 », « 1.290,50 » ou « 106 » : le point sépare les milliers, la virgule les centimes. */
 export function readAmount(value: string): number | null {
@@ -24,12 +24,19 @@ export function readAmount(value: string): number | null {
   return amount > 0 ? amount : null
 }
 
+/** Références citées entre parenthèses dans un nom. */
+export const codesOf = (name: string) => [...name.matchAll(/\(([^()]{4,60})\)/g)].map(match => match[1].trim())
+
 /** Prix à payer. En promotion, le prix barré est ignoré. Une fourchette de prix ne donne aucun prix. */
 function readPrice(card: string): number | null {
   const start = card.search(/<span[^>]*class="price"/)
   if (start < 0) return null
   // Le prix s’arrête à la description courte ou au bouton, qui peuvent contenir d’autres montants.
-  const block = card.slice(start).split(/<div\b/)[0]
+  return paidPrice(card.slice(start).split(/<div\b/)[0])
+}
+
+/** Prix réellement payé dans le code d’affichage de WooCommerce. */
+export function paidPrice(block: string): number | null {
   const paid = block.match(/<ins\b[\s\S]*?<\/ins>/)?.[0] ?? block.replace(/<del\b[\s\S]*?<\/del>/g, "")
   const amounts = [...paid.matchAll(/class="woocommerce-Price-amount[^"]*"[^>]*>([\s\S]*?)<\/bdi>/g)].map(match => readAmount(textOf(match[1])))
   return amounts.length === 1 ? amounts[0] : null
@@ -47,7 +54,7 @@ export function readPage(html: string): { offers: Offer[]; lastPage: number } {
     return [{
       id: start[1], name: name.slice(0, 300), url: JOUTECH + address.pathname,
       reference: decode(card.match(/\bdata-product_sku="([^"]*)"/)?.[1] ?? "").trim().slice(0, 120),
-      codes: [...name.matchAll(/\(([^()]{4,60})\)/g)].map(match => match[1].trim()),
+      codes: codesOf(name),
       price: readPrice(card), inStock: /\binstock\b/.test(start[0]),
     }]
   })

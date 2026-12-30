@@ -25,7 +25,7 @@ const routes = readdirSync(join(root, "app"), { recursive: true, encoding: "utf8
 
 test("Inventaire : seules ces routes sont publiques", () => {
   assert.deepEqual(routes.filter(route => !route.startsWith("api/admin/")).sort(), [
-    "api/contact", "api/contact-coming-soon", "api/cron/prix", "api/orders", "api/panier", "api/portail/lien", "api/portail/session", "api/quote-requests",
+    "api/contact", "api/contact-coming-soon", "api/cron/prix", "api/flux/produits", "api/orders", "api/panier", "api/portail/lien", "api/portail/session", "api/quote-requests",
     "media/[kind]/[id]/[index]",
   ])
 })
