@@ -1,6 +1,7 @@
 import { Resend } from "resend"
 import { formatPrice } from "./commerce"
 import type { Demande } from "./demandes"
+import { originText } from "./origine"
 
 const team = "sales@ekwip.ma"
 const sender = "Ekwip <contact@ekwip.ma>"
@@ -51,7 +52,7 @@ export function messages(d: Demande, ref: string) {
     ? [products, "Total TTC : " + formatPrice(d.total), "Suivre cette commande : " + site + "/portail-client"] : []
   return {
     notification: { from: sender, to: team, replyTo: d.email, subject: d.title + " · " + ref,
-      ...render(d.title, ref, [internal, products, d.message].filter(Boolean)) },
+      ...render(d.title, ref, [internal, products, d.message, originText(d.origine)].filter(Boolean)) },
     receipt: { from: sender, to: d.email, replyTo: team, subject: "Ekwip · " + title + " · " + ref,
       ...render(title, ref, ["Bonjour,", next, ...summary, "Pour compléter votre demande, répondez directement à cet e-mail."]) },
   }

@@ -3,6 +3,8 @@ import type { z } from "zod"
 import { PAYMENT_METHODS, type PaymentMethod } from "../commerce"
 import { generateId, sql, type Row } from "../db"
 import { HttpError } from "../http"
+import { channelOf, type Origin } from "../origine"
+import { forgetOrigin, originReport, originsOf } from "../origine-base"
 import type * as schemas from "./schemas"
 
 const address = (value: any) => (value && typeof value === "object" ? {
@@ -10,8 +12,12 @@ const address = (value: any) => (value && typeof value === "object" ? {
   city: value.city ?? "", postalCode: value.postalCode ?? "", ice: value.ice ?? "",
 } : null)
 
-const order = (o: Row, items: Row[]) => ({
-  id: o.id, orderNumber: o.order_number, customerName: o.customer_name, customerEmail: o.customer_email,
+/** Origine lisible, ou null si la demande date d’avant son enregistrement. */
+const originLine = (o: Origin | undefined) => (o ? { channel: channelOf(o), campaign: o.campaign, term: o.term, referrer: o.referrer, page: o.page } : null)
+export type AdminOrigin = ReturnType<typeof originLine>
+
+const order = (o: Row, items: Row[], origin: Origin | undefined) => ({
+  id: o.id, origin: originLine(origin), orderNumber: o.order_number, customerName: o.customer_name, customerEmail: o.customer_email,
   status: o.status, paymentStatus: o.payment_status,
   paymentMethod: PAYMENT_METHODS[o.billing_address?.paymentMethod as PaymentMethod]?.label ?? null,
   subtotal: Number(o.subtotal ?? 0), tax: Number(o.tax ?? 0), shipping: Number(o.shipping ?? 0),
@@ -25,7 +31,8 @@ const order = (o: Row, items: Row[]) => ({
 async function withItems(orders: Row[]) {
   const ids = orders.map(o => o.id as string)
   const items = ids.length ? await sql`SELECT * FROM order_items WHERE order_id = ANY(${ids}) ORDER BY created_at ASC, id ASC` : []
-  return orders.map(o => order(o, items.filter(i => i.order_id === o.id)))
+  const origins = await originsOf(ids)
+  return orders.map(o => order(o, items.filter(i => i.order_id === o.id), origins.get(o.id)))
 }
 
 export async function listOrders(limit = 500) {
@@ -43,6 +50,7 @@ export async function updateOrder(id: string, change: z.output<typeof schemas.or
 }
 export async function deleteOrder(id: string) {
   if (!(await sql`DELETE FROM orders WHERE id = ${id} RETURNING id`).length) throw new HttpError(404, "Commande introuvable.")
+  await forgetOrigin(id)
 }
 
 // --- Demandes : contact, Rento et devis partagent quote_requests ; le sujet est la première ligne du message.
@@ -50,8 +58,8 @@ export function parseRequestMessage(message: string | null) {
   const match = /^\[([^\]\n]{1,120})\]\n?([\s\S]*)$/.exec(message ?? "")
   return match ? { subject: match[1], message: match[2].trim() } : { subject: "Demande", message: (message ?? "").trim() }
 }
-const request = (r: Row) => ({
-  id: r.id, name: r.customer_name, email: r.customer_email, phone: r.customer_phone, company: r.customer_company,
+const request = (r: Row, origin: Origin | undefined) => ({
+  id: r.id, origin: originLine(origin), name: r.customer_name, email: r.customer_email, phone: r.customer_phone, company: r.customer_company,
   status: r.status, createdAt: r.created_at, ...parseRequestMessage(r.message),
   items: (Array.isArray(r.items) ? r.items : []).map((i: any) => ({
     productName: String(i.productName ?? ""), sku: i.sku ? String(i.sku) : "", quantity: Number(i.quantity ?? 0),
@@ -59,16 +67,19 @@ const request = (r: Row) => ({
   })),
 })
 export async function listRequests(limit = 500) {
-  return (await sql`SELECT * FROM quote_requests ORDER BY created_at DESC LIMIT ${limit}`).map(request)
+  const rows = await sql`SELECT * FROM quote_requests ORDER BY created_at DESC LIMIT ${limit}`
+  const origins = await originsOf(rows.map(row => row.id))
+  return rows.map(row => request(row, origins.get(row.id)))
 }
 export type AdminRequest = Awaited<ReturnType<typeof listRequests>>[number]
 export async function updateRequest(id: string, status: string) {
   const [row] = await sql`UPDATE quote_requests SET status = ${status}, updated_at = now() WHERE id = ${id} RETURNING *`
   if (!row) throw new HttpError(404, "Demande introuvable.")
-  return request(row)
+  return request(row, (await originsOf([id])).get(id))
 }
 export async function deleteRequest(id: string) {
   if (!(await sql`DELETE FROM quote_requests WHERE id = ${id} RETURNING id`).length) throw new HttpError(404, "Demande introuvable.")
+  await forgetOrigin(id)
 }
 
 // --- Clients
@@ -97,7 +108,7 @@ export async function deleteClient(id: string) {
 
 // --- Tableau de bord
 export async function dashboard() {
-  const [[sales], [requests], [products], days, best] = await Promise.all([
+  const [[sales], [requests], [products], days, best, origins] = await Promise.all([
     sql`SELECT
         count(*) FILTER (WHERE created_at >= date_trunc('month', now()))::int AS month_orders,
         count(*) FILTER (WHERE status = 'pending')::int AS pending_orders,
@@ -119,8 +130,10 @@ export async function dashboard() {
       FROM order_items i JOIN orders o ON o.id = i.order_id
       WHERE o.status <> 'cancelled' AND o.created_at >= now() - interval '90 days'
       GROUP BY i.product_name ORDER BY sum(i.total) DESC LIMIT 5`,
+    originReport(),
   ])
   return {
+    origins,
     orders: { month: sales.month_orders, pending: sales.pending_orders },
     sales: { month: Number(sales.month_total), previous: Number(sales.previous_total), paid: Number(sales.month_paid) },
     requests: { month: requests.month, pending: requests.pending },

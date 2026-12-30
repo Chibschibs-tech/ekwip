@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { Mesure } from "@/components/mesure"
 import { jsonLd, organization, site } from "@/lib/site"
 import { markup, pageDetails } from "./document.mjs"
 import { all, label, paths } from "./navigation.mjs"
@@ -48,5 +49,6 @@ export function Vitrine({ id }: { id: Section }) {
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(...graph) }} />
     <div id="vitrine" key={id} data-page={id} dangerouslySetInnerHTML={{ __html: markup(id) }} />
     <Interactions section={id} />
+    <Mesure />
   </>
 }

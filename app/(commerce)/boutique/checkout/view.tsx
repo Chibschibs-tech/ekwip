@@ -7,6 +7,8 @@ import { TotalsTable } from "@/components/shop/cart-lines"
 import { cart, useHydrated, usePricedCart } from "@/components/shop/cart-store"
 import { Field, formText, TextField, Trap } from "@/components/shop/fields"
 import { formatPrice, PAYMENT_METHODS, type PaymentMethod, type PricedCart } from "@/lib/commerce"
+import { track } from "@/lib/mesure"
+import { currentOrigin } from "@/lib/origine"
 import { site } from "@/lib/site"
 
 export const RECEIPT_KEY = "ekwip_commande"
@@ -47,6 +49,7 @@ export function CheckoutView() {
           delivery: place(""), billing: otherBilling ? place("billing-") : null,
           payment: formText(data, "payment"), notes: formText(data, "notes"), accepted: data.get("accepted") === "on",
           items: view.lines.map(({ id, quantity }) => ({ id, quantity })), expectedTotal: view.totals.total,
+          origine: currentOrigin(),
         }),
       })
       const result = await response.json().catch(() => ({}))
@@ -57,6 +60,7 @@ export function CheckoutView() {
             email: formText(data, "email"), lines: view.lines.map(({ name, quantity, total }) => ({ name, quantity, total })),
           }))
         } catch { /* la page de confirmation affiche alors seulement le numéro */ }
+        track({ type: "commande", id: result.orderNumber, value: view.totals.subtotal, items: view.lines.map(({ id, name, price, quantity }) => ({ id, name, price, quantity })) })
         setDone(true)
         router.push("/boutique/confirmation?commande=" + encodeURIComponent(result.orderNumber))
         cart.clear()

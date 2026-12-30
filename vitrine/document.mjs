@@ -1,3 +1,4 @@
+import {measuring} from '../lib/mesure';
 import {label} from './navigation.mjs';
 import {view,foot,navigation} from './views.mjs';
 import {pages} from './services.mjs';
@@ -6,7 +7,7 @@ const meta={
  accueil:['Ekwip | Transformation digitale et logiciels métier au Maroc','Conseil en transformation digitale, logiciels de gestion sur mesure, automatisation, commerce en ligne et ingénierie du marketing digital à Casablanca.'],
  marketing:['Ingénierie du marketing digital et achat média au Maroc','Du catalogue aux ventes livrées : Ekwip structure vos campagnes Google Ads et Meta Ads, connecte le CRM et mesure la performance par produit.'],
  rento:['Rento | Location informatique professionnelle au Maroc','Louez ordinateurs, smartphones et imprimantes au Maroc. Comparez achat et location et confiez la maintenance et le renouvellement de votre parc à Ekwip.'],
- erp:['Conseil ERP, intégration CRM et données au Maroc',pages.erp[1]],
+ erp:['ERP et CRM au Maroc : conseil, intégration et migration',pages.erp[1]],
  sap:['Conseil SAP au Maroc : cadrage, paramétrage et déploiement','Ekwip pilote vos projets SAP : étude des processus, paramétrage des flux, recette métier, migration des données et accompagnement au démarrage.'],
  salesforce:['Conseil et intégration Salesforce au Maroc','Ekwip déploie Salesforce pour vos équipes commerciales : qualification, automatisation des relances, intégration du CRM et tableaux de bord.'],
  migration:['Migration de données ERP, CRM et Oracle au Maroc',pages.migration[1]],
@@ -36,5 +37,5 @@ export function markup(id) {
 <footer><div class="wrap"><div class="foot"><div><a href="/" class="brand" aria-label="Ekwip, accueil"><img src="/images/logo-ekwip.webp" width="115" height="36" alt="Ekwip"></a><p>Conseil et ingénierie digitale<br>Casablanca, Maroc</p></div>
 ${foot()}
 <div><b>Contact</b><a href="mailto:contact@ekwip.ma">contact@ekwip.ma</a><a href="tel:+212660703622">06 60 70 36 22</a><a href="/contact">Parler de mon projet</a><a href="https://wa.me/212660703622">WhatsApp</a></div></div>
-<div class="footline"><span>© ${new Date().getFullYear()} EKWIP SAS</span><a href="/mentions-legales">Mentions légales</a><a href="/politique-confidentialite">Confidentialité</a><a href="/ma-liste-besoins">Ma liste de besoins</a></div></div></footer>`;
+<div class="footline"><span>© ${new Date().getFullYear()} EKWIP SAS</span><a href="/mentions-legales">Mentions légales</a><a href="/politique-confidentialite">Confidentialité</a>${measuring?'<button type="button" data-cookies>Mes cookies</button>':''}<a href="/ma-liste-besoins">Ma liste de besoins</a></div></div></footer>`;
 }

@@ -30,6 +30,8 @@ Les tests de `tests/base.test.ts`, de `tests/fournisseurs-base.test.ts` et une p
 
 Le classement des produits (`data/classement.json`) s’applique et s’annule depuis Administration > Catégories. Les noms affichés des produits importés sont dans `data/noms.json`.
 
+Les pages de gamme et les conseils d’achat se modifient dans `lib/catalogue/gammes.ts` et `lib/catalogue/guides.ts`. Liens de campagne : `https://ekwip.ma/devis-informatique?utm_source=google&utm_medium=cpc&utm_campaign=nom-de-la-campagne`.
+
 ## Organisation
 
 | Dossier | Contenu |

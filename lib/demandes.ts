@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { MAX_LINES, MAX_QUANTITY, PAYMENT_METHODS, type PaymentMethod } from "./commerce"
+import { cleanOrigin, type Origin } from "./origine"
 import { areas, special } from "../vitrine/navigation.mjs"
 
 const subjects = new Map<string, string>([
@@ -17,6 +18,7 @@ const identity = z.object({
   phone: line(50).default(""),
   website: z.string().max(0).optional(),
   token: z.string().uuid().optional(),
+  origine: z.unknown().transform(cleanOrigin).optional(),
 })
 const article = z.object({
   productId: z.union([line(128), z.number().int()]),
@@ -71,4 +73,5 @@ export type Demande = {
   title: string; topic: string; message: string
   items: Article[]
   total?: number
+  origine?: Origin
 }

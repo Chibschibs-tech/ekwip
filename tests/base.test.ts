@@ -43,6 +43,17 @@ test("Commande : montants lus en base, commande et articles enregistrés ensembl
   assert.deepEqual(items.map(item => [item.product_id, Number(item.price), Number(item.total)]), [["test-ecran", 1000, 2000]])
 })
 
+test("Commande : la campagne d’origine est retrouvée avec elle", options, async () => {
+  const { placeOrder } = await import("../lib/orders")
+  const { listOrders } = await import("../lib/admin/sales")
+  const { readOrigin } = await import("../lib/origine")
+  const origine = readOrigin("https://ekwip.ma/boutique?utm_source=facebook&utm_medium=paid_social&utm_campaign=rentree", "")!
+  const placed = await placeOrder(order({ origine }))
+  assert.equal(placed.state, "saved")
+  const saved = (await listOrders()).find(item => placed.state === "saved" && item.id === placed.id)
+  assert.deepEqual([saved?.origin?.channel, saved?.origin?.campaign, saved?.origin?.page], ["Meta Ads", "rentree", "/boutique"])
+})
+
 test("Un total falsifié ou périmé n’est pas enregistré", options, async () => {
   const { placeOrder } = await import("../lib/orders")
   const { sql } = await import("../lib/db")

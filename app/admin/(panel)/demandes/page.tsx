@@ -4,6 +4,7 @@ import { useMemo, useState } from "react"
 import { adminFetch, messageOf, useAdminData } from "@/components/admin/api"
 import { label, REQUEST_STATUS } from "@/components/admin/labels"
 import { useNotice } from "@/components/admin/notice"
+import { OriginNote } from "@/components/admin/origin"
 import { Badge, formatDate, Loading, PageTitle, slim } from "@/components/admin/ui"
 import type { AdminRequest } from "@/lib/admin/sales"
 import { formatPrice } from "@/lib/commerce"
@@ -66,6 +67,7 @@ export default function RequestsPage() {
                   <p className="mt-3"><b className="font-display">{item.name}</b>{item.company && <> · {item.company}</>}</p>
                   <p className="flex flex-wrap gap-x-4"><a className="lien font-sans font-normal" href={`mailto:${item.email}?subject=${encodeURIComponent("Votre demande Ekwip " + item.id)}`}>{item.email}</a>{item.phone && <a className="lien font-sans font-normal" href={"tel:" + item.phone.replace(/[^\d+]/g, "")}>{item.phone}</a>}</p>
                   {item.message && <p className="mt-3 max-w-[85ch] whitespace-pre-wrap [overflow-wrap:anywhere]">{item.message}</p>}
+                  <OriginNote origin={item.origin} />
                   {item.items.length > 0 && (
                     <ul className="mt-3 divide-y divide-line border-y border-line">
                       {item.items.map((line, index) => <li key={index} className="flex justify-between gap-4 py-2"><span>{line.quantity} × {line.productName}{line.sku && <span className="text-steel"> · {line.sku}</span>}</span>{line.unitPrice !== null && <span className="shrink-0 tabular-nums">{formatPrice(line.unitPrice * line.quantity)} HT</span>}</li>)}

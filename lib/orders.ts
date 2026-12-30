@@ -3,6 +3,7 @@ import { priceCart } from "./cart"
 import { PAYMENT_METHODS, formatPrice, type PricedCart } from "./commerce"
 import type { Checkout, Demande } from "./demandes"
 import { pgCode, sql, generateId, UNIQUE_VIOLATION } from "./db"
+import { saveOrigin } from "./origine-base"
 import { reference } from "./submissions"
 
 export type PlacedOrder = { state: "saved" | "duplicate"; id: string; number: string; demande: Demande; cart: PricedCart }
@@ -15,7 +16,7 @@ const sameAmount = (a: number, b: number) => Math.abs(a - b) < 0.005
  * si le total affiché au client n’est plus le bon, rien n’est enregistré et il voit le nouveau panier.
  */
 export async function placeOrder(d: Checkout): Promise<PlacedOrder | RefusedOrder> {
-  const { expectedTotal, ...content } = d
+  const { expectedTotal, origine, ...content } = d
   const id = reference("order-", d.token, content)
 
   const cart = await priceCart(d.items)
@@ -63,7 +64,10 @@ export async function placeOrder(d: Checkout): Promise<PlacedOrder | RefusedOrde
           RETURNING 1
         )
         SELECT order_number FROM placed`
-      if (row) return { state: "saved", id, number: row.order_number, cart, demande: toDemande(d, cart) }
+      if (row) {
+        await saveOrigin(id, origine)
+        return { state: "saved", id, number: row.order_number, cart, demande: toDemande(d, cart) }
+      }
       const [existing] = await sql<{ order_number: string }>`SELECT order_number FROM orders WHERE id = ${id}`
       return { state: "duplicate", id, number: existing.order_number, cart, demande: toDemande(d, cart) }
     } catch (error) {
@@ -76,7 +80,7 @@ function toDemande(d: Checkout, cart: PricedCart): Demande {
   const address = (place: { address: string; city: string; postalCode: string }) =>
     [place.address, [place.postalCode, place.city].filter(Boolean).join(" ")].join(", ")
   return {
-    name: d.name, email: d.email, company: d.company, phone: d.phone, title: "Commande boutique", topic: "commande",
+    name: d.name, email: d.email, company: d.company, phone: d.phone, title: "Commande boutique", topic: "commande", origine: d.origine,
     items: cart.lines.map(line => ({
       productId: line.id, productName: line.name, sku: line.sku, quantity: line.quantity, unitPrice: line.price,
     })),

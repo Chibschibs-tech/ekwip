@@ -20,6 +20,8 @@ Dans cet ordre.
    | `DATABASE_URL` | Pas de catalogue, pas d’enregistrement des demandes |
    | `RESEND_API_KEY` | Demandes enregistrées sans e-mail, espace client indisponible |
    | `NEXT_PUBLIC_SITE_URL` (facultatif) | `https://ekwip.ma` par défaut |
+   | `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_META_PIXEL_ID` | Aucun outil de mesure, aucune question sur les cookies |
+   | `NEXT_PUBLIC_CNDP_RECEPISSE` | Le numéro de déclaration n’apparaît pas dans la politique de confidentialité |
 
 3. **Vérifier la structure de la base** dans la console Neon. La requête ne modifie rien et ne doit renvoyer aucune ligne :
 
@@ -80,6 +82,19 @@ Pas encore trouvés : 75 HP (le site d’assistance de HP a refusé la suite des
 **Photos en lot.** `/admin/catalogue/photos` range les photos téléchargées chez la marque d’après la référence du nom de fichier ou de dossier. Provenance obligatoire, quatre photos par article. Demande la migration 011.
 
 **Code.** 131 erreurs de types ramenées à zéro et contrôle rétabli dans le build. Suppression du code sans usage, du blog fictif et des anciens documents d’état ; l’historique Git les conserve. Commandes et organisation : `README.md`.
+
+## Référencement et demandes, branche `agent/seo-marketing`
+
+Pas encore publié. Chiffres : Ubersuggest, Maroc, décembre 2026, recherches par mois.
+
+- **Constat** : Google affiche 19 pages d’ekwip.ma, dont aucune page de catégorie ni de produit, sur 781 adresses dans le plan du site. Aucun lien d’un autre site vers ekwip.ma n’est connu d’Ubersuggest.
+- **13 pages de gamme**, `/boutique/gamme/…` : HP EliteBook (3 600), Lenovo ThinkPad (2 900), tablette Samsung (2 900), disque dur externe (1 600), Dell Latitude (1 300), etc. Règles et textes dans `lib/catalogue/gammes.ts`. Une page disparaît d’elle-même sous trois produits. Beaucoup de recherches sur EliteBook, ThinkPad et Latitude visent des modèles d’occasion : les titres disent « modèles neufs ».
+- **Catégories** : titres avec les mots cherchés (« prix … Maroc »), conseils d’achat, prix du plus bas au plus haut calculés chaque fois depuis le catalogue (`lib/catalogue/guides.ts`).
+- **`/devis-informatique`** : page d’arrivée pour les annonces, avec un formulaire court. La demande arrive dans Administration > Demandes, sujet « Achat de matériel ».
+- **Origine des demandes** : campagne, site précédent et première page sont enregistrés avec chaque demande et chaque commande, visibles dans l’administration, dans l’e-mail à l’équipe et dans un tableau « D’où viennent les demandes ». Les clics WhatsApp et téléphone sont comptés sans identifier le visiteur. Deux tables, `lead_sources` et `contact_clicks`, se créent à la première demande et au premier clic.
+- **Mesure et publicité** : Google Analytics et Meta restent éteints sans identifiant, puis sans accord du visiteur. Règles suivies : délibération CNDP D-939-2025 du 28 novembre 2025. Avant de les allumer : déclaration simplifiée à la CNDP, et autorisation pour le transfert de données hors du Maroc.
+- **Données pour Google** : frais de livraison ajoutés aux produits. La disponibilité n’est toujours pas annoncée : le stock enregistré est une valeur par défaut. Les prix viennent d’une liste de décembre 2025 ; Google les affichera tels quels.
+- **Pas de flux produits** : le Maroc ne figure pas parmi les pays de Google Merchant Center. Meta n’accepte que « en stock » ou « épuisé », ce que nous ne savons pas encore dire honnêtement. À reprendre quand le stock sera vérifié chaque jour.
 
 ## Choix à confirmer
 

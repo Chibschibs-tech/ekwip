@@ -7,6 +7,8 @@ import { CartLines } from "@/components/shop/cart-lines"
 import { cart, useHydrated, usePricedCart } from "@/components/shop/cart-store"
 import { Field, formText, TextField, Trap } from "@/components/shop/fields"
 import { formatPrice, lineTotal } from "@/lib/commerce"
+import { track } from "@/lib/mesure"
+import { currentOrigin } from "@/lib/origine"
 import { site } from "@/lib/site"
 
 export function NeedsListView() {
@@ -33,12 +35,14 @@ export function NeedsListView() {
           token: token.current, website: formText(data, "website"), name: formText(data, "name"), email: formText(data, "email"),
           company: formText(data, "company"), phone: formText(data, "phone"), message: formText(data, "message"),
           items: items.map(item => ({ productId: item.id, productName: item.name.slice(0, 255), sku: item.sku, quantity: item.quantity })),
+          origine: currentOrigin(),
         }),
       })
       const result = await response.json()
       if (response.ok && result.success && result.id) {
         token.current = undefined
         setSaved(result)
+        track({ type: "demande", sujet: "devis" })
         cart.clear()
         window.scrollTo(0, 0)
         return

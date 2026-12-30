@@ -1,3 +1,5 @@
+import { track } from '../lib/mesure';
+import { currentOrigin } from '../lib/origine';
 import { paths } from './navigation.mjs';
 
 export function mount(root) {
@@ -86,12 +88,12 @@ if($('#brief')){
   fields.disabled=true;submit.textContent='Envoi en cours…';panel.hidden=true;
   mail.hidden=false;mail.href='mailto:sales@ekwip.ma';
   try{
-   const res=await fetch(form.action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,token}),signal});
+   const res=await fetch(form.action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,token,origine:currentOrigin()}),signal});
    const result=await res.json();
    if(!res.ok||!result.success||!result.id){
     output.textContent=result.error||'Impossible de confirmer l’enregistrement. Vérifiez vos informations.';
    }else{
-    recorded=true;
+    recorded=true;track({type:'demande',sujet:topic.value});
     fields.hidden=true;
     output.textContent='Merci. Votre demande est enregistrée sous la référence '+result.id+'. '+
      (result.mail==='accepted'?'Vous pouvez compléter votre demande en répondant à notre e-mail de confirmation.':

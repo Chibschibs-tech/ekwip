@@ -4,6 +4,7 @@ import { contact, quote, type Article, type Demande } from "./demandes"
 import { HttpError, readText } from "./http"
 import { notify } from "./mail"
 import { sameSite } from "./origin"
+import { saveOrigin } from "./origine-base"
 import { allow, clientIp } from "./rate-limit"
 
 // L’identifiant reste le même si le navigateur réessaie. Deux contenus différents ne peuvent pas le partager.
@@ -23,7 +24,10 @@ async function save(d: Demande, id: string) {
     WHERE (SELECT count(*) FROM quote_requests WHERE customer_email = ${d.email}
       AND created_at > now() - interval '10 minutes') < 4
     ON CONFLICT (id) DO NOTHING RETURNING id`
-  if (rows.length) return "saved"
+  if (rows.length) {
+    await saveOrigin(id, d.origine)
+    return "saved"
+  }
   const prior = await sql`SELECT id FROM quote_requests WHERE id = ${id}`
   return prior.length ? "duplicate" : "limited"
 }
@@ -47,7 +51,8 @@ export async function submit(kind: "contact" | "quote", body: unknown, persist =
     return { status: 400, body: { error: email ? "Vérifiez votre adresse e-mail." :
       "Vérifiez les champs obligatoires et la longueur de votre message." } }
   }
-  const id = reference("EK-", result.data.token, result.data)
+  const { origine: _, ...content } = result.data
+  const id = reference("EK-", result.data.token, content)
   let d: Demande = result.data
   let saved
   try {

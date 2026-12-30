@@ -3,6 +3,7 @@
 import Link from "next/link"
 import type { ReactNode } from "react"
 import { useAdminData } from "@/components/admin/api"
+import { OriginReport } from "@/components/admin/origin"
 import { formatDate, Loading, PageTitle } from "@/components/admin/ui"
 import type { Dashboard } from "@/lib/admin/sales"
 import { formatPrice } from "@/lib/commerce"
@@ -30,6 +31,7 @@ export default function DashboardPage() {
           )}
         </section>
       </div>
+      <OriginReport lines={data.origins} />
     </>
   )
 }

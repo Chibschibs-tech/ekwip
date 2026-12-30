@@ -4,6 +4,7 @@ import { Check, Minus, Plus, ShoppingCart } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 import { MAX_QUANTITY } from "@/lib/commerce"
+import { track } from "@/lib/mesure"
 import { cn } from "@/lib/utils"
 import { cart, useCart, type NewItem } from "./cart-store"
 
@@ -42,6 +43,7 @@ export function AddToCart({ product, quantity = 1, className, label = "Ajouter a
       <button type="button" className={cn("bouton bouton-plein", compact && "h-11 min-h-0 w-11 p-0", className)} aria-label={`${label} : ${product.name}`} title={compact ? label : undefined}
         onClick={() => {
           cart.add(product, quantity)
+          track({ type: "panier", item: { id: product.id, name: product.name, price: product.price, quantity } })
           setAdded(true)
           clearTimeout(timer.current)
           timer.current = setTimeout(() => setAdded(false), 2500)
@@ -58,6 +60,8 @@ export function ProductPurchase({ product, orderable }: { product: NewItem; orde
   const [quantity, setQuantity] = useState(1)
   const { items } = useCart()
   const inCart = items.find(item => item.id === product.id)?.quantity ?? 0
+  const { id, name, price } = product
+  useEffect(() => track({ type: "produit", item: { id, name, price } }), [id, name, price])
 
   if (!orderable) {
     return (

@@ -2,23 +2,16 @@ import type { Metadata } from "next"
 import { notFound, permanentRedirect } from "next/navigation"
 import { Departments } from "@/components/shop/departments"
 import { PageHead } from "@/components/shop/page-head"
+import { BuyingGuide, RangeLinks } from "@/components/shop/guide"
 import { Listing, QuoteBand } from "@/components/shop/listing"
 import { Unavailable } from "@/components/shop/unavailable"
 import { WhatsAppFloat } from "@/components/shop/whatsapp"
 import { ALL_PRODUCTS } from "@/lib/catalogue/address"
+import { openRanges } from "@/lib/catalogue/gammes"
+import { guideOf, mainPrices } from "@/lib/catalogue/guides"
 import { indexing, readFilters, searchCatalogue } from "@/lib/catalogue/search"
 import { getCatalogue } from "@/lib/catalogue/store"
 import { site } from "@/lib/site"
-
-/** Titres pour Google avec les mots les plus cherchés au Maroc : « pc portable », « data show »… (voir updates.md). */
-const TITLES: Record<string, string> = {
-  "ordinateurs-portables": "PC portable au Maroc : ordinateurs portables professionnels",
-  "ordinateurs-de-bureau": "PC de bureau au Maroc : tour, mini PC et tout-en-un",
-  "ecrans-moniteurs": "Écran PC et moniteur au Maroc",
-  "encres-toners-papier": "Toner et cartouche d’encre au Maroc",
-  "videoprojecteurs-television": "Data show et vidéoprojecteur au Maroc",
-  onduleurs: "Onduleur au Maroc : protection électrique",
-}
 
 type Props = { params: Promise<{ category: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }
 
@@ -39,7 +32,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const { name, slug, description, count } = found.category
   const result = searchCatalogue(found.catalogue, readFilters(await props.searchParams, found.catalogue.facets), { category: slug })
   const url = site.origin + "/boutique/" + slug
-  const title = (Object.hasOwn(TITLES, slug) && TITLES[slug]) || `${name} pour les entreprises au Maroc`
+  const title = guideOf(slug)?.title ?? `${name} pour les entreprises au Maroc`
   const text = `${description ? description.replace(/\.?$/, ". ") : ""}${count} référence${count > 1 ? "s" : ""} avec prix HT et TTC, commande en ligne ou devis chez Ekwip à Casablanca.`
   return {
     title: title + (result.page > 1 ? `, page ${result.page}` : ""), description: text,
@@ -54,11 +47,15 @@ export default async function CategoryPage(props: Props) {
   const { catalogue, category } = found
   const result = searchCatalogue(catalogue, readFilters(await props.searchParams, catalogue.facets), { category: category.slug })
   const path = "/boutique/" + category.slug
+  const guide = guideOf(category.slug)
+  const prices = guide ? mainPrices(guide, catalogue.entries.map(entry => entry.detail).filter(product => product.category?.slug === category.slug)) : []
   return (
     <>
       <Departments categories={catalogue.categories} current={category.slug} />
       <PageHead crumbs={[{ name: "Boutique", href: "/boutique" }, { name: category.name, href: path }]} title={category.name} text={category.description} />
+      <RangeLinks ranges={openRanges(catalogue).filter(item => item.range.category === category.slug)} />
       <Listing path={path} result={result} currentCategory={category.slug} />
+      {guide && <BuyingGuide name={category.name.toLowerCase()} one={guide.one} tips={guide.tips} prices={prices} />}
       <QuoteBand />
       <WhatsAppFloat />
     </>

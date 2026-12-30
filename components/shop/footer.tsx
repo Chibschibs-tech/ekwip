@@ -1,8 +1,9 @@
 import Link from "next/link"
+import { measuring } from "@/lib/mesure"
 import { site, whatsapp } from "@/lib/site"
 
 const columns = [
-  { title: "Équipement", links: [["Boutique", "/boutique"], ["Marques", "/marques"], ["Location Rento", "/rento"], ["Ma liste de besoins", "/ma-liste-besoins"], ["Espace client", "/portail-client"]] },
+  { title: "Équipement", links: [["Boutique", "/boutique"], ["Marques", "/marques"], ["Location Rento", "/rento"], ["Devis pour entreprise", "/devis-informatique"], ["Ma liste de besoins", "/ma-liste-besoins"], ["Espace client", "/portail-client"]] },
   { title: "Ekwip", links: [["Nos expertises", "/expertises"], ["Notre méthode", "/methode"], ["Cas d’usage", "/cas-d-usage"], ["À propos", "/a-propos"]] },
 ]
 
@@ -39,6 +40,7 @@ export function Footer() {
           <Link href="/conditions-de-commande" className="hover:text-blue hover:underline">Conditions de commande</Link>
           <Link href="/mentions-legales" className="hover:text-blue hover:underline">Mentions légales</Link>
           <Link href="/politique-confidentialite" className="hover:text-blue hover:underline">Confidentialité</Link>
+          {measuring && <button type="button" data-cookies className="hover:text-blue hover:underline">Mes cookies</button>}
         </div>
       </div>
     </footer>

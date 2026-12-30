@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { Mesure } from "@/components/mesure"
 import { Footer } from "@/components/shop/footer"
 import { Header } from "@/components/shop/header"
 
@@ -9,6 +10,7 @@ export default function CommerceLayout({ children }: { children: ReactNode }) {
       <Header />
       <main id="contenu" tabIndex={-1} className="flex-1 outline-none">{children}</main>
       <Footer />
+      <Mesure />
     </div>
   )
 }

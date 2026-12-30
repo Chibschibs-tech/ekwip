@@ -7,6 +7,7 @@ import { Departments } from "@/components/shop/departments"
 import { Gallery } from "@/components/shop/gallery"
 import { cartItem, discount, ProductCard } from "@/components/shop/product-card"
 import { RentoOffer } from "@/components/shop/rento-offer"
+import { rangeAddress, rangeOf } from "@/lib/catalogue/gammes"
 import { technicalSheet } from "@/lib/catalogue/sheet"
 import { TechnicalSheet } from "@/components/shop/technical-sheet"
 import { readPublishedSheet } from "@/lib/catalogue/fiche"
@@ -34,7 +35,8 @@ const summaryOf = (p: ProductDetail) =>
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const { product } = await find(props)
   const url = site.origin + "/boutique/produit/" + product.slug
-  const title = product.name.length > 62 ? product.name.slice(0, 60).replace(/\s+\S*$/, "") + "…" : product.name
+  // « prix … maroc » accompagne la plupart des recherches d’achat : ajouté quand le titre reste lisible en entier.
+  const title = product.name.length > 62 ? product.name.slice(0, 60).replace(/\s+\S*$/, "") + "…" : product.name + (product.name.length <= 44 ? " : prix au Maroc" : "")
   const summary = summaryOf(product)
   const description = `${product.name.slice(0, 90)}${summary ? " : " + summary : ""}. ${formatPrice(product.price)} HT, commande en ligne ou devis chez Ekwip.`
   return {
@@ -50,6 +52,7 @@ export default async function ProductPage(props: Props) {
   const url = site.origin + "/boutique/produit/" + product.slug
   const price = withVat(product.price)
   const reduction = discount(product)
+  const range = rangeOf(product)
   const { facts, others } = technicalSheet(product.attributes, product.specs, product.highlights[0])
   const related = product.category
     ? catalogue.entries.map(entry => entry.detail)
@@ -71,6 +74,7 @@ export default async function ProductPage(props: Props) {
           <div>
             <p className="text-[15px] text-steel">
               {product.brand && <><Link href={"/marques/" + product.brand.slug} className="lien">{product.brand.name}</Link> · </>}Réf. {product.sku}
+              {range && <> · <Link href={rangeAddress(range)} className="lien">{range.name}</Link></>}
             </p>
             <h1 className="mt-2 text-[27px] sm:text-3xl lg:text-4xl">{product.name}</h1>
             {product.highlights.length > 0 && (
@@ -154,7 +158,10 @@ export default async function ProductPage(props: Props) {
         description: [...product.paragraphs, ...product.specs].join(", ").slice(0, 900) || product.name,
         offers: { "@type": "Offer", url, priceCurrency: "MAD", price: price.toFixed(2), itemCondition: "https://schema.org/NewCondition",
           priceSpecification: { "@type": "UnitPriceSpecification", price: price.toFixed(2), priceCurrency: "MAD", valueAddedTaxIncluded: true },
-          seller: { "@id": organization["@id"] } },
+          seller: { "@id": organization["@id"] },
+          // Même règle que le panier, pour un article. Le délai n’est pas annoncé : il est confirmé après la commande.
+          shippingDetails: { "@type": "OfferShippingDetails", shippingDestination: { "@type": "DefinedRegion", addressCountry: "MA" },
+            shippingRate: { "@type": "MonetaryAmount", value: product.price >= FREE_SHIPPING_FROM ? 0 : SHIPPING_FEE, currency: "MAD" } } },
       }, organization) }} />
     </>
   )

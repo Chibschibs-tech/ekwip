@@ -4,6 +4,7 @@ import { useMemo, useState } from "react"
 import { adminFetch, messageOf, useAdminData } from "@/components/admin/api"
 import { label, ORDER_STATUS, PAYMENT_STATUS } from "@/components/admin/labels"
 import { useNotice } from "@/components/admin/notice"
+import { OriginNote } from "@/components/admin/origin"
 import { Badge, formatDate, Loading, Modal, PageTitle, SelectField, slim, TableBox } from "@/components/admin/ui"
 import type { AdminOrder } from "@/lib/admin/sales"
 import { formatPrice } from "@/lib/commerce"
@@ -93,6 +94,7 @@ function OrderDetail({ order, onClose, update }: { order: AdminOrder; onClose: (
           <h3 className="mt-3 text-base">Règlement prévu</h3><p>{order.paymentMethod ?? "Non précisé"}</p>
         </div>
       </div>
+      <OriginNote origin={order.origin} />
       {order.notes && <p className="mt-4 whitespace-pre-wrap rounded-lg bg-mist p-3"><b className="font-display">Note du client : </b>{order.notes}</p>}
       <ul className="mt-5 divide-y divide-line border-y border-line">
         {order.items.map(item => <li key={item.id} className="flex justify-between gap-4 py-2.5"><span>{item.quantity} × {item.productName}<span className="block text-[13px] text-steel">Réf. {item.sku} · {formatPrice(item.price)} HT l’unité</span></span><span className="shrink-0 tabular-nums">{formatPrice(item.total)}</span></li>)}
