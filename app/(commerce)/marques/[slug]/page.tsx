@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
-import { Departments, PageHead } from "@/components/shop/page-head"
+import { Departments } from "@/components/shop/departments"
+import { PageHead } from "@/components/shop/page-head"
 import { Listing, QuoteBand } from "@/components/shop/listing"
 import { Unavailable } from "@/components/shop/unavailable"
 import { WhatsAppFloat } from "@/components/shop/whatsapp"

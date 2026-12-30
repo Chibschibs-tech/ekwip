@@ -28,7 +28,7 @@ pnpm dev
 
 Les tests de `tests/base.test.ts`, de `tests/fournisseurs-base.test.ts` et une partie de `tests/fiches.test.ts` écrivent en base : ils ne se lancent que si `TEST_DATABASE_URL` vise une base locale. Aucun test n’appelle Icecat : `tests/faux-icecat.ts` le remplace.
 
-`scripts/012-categories.sql` propose un classement des produits. Il ne fait pas partie de `pnpm db:migrate` : le relire, l’appliquer à la main, l’annuler avec `012-categories-annuler.sql`.
+Le classement des produits (`data/classement.json`) s’applique et s’annule depuis Administration > Catégories. Les noms affichés des produits importés sont dans `data/noms.json`.
 
 ## Organisation
 

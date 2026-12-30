@@ -24,7 +24,7 @@ export function ProductCard({ product, priority = false, heading: Heading = "h2"
       </div>
       <div className="flex min-w-0 flex-1 flex-col p-3.5 sm:p-4">
         {product.brand && <p className="text-[13px] text-steel">{product.brand.name}</p>}
-        <Heading className="mt-0.5 line-clamp-2 text-[15px] leading-snug sm:text-base">
+        <Heading className="mt-0.5 line-clamp-3 text-[15px] leading-snug sm:text-base">
           {/* Le lien couvre la carte ; le bouton reste au-dessus. */}
           <Link href={`/boutique/produit/${product.slug}`} title={product.name} className="after:absolute after:inset-0 group-hover:text-blue">{product.name}</Link>
         </Heading>

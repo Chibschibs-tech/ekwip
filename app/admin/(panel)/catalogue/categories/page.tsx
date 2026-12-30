@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { useAdminData } from "@/components/admin/api"
+import { Classement } from "@/components/admin/classement"
 import { EntityPage } from "@/components/admin/entity-page"
 import { ImageField } from "@/components/admin/image-field"
 import { Badge, Check, SelectField } from "@/components/admin/ui"
@@ -34,7 +35,7 @@ function useCategoryForm(category: Category | null) {
 }
 
 export default function CategoriesPage() {
-  return <EntityPage<Category> path="categories" title="Catégories" intro="Une catégorie sans produit en ligne n’apparaît pas dans la boutique." add="Ajouter une catégorie" name={nameOf} form={useCategoryForm}
+  return <EntityPage<Category> path="categories" title="Catégories" intro="Une catégorie sans produit en ligne n’apparaît pas dans la boutique." add="Ajouter une catégorie" name={nameOf} form={useCategoryForm} above={reload => <Classement onDone={reload} />}
     columns={[
       { title: "Catégorie", render: item => <><b className="font-display">{item.name}</b><span className="block text-[13px] text-steel">/boutique/{item.slug}</span></> },
       { title: "Produits en ligne", render: item => item.productCount },

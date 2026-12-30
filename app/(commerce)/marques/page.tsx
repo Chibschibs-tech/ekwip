@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { Departments, PageHead } from "@/components/shop/page-head"
+import { Departments } from "@/components/shop/departments"
+import { PageHead } from "@/components/shop/page-head"
 import { QuoteBand } from "@/components/shop/listing"
 import { Unavailable } from "@/components/shop/unavailable"
 import { getCatalogue } from "@/lib/catalogue/store"

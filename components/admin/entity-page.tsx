@@ -8,8 +8,10 @@ import { Loading, Modal, PageTitle, slim, TableBox } from "./ui"
 type Entity = { id: string }
 
 /** Liste, création, modification et suppression : catégories, marques, attributs et slides. */
-export function EntityPage<T extends Entity>({ path, title, intro, add, name, columns, form, wide }: {
+export function EntityPage<T extends Entity>({ path, title, intro, add, name, columns, form, wide, above }: {
   path: string; title: string; intro?: string; add: string; wide?: boolean
+  /** Contenu placé au-dessus de la liste ; reçoit de quoi la recharger. */
+  above?: (reload: () => void) => ReactNode
   name: (item: T) => string
   columns: { title: string; render: (item: T) => ReactNode }[]
   form: (item: T | null) => { fields: ReactNode; read: (data: FormData) => object }
@@ -27,6 +29,7 @@ export function EntityPage<T extends Entity>({ path, title, intro, add, name, co
   return (
     <>
       <PageTitle title={title} intro={intro}><button type="button" onClick={() => setEditing("new")} className="bouton bouton-plein">{add}</button></PageTitle>
+      {above?.(reload)}
       {!data ? <Loading error={error} retry={reload} /> : (
         <>
           {data.length > 8 && <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Rechercher…" aria-label="Rechercher" className="champ mb-5 h-11 max-w-sm" />}

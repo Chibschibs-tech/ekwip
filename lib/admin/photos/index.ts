@@ -1,6 +1,7 @@
 import "server-only"
 import { publicImage } from "../../catalogue/store"
-import { describeProduct, splitSupplierReference } from "../../catalogue/text"
+import { presentProduct } from "../../catalogue/names"
+import { splitSupplierReference } from "../../catalogue/text"
 import { sql } from "../../db"
 import { HttpError } from "../../http"
 import { preparePhoto } from "../fiches/photos"
@@ -32,7 +33,7 @@ export async function listPhotoProducts() {
   await sql`SELECT 1 FROM product_images LIMIT 1`
   return {
     products: rows.map(row => ({
-      id: row.id as string, name: describeProduct(row.name, row.description).name, sku: row.sku as string,
+      id: row.id as string, name: presentProduct({ sku: row.sku, name: row.name, description: row.description }).name, sku: row.sku as string,
       brand: (row.brand ?? null) as string | null, category: (row.category ?? "Sans catégorie") as string,
       reference: splitSupplierReference(row.description).reference ?? null,
       codes: codesOf(row as never), photos: visible(row.images).length || visible([row.thumbnail]).length,

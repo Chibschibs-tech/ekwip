@@ -83,7 +83,7 @@ export function describeProduct(name: string, description: string | null | undef
   const imported = text !== "" && tidy(text).startsWith(storedName) && (reference !== undefined || !sentences)
   if (!imported) {
     const paragraphs = text.split(/\n{2,}/).map(tidy).filter(paragraph => paragraph && paragraph !== storedName)
-    return { name: storedName, specs: [] as string[], paragraphs, reference }
+    return { name: storedName, specs: [] as string[], paragraphs, reference, imported }
   }
 
   const [first = storedName, ...specs] = splitDesignation(text)
@@ -101,7 +101,7 @@ export function describeProduct(name: string, description: string | null | undef
   }
   // Un titre comme « HP 15 » ne dit rien : on garde alors la première caractéristique avec lui.
   if (title.length < 10 && specs.length) title = tidy(title + ", " + specs.shift())
-  return { name: title, specs: dedupe(specs), paragraphs: [] as string[], reference }
+  return { name: title, specs: dedupe(specs), paragraphs: [] as string[], reference, imported }
 }
 
 const dedupe = (list: string[]) => [...new Map(list.map(item => [item.toLowerCase(), item])).values()]

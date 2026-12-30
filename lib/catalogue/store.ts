@@ -3,8 +3,9 @@ import { unstable_cache } from "next/cache"
 import { sql } from "../db"
 import { rentoFamily } from "./rento"
 import { facetsFrom, indexSpecs, offered, photosFirst, type Facet } from "./search"
+import { presentProduct, searchWords } from "./names"
 import { highlights, labelFor, specsOf } from "./specs"
-import { describeProduct, searchable, splitSupplierReference } from "./text"
+import { searchable, splitSupplierReference } from "./text"
 
 export type Ref = { name: string; slug: string }
 export type Category = Ref & { id: string; description: string | null; image: string | null; order: number; count: number }
@@ -135,7 +136,7 @@ async function load(): Promise<Catalogue> {
     if (category) perCategory.set(category.id, (perCategory.get(category.id) ?? 0) + 1)
     if (brand) perBrand.set(brand.id, (perBrand.get(brand.id) ?? 0) + 1)
 
-    const text = describeProduct(p.name, p.description)
+    const text = presentProduct({ sku: p.sku, name: p.name, description: p.description })
     const version = new Date(p.updated_at).getTime().toString(36)
     const media = (index: number) => `/media/produit/${encodeURIComponent(p.id)}/${index}?v=${version}`
     const images = asArray(p.images).flatMap((value, index) => publicImage(value, media(index)) ?? [])
@@ -144,7 +145,7 @@ async function load(): Promise<Catalogue> {
     const price = Number(p.price)
     const compareAt = p.compare_at_price === null ? null : Number(p.compare_at_price)
 
-    const designation = { name: p.name, description: p.description, category: p.category_id }
+    const designation = { ...text.designation, category: p.category_id }
     const specs = specsOf({ ...designation, stored: p.attributes })
     const order = sheetOrder.get(p.category_id) ?? []
     const place = (id: string) => { const index = order.indexOf(id); return index < 0 ? order.length : index }
@@ -153,7 +154,7 @@ async function load(): Promise<Catalogue> {
 
     return {
       updatedAt: new Date(p.updated_at),
-      index: searchable(text.name, p.name, brand?.name, category?.name, p.sku,
+      index: searchable(text.name, searchWords(text.name), p.name, brand?.name, category?.name, p.sku,
         splitSupplierReference(p.description).text, text.reference, ...characteristics.map(item => item.value)),
       facets: indexSpecs(facets, characteristics),
       detail: {

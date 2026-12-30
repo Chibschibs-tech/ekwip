@@ -1,13 +1,13 @@
 import {
-  AppWindow, Backpack, BatteryCharging, Camera, Cpu, Droplets, HardDrive, Headphones, Laptop, Monitor, Mouse, Network, Package, PcCase, Printer,
-  Projector, ScanLine, Server, Smartphone, Speaker, Tablet, Tv, Usb, type LucideIcon,
+  AppWindow, Backpack, BatteryCharging, Camera, Cpu, Droplets, HardDrive, Headphones, Keyboard, Laptop, Monitor, Mouse, Network, Package, PcCase, Printer,
+  Projector, ScanLine, Server, Smartphone, Speaker, TabletSmartphone, Tv, Usb, type LucideIcon,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const ICONS: [RegExp, LucideIcon][] = [
-  // Catégories proposées par scripts/012-categories.sql
-  [/toner|encre/i, Droplets], [/scanner/i, ScanLine], [/vid[ée]oproj/i, Projector], [/clavier|souris/i, Mouse], [/sacoche|\bsacs?\b/i, Backpack],
-  [/station.{0,3}d.accueil|adaptateur/i, Usb], [/tablette/i, Tablet], [/composant/i, Cpu], [/visioconf/i, Headphones],
+  // Catégories du classement proposé (data/classement.json)
+  [/toner|encre/i, Droplets], [/scanner/i, ScanLine], [/vid[ée]oproj/i, Projector], [/clavier|souris/i, Keyboard], [/sacoche|\bsacs?\b/i, Backpack],
+  [/station.{0,3}d.accueil|adaptateur/i, Usb], [/tablette/i, TabletSmartphone], [/composant/i, Cpu], [/visioconf/i, Headphones],
   [/portable|laptop/i, Laptop], [/bureau|desktop|station/i, PcCase], [/impr/i, Printer], [/[ée]cran|moniteur/i, Monitor],
   [/serveur/i, Server], [/r[ée]seau/i, Network], [/logiciel/i, AppWindow], [/onduleur/i, BatteryCharging], [/stockage/i, HardDrive],
   [/smartphone|iphone|t[ée]l[ée]phon/i, Smartphone], [/casque|[ée]couteur/i, Headphones], [/t[ée]l[ée]vision|multim/i, Tv],

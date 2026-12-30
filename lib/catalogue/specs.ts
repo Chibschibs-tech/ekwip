@@ -55,7 +55,7 @@ export const PLANS: Record<string, AttributeId[]> = {
 const PHONES: AttributeId[] = ["attr-product-type", "attr-ram", "attr-capacity", "attr-screen", "attr-connect", "attr-color"]
 for (const id of ["cat-smartphones", "cat-iphones"]) PLANS[id] = PHONES
 PLANS["cat-accessories-it"] = PLANS["cat-accessories"]
-// Catégories proposées par scripts/012-categories.sql : elles gardent les filtres de leur catégorie d’origine.
+// Catégories du classement proposé (data/classement.json) : elles gardent les filtres de leur catégorie d’origine.
 export const HEIRS: Record<string, string[]> = {
   "cat-accessories": ["cat-input", "cat-audio-video", "cat-bags", "cat-docks"],
   "cat-printers": ["cat-consumables", "cat-scanners", "cat-projection"],

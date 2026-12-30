@@ -272,13 +272,3 @@ test("Migration 009 : mêmes identifiants, adresses et catégories que le code",
     assert.deepEqual(categories, Object.keys(PLANS).filter(category => PLANS[category].includes(id) && !proposed.includes(category)).sort(), id)
   }
 })
-
-test("Classement proposé (012) : chaque nouvelle catégorie reprend les filtres prévus par le code", async () => {
-  const script = await readFile(new URL("../scripts/012-categories.sql", import.meta.url), "utf8")
-  const start = script.indexOf("reprise(")
-  assert.ok(start > 0)
-  const pairs = [...script.slice(start, script.indexOf("ajouts AS", start)).matchAll(/\('(cat-[a-z-]+)',\s*'(cat-[a-z-]+)'\)/g)].map(match => match.slice(1, 3))
-  for (const [origin, ids] of Object.entries(HEIRS)) for (const id of ids) {
-    assert.ok(pairs.some(([a, b]) => (a === origin && b === id) || (b === origin && a === id)), id)
-  }
-})

@@ -57,6 +57,10 @@ test("Rangées : marques alternées, équipements avant accessoires, sans doublo
   assert.deepEqual(varied(list, 4).map(p => p.id), ["1", "5", "2", "3"])
   assert.deepEqual(varied(list, 2).map(p => p.brand?.slug), ["hp", "dell"])
   assert.deepEqual(varied([], 5), [])
+  // Un même modèle n’occupe pas toute la rangée : ses variantes ne servent qu’à la compléter.
+  const phones = ["A17, 128 Go, noir", "A17, 128 Go, gris", "A17, 256 Go", "S25, 256 Go"].map((name, index) => product(String(index), { name }))
+  assert.deepEqual(varied(phones, 2).map(p => p.name), ["A17, 128 Go, noir", "S25, 256 Go"])
+  assert.equal(varied(phones, 4).length, 4)
   assert.equal(varied([product("1"), product("2", { image: "/photo" })], 1)[0].id, "2")
   const dell = { brand: { name: "Dell", slug: "dell" } }
   assert.deepEqual(varied([product("1"), product("2", { image: "/photo" }), product("3", { image: "/photo" }), product("4", dell)], 2).map(p => p.id), ["2", "3"], "une marque sans photo ne prend pas la place")

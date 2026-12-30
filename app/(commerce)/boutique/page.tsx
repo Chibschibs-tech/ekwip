@@ -1,8 +1,10 @@
+import type { CSSProperties } from "react"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { Hero } from "@/components/shop/hero"
 import { Listing, QuoteBand } from "@/components/shop/listing"
-import { Departments, PageHead } from "@/components/shop/page-head"
+import { Departments } from "@/components/shop/departments"
+import { PageHead } from "@/components/shop/page-head"
 import { ProductCard } from "@/components/shop/product-card"
 import { Unavailable } from "@/components/shop/unavailable"
 import { CategoryIcon } from "@/components/shop/visual"
@@ -71,6 +73,7 @@ function Storefront({ catalogue, banners }: { catalogue: Catalogue; banners: Pub
   const categories = catalogue.categories.filter(category => category.count > 0)
   const brands = catalogue.brands.filter(brand => brand.count > 0).sort((a, b) => b.count - a.count).slice(0, 8)
   const [first, ...others] = railsFrom(catalogue)
+  const rest = (columns: number) => columns - (categories.length % columns)
   const facts = ["Prix HT et TTC affichés", `Livraison offerte dès ${formatPrice(FREE_SHIPPING_FROM).replace(/,00/, "")} HT`, "Règlement à la livraison ou par virement", "Disponibilité confirmée avant l’expédition"]
   return (
     <>
@@ -86,19 +89,21 @@ function Storefront({ catalogue, banners }: { catalogue: Catalogue; banners: Pub
       <section aria-labelledby="familles" className="cadre pt-3 lg:pt-5">
         <h2 id="familles" className="text-2xl lg:text-[30px]">Choisir une famille</h2>
         {/* Une grille d’index : les filets séparent, il n’y a pas de carte. */}
-        <ul className="mt-5 grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-4 lg:mt-6 lg:grid-cols-6">
+        <ul className="mt-5 grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-4 lg:mt-6 lg:grid-cols-7">
           {categories.map(category => (
             <li key={category.id} className="grid">
-              <Link href={"/boutique/" + category.slug} className="group flex min-h-[116px] flex-col bg-white p-3 transition-colors hover:bg-mist sm:p-4 lg:min-h-[148px] lg:p-5">
-                <CategoryIcon category={category.name} className="h-8 w-8 text-blue lg:h-10 lg:w-10" />
-                <span className="titre mt-auto block text-[14px] group-hover:text-blue sm:text-[15px] lg:text-[17px]">{category.name}</span>
+              <Link href={"/boutique/" + category.slug} className="group flex min-h-[108px] min-w-0 flex-col bg-white p-2.5 transition-colors hover:bg-mist sm:p-4 lg:min-h-[138px]">
+                <CategoryIcon category={category.name} className="h-8 w-8 text-blue lg:h-9 lg:w-9" />
+                <span className="titre mt-auto block hyphens-auto break-words text-[13px] group-hover:text-blue sm:text-[15px] lg:text-base">{category.name}</span>
                 <span className="mt-0.5 text-[13px] text-steel">{category.count}<span className="max-sm:sr-only"> produit{category.count > 1 ? "s" : ""}</span></span>
               </Link>
             </li>
           ))}
-          <li className="grid">
-            <Link href={ALL_PRODUCTS} className="flex min-h-[116px] flex-col bg-navy p-3 text-white transition-colors hover:bg-[#205b8e] sm:p-4 lg:min-h-[148px] lg:p-5">
-              <span className="titre mt-auto block text-[14px] sm:text-[15px] lg:text-[17px]">Tous les produits</span>
+          {/* La dernière case prend la place restante : la grille finit toujours droite. */}
+          <li className="grid [grid-column:span_var(--petit)] sm:[grid-column:span_var(--moyen)] lg:[grid-column:span_var(--grand)]"
+            style={{ "--petit": rest(3), "--moyen": rest(4), "--grand": rest(7) } as CSSProperties}>
+            <Link href={ALL_PRODUCTS} className="flex min-h-[108px] flex-col bg-navy p-2.5 text-white transition-colors hover:bg-[#205b8e] sm:p-4 lg:min-h-[138px]">
+              <span className="titre mt-auto block text-[13px] sm:text-[15px] lg:text-base">Tous les produits</span>
               <span className="mt-0.5 text-[13px] text-[#c2d6e8]">{catalogue.entries.length}<span className="max-sm:sr-only"> produits</span></span>
             </Link>
           </li>

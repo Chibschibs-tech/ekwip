@@ -60,7 +60,8 @@ const median = (numbers: number[]) => [...numbers].sort((a, b) => a - b)[Math.fl
 
 /**
  * Quelques produits d’une famille, une marque après l’autre. Les vrais équipements passent avant les accessoires rangés
- * dans la même famille, puis les produits avec photo, puis les prix les plus courants. Le choix est stable d’une visite à l’autre.
+ * dans la même famille, puis les produits avec photo, puis les prix les plus courants. Un modèle n’apparaît qu’une fois,
+ * sauf s’il en manque. Le choix est stable d’une visite à l’autre.
  */
 export function varied(products: ProductDetail[], count: number): ProductDetail[] {
   const equipment = products.filter(product => product.rentable)
@@ -77,14 +78,20 @@ export function varied(products: ProductDetail[], count: number): ProductDetail[
   const queues = [...brands.values()].sort((a, b) => b.length - a.length)
     .map(list => list.sort((a, b) => Number(Boolean(b.image)) - Number(Boolean(a.image)) || distance(a) - distance(b) || a.id.localeCompare(b.id)))
   const chosen: ProductDetail[] = []
-  const names = new Set<string>()
+  const names = new Set<string>(), models = new Set<string>()
+  const again: ProductDetail[] = []
   while (chosen.length < count && queues.some(queue => queue.length)) {
     for (const queue of queues) {
       const next = queue.shift()
       // Le fichier importé contient des doublons : un même nom n’apparaît qu’une fois.
-      if (next && chosen.length < count && !names.has(next.name)) { names.add(next.name); chosen.push(next) }
+      if (!next || chosen.length >= count || names.has(next.name)) continue
+      names.add(next.name)
+      const model = next.name.split(",")[0]
+      if (models.has(model)) again.push(next)
+      else { models.add(model); chosen.push(next) }
     }
   }
+  chosen.push(...again.slice(0, count - chosen.length))
   return chosen
 }
 

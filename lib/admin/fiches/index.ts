@@ -2,7 +2,8 @@ import "server-only"
 import { createHash } from "node:crypto"
 import type { TechnicalGroup } from "../../catalogue/fiche"
 import { publicImage } from "../../catalogue/store"
-import { describeProduct, splitSupplierReference } from "../../catalogue/text"
+import { presentProduct } from "../../catalogue/names"
+import { splitSupplierReference } from "../../catalogue/text"
 import { sql, type Row } from "../../db"
 import { HttpError } from "../../http"
 import { compare, type Conflict } from "./designation"
@@ -49,7 +50,7 @@ export async function listSheets() {
       const own = images.get(row.id) ?? []
       const waiting = own.filter(photo => !photo.published)
       return {
-        id: row.id as string, name: describeProduct(row.name, row.description).name, sku: row.sku as string, slug: row.slug as string, categoryId: (row.category_id ?? "") as string,
+        id: row.id as string, name: presentProduct({ sku: row.sku, name: row.name, description: row.description }).name, sku: row.sku as string, slug: row.slug as string, categoryId: (row.category_id ?? "") as string,
         category: (row.category ?? "Sans catégorie") as string, brand: (row.brand ?? null) as string | null,
         reference: splitSupplierReference(row.description).reference ?? null,
         state: (row.state ?? "new") as State, reason: (row.reason ?? null) as Absence | null,
@@ -79,7 +80,7 @@ export async function readDetail(id: string) {
   const applied = (row.applied ?? {}) as Attributes
   const proposal = row.proposal as Proposal | null
   return {
-    id: row.id as string, name: describeProduct(row.name, row.description).name, sku: row.sku as string,
+    id: row.id as string, name: presentProduct({ sku: row.sku, name: row.name, description: row.description }).name, sku: row.sku as string,
     designation: splitSupplierReference(row.description).text, reference: splitSupplierReference(row.description).reference ?? null,
     brand: (row.brand ?? null) as string | null, state: (row.state ?? "new") as State, reason: (row.reason ?? null) as Absence | null,
     search: { brand: (row.search_brand ?? "") as string, code: (row.search_code ?? "") as string },

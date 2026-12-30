@@ -2,7 +2,7 @@ import "server-only"
 import { sql } from "./db"
 import { publicImage } from "./catalogue/store"
 import { rentoFamily } from "./catalogue/rento"
-import { describeProduct } from "./catalogue/text"
+import { presentProduct } from "./catalogue/names"
 import { computeTotals, lineTotal, type CartLine, type PricedCart } from "./commerce"
 
 export type CartItem = { id: string; quantity: number }
@@ -26,7 +26,7 @@ export async function priceCart(items: CartItem[]): Promise<PricedCart> {
     const price = Number(row.price)
     const media = `/media/produit/${encodeURIComponent(id)}/0?v=${new Date(row.updated_at).getTime().toString(36)}`
     lines.push({
-      id, slug: row.slug, sku: row.sku, name: describeProduct(row.name, row.description).name,
+      id, slug: row.slug, sku: row.sku, name: presentProduct({ sku: row.sku, name: row.name, description: row.description }).name,
       image: publicImage(row.image, media) ?? publicImage(row.thumbnail, media), category: row.category ?? null,
       quantity, price, total: lineTotal(price, quantity), orderable: Number(row.stock_quantity) > 0,
       rentable: rentoFamily({ name: row.name, category: row.category ?? null, price }) !== null,

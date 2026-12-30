@@ -1,7 +1,8 @@
 import "server-only"
 import found from "../../../data/photos-marques.json"
 import { publicImage } from "../../catalogue/store"
-import { describeProduct, splitSupplierReference } from "../../catalogue/text"
+import { presentProduct } from "../../catalogue/names"
+import { splitSupplierReference } from "../../catalogue/text"
 import { sql } from "../../db"
 import { storePhotos } from "./index"
 
@@ -66,7 +67,7 @@ export async function listBrandPhotos() {
     items: FOUND.flatMap(({ source, page, skus, photos }) => skus.flatMap(sku => {
       const row = bySku.get(sku)
       return row ? [{
-        sku, source, page, photos, name: describeProduct(row.name, row.description).name,
+        sku, source, page, photos, name: presentProduct({ sku, name: row.name, description: row.description }).name,
         reference: splitSupplierReference(row.description).reference ?? sku, existing: count(row.images, row.thumbnail),
       }] : []
     })),
