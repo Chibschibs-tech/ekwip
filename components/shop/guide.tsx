@@ -33,7 +33,7 @@ export function BuyingGuide({ name, one, tips, prices }: { name: string; one: st
           <p className="mt-3 text-steel">{prices.length > 0 && <>Dans notre catalogue, {low === high ? <>le prix est de <b className="font-display text-ink">{short(low)} HT</b>, soit {short(withVat(low))} TTC</>
             : <>les prix vont de <b className="font-display text-ink">{short(low)}</b> à <b className="font-display text-ink">{short(high)} HT</b>, soit de {short(withVat(low))} à {short(withVat(high))} TTC</>}. </>}
             La livraison au Maroc coûte {short(SHIPPING_FEE)}, offerte à partir de {short(FREE_SHIPPING_FROM)} HT. Vous réglez à la livraison ou par virement.</p>
-          <p className="mt-3 text-steel">Nous confirmons le stock et le délai avant toute expédition. Plusieurs appareils à acheter ? <Link href="/devis-informatique" className="lien">Demandez un devis</Link>.</p>
+          <p className="mt-3 text-steel">Nous confirmons le stock et le délai avant toute expédition. Plusieurs appareils à acheter&nbsp;? <Link href="/devis-informatique" className="lien">Demandez un devis</Link>.</p>
         </div>
         <div>
           <h2 className="text-xl">Bien choisir : {name}</h2>
