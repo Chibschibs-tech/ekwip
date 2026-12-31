@@ -135,6 +135,7 @@ Pas encore publié. Chiffres : Ubersuggest, Maroc, décembre 2026, recherches pa
 
 ## Repères
 
+- Search Console : `public/googleaf2a8adf7af60445.html` prouve à Google que le site est à Ekwip (compte chihab@ekwip.ma). Ne pas le supprimer.
 - Vitrine : les entrées publiées figurent dans `vitrine/navigation.mjs`. `/equipements` compare achat et location. Rento reste sur le site, sans autre domaine ; le menu de la vitrine mène aussi à la boutique. Ne pas réappliquer d’anciennes versions de l’accueil ou de Rento.
 - Images et polices : les sources de `vitrine/assets` sont en base64 pour le transport texte. Next les restaure dans `public/vitrine` au démarrage ou à la compilation. Polices sous licence OFL.
 - Commandes : le numéro suit `ORD-année-rang`. Un second envoi du même panier ne crée pas de doublon. Le reçu ne valide ni règlement ni livraison.
